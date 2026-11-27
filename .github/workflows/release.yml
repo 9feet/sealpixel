@@ -1,0 +1,95 @@
+name: Release
+
+# Changesets flow. On every push to main the action either opens or refreshes
+# the "Release: version packages" pull request (running `changeset version`),
+# or, when that pull request has just been merged and no changesets are left,
+# builds the packages and publishes them to npm with `changeset publish`.
+# Needs the NPM_TOKEN secret (granular access token with publish rights on the
+# @sealpixel scope and the unscoped `sealpixel` package).
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CI: true
+  DO_NOT_TRACK: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    name: Version or publish
+    runs-on: ubuntu-latest
+    if: github.repository == '9feet/sealpixel'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack and binaryen
+        run: |
+          curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+          sudo apt-get update && sudo apt-get install -y binaryen brotli
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # scripts/publish.mjs writes THIRD_PARTY_LICENSES.txt for the WebAssembly
+      # packages with cargo-about before it publishes. Only the publish path
+      # runs it, so a licence problem never blocks the version pull request.
+      # rust-cache keeps ~/.cargo/bin, so a later run skips the build.
+      - run: cargo install cargo-about --locked --version 0.9.3 --features cli
+      # The action's major line follows the changesets major line: v1 bundles
+      # @changesets/cli 2 and @changesets/pre 2, v2 bundles 3 and 3. The CLI
+      # here went to 3, so the action has to go to v2 — v1 reads the old pre
+      # state layout and dies on `.changeset/pre/changes.md` before it runs
+      # anything. v2 also renamed every input used below.
+      #
+      # push-with-git-cli keeps v1's behaviour. v2 defaults to pushing the
+      # release commit and its tags through the GitHub API instead, which signs
+      # them with GitHub's key — worth having, but a separate decision.
+      #
+      # Tags and GitHub Releases come from scripts/github-release.mjs, one
+      # `v<version>` per release. The action's own would be one per package,
+      # and in pre mode it creates none: it reads what was published from
+      # CHANGESETS_OUTPUT, which `pnpm -r publish` does not write.
+      - name: Version packages or publish
+        uses: changesets/action@v2
+        with:
+          version-script: pnpm version-packages
+          publish-script: pnpm release
+          pr-title: 'Release: version packages'
+          commit-message: 'release: version packages'
+          push-with-git-cli: true
+          create-github-releases: false
+          push-git-tags: false
+        env:
+          # No GITHUB_TOKEN here: v2 takes it as the `github-token` input, which
+          # defaults to the same value, and refuses to start when the variable
+          # is set and differs from it.
+          #
+          # actions/setup-node writes an .npmrc that reads NODE_AUTH_TOKEN, so
+          # that is the name the publish actually authenticates with. NPM_TOKEN
+          # stays for changesets' own npm queries.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # gh in scripts/github-release.mjs creates the tag and the release.
+          GH_TOKEN: ${{ github.token }}
+          # npm refuses provenance for private source repositories; switch it on once the repo is public.
+          NPM_CONFIG_PROVENANCE: ${{ github.event.repository.visibility == 'public' }}

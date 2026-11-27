@@ -1,0 +1,31 @@
+{
+  "name": "sealpixel-playground",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Development app: the editor, a live edit-log JSON view, state save/load and a stage inspector.",
+  "type": "module",
+  "scripts": {
+    "predev": "node ../demo/scripts/fetch-assist-assets.mjs .",
+    "dev": "vite --port 4179",
+    "prebuild": "node ../demo/scripts/fetch-assist-assets.mjs .",
+    "build": "vite build",
+    "preview": "vite preview --port 4179 --strictPort",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sealpixel-examples/invert": "workspace:*",
+    "@sealpixel-examples/spotlight": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/element": "workspace:*",
+    "@sealpixel/plugin-assist": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/ui": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "onnxruntime-web": "1.27.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.0"
+  }
+}

@@ -1,0 +1,28 @@
+/* High contrast: WCAG AAA text contrast, thick focus rings, no translucency. */
+sealpixel-editor {
+  --sealpixel-color-bg: #000000;
+  --sealpixel-color-surface: #000000;
+  --sealpixel-color-surface-2: #1a1a1a;
+  --sealpixel-color-surface-3: #333333;
+  --sealpixel-color-accent-soft: #333300;
+  --sealpixel-shadow: none;
+  --sealpixel-color-border: #ffffff;
+  --sealpixel-color-fg: #ffffff;
+  --sealpixel-color-fg-muted: #ffff00;
+  --sealpixel-color-accent: #ffff00;
+  --sealpixel-color-accent-fg: #000000;
+  --sealpixel-color-danger: #ff6666;
+  --sealpixel-color-focus: #00ffff;
+  --sealpixel-radius: 4px;
+  --sealpixel-radius-sm: 2px;
+  --sealpixel-font-size: 16px;
+  --sealpixel-touch-target: 48px;
+  --sealpixel-stage-checker-a: #333333;
+  --sealpixel-stage-checker-b: #000000;
+  color-scheme: dark;
+}
+sealpixel-editor *:focus-visible,
+sealpixel-editor::part(button):focus-visible {
+  outline: 3px solid #00ffff;
+  outline-offset: 3px;
+}

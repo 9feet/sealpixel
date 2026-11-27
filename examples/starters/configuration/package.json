@@ -1,0 +1,19 @@
+{
+  "name": "sealpixel-starter-configuration",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Sealpixel starter: configuration. One editor, three configurations switched at runtime. Open on StackBlitz or run `npm install && npm run dev`.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --strictPort"
+  },
+  "dependencies": {
+    "@sealpixel/element": "^1.0.0-rc.24"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0",
+    "vite": "^8.0.0"
+  }
+}

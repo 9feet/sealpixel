@@ -1,0 +1,14 @@
+{
+  "extends": "@sealpixel/config/tsconfig.base.json",
+  "compilerOptions": {
+    // TypeScript 6 stopped including every @types package by default, and
+    // this one reaches for Node globals. tsconfig.json names the same list.
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"]
+}

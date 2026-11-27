@@ -1,0 +1,8 @@
+{
+  "extends": "@sealpixel/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "browser/**/*.ts"],
+  "exclude": ["test/*.deno.test.ts", "test/*.bun.test.ts"]
+}

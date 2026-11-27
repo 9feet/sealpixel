@@ -1,0 +1,43 @@
+{
+  "name": "sealpixel-docs",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Documentation site (VitePress) with live editors.",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev --port 4182",
+    "build": "node scripts/gen-op-schemas.mjs && node scripts/gen-plugin-options.mjs && node scripts/gen-api-docs.mjs && vitepress build",
+    "preview": "vitepress preview --port 4182",
+    "typecheck": "tsc -p tsconfig.json --noEmit && node scripts/check-code-blocks.mjs",
+    "gen": "node scripts/gen-op-schemas.mjs && node scripts/gen-api-docs.mjs",
+    "check:code-blocks": "node scripts/check-code-blocks.mjs"
+  },
+  "dependencies": {
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/element": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/vue": "workspace:*",
+    "@stackblitz/sdk": "^1.11.0",
+    "vue": "^3.5.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "typedoc": "^0.28.0",
+    "typedoc-plugin-markdown": "^4.13.0",
+    "typescript": "^6.0.0",
+    "vitepress": "^1.6.0",
+    "@sealpixel/plugin-sdk": "workspace:*",
+    "@sealpixel/render": "workspace:*",
+    "@sealpixel/c2pa": "workspace:*",
+    "@sealpixel/c2pa-sign": "workspace:*",
+    "@sealpixel/plugin-assist": "workspace:*",
+    "@sealpixel/react": "workspace:*",
+    "@sealpixel/ui": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "sealpixel": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "lit": "^3.3.0"
+  }
+}

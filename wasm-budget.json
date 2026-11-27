@@ -1,0 +1,9 @@
+{
+  "comment": "Upper bounds for the built binaries: the core (rawBytes, brotliBytes) and the signing module (c2paSign). Raise deliberately, never silently.",
+  "rawBytes": 3000000,
+  "brotliBytes": 1000000,
+  "c2paSign": {
+    "rawBytes": 12000000,
+    "brotliBytes": 3000000
+  }
+}

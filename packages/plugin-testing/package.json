@@ -1,0 +1,48 @@
+{
+  "name": "@sealpixel/plugin-testing",
+  "version": "1.0.0-rc.22",
+  "description": "Test helpers for Sealpixel plugin authors: pinned render goldens (checkPluginParity) and property-based fuzzing (fuzzPlugin).",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/plugin-testing"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/core": "workspace:^",
+    "@sealpixel/plugins": "workspace:^",
+    "@sealpixel/wasm": "workspace:^",
+    "fast-check": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/plugin-sdk": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

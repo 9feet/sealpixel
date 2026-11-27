@@ -1,0 +1,76 @@
+import type { Geometry } from '@sealpixel/core';
+
+/** SVG-style affine: x' = a·x + c·y + e, y' = b·x + d·y + f. */
+export type Affine = [number, number, number, number, number, number];
+
+export const IDENTITY: Affine = [1, 0, 0, 1, 0, 0];
+
+/** `outer ∘ inner`: applies `inner` first. */
+export function compose(outer: Affine, inner: Affine): Affine {
+  const [a1, b1, c1, d1, e1, f1] = outer;
+  const [a2, b2, c2, d2, e2, f2] = inner;
+  return [
+    a1 * a2 + c1 * b2,
+    b1 * a2 + d1 * b2,
+    a1 * c2 + c1 * d2,
+    b1 * c2 + d1 * d2,
+    a1 * e2 + c1 * f2 + e1,
+    b1 * e2 + d1 * f2 + f1,
+  ];
+}
+
+export function apply(m: Affine, x: number, y: number): { x: number; y: number } {
+  return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
+}
+
+export function invert(m: Affine): Affine {
+  const [a, b, c, d, e, f] = m;
+  const det = a * d - b * c;
+  if (!det) return IDENTITY;
+  const ia = d / det;
+  const ib = -b / det;
+  const ic = -c / det;
+  const id = a / det;
+  return [ia, ib, ic, id, -(ia * e + ic * f), -(ib * e + id * f)];
+}
+
+/** Uniform scale factor of the affine (√|det|): source px per preview px. */
+export function scaleOf(m: Affine): number {
+  return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
+}
+
+export function sameAffine(a: Affine | null, b: Affine | null, eps = 1e-6): boolean {
+  if (!a || !b) return a === b;
+  return a.every((v, i) => Math.abs(v - (b[i] as number)) < eps);
+}
+
+/**
+ * Maps preview (working copy output) pixels of the rendered log back to logical
+ * source pixels, walking the stage geometry in reverse. Crop supplies its
+ * inverse affine, resize a scale or (with cover) a source rectangle; every
+ * other stage keeps its size. The stage uses it to keep the same source
+ * region in view when the preview switches between cropped and uncropped.
+ */
+export function previewToSource(g: Geometry): Affine {
+  let m: Affine = IDENTITY;
+  for (const s of [...g.stages].reverse()) {
+    let step: Affine;
+    if (s.transform) step = s.transform as Affine;
+    else if (s.cropRect) {
+      const [x, y, w, h] = s.cropRect;
+      step = [w / s.actualOut.width, 0, 0, h / s.actualOut.height, x, y];
+    } else if (s.actualIn.width !== s.actualOut.width || s.actualIn.height !== s.actualOut.height) {
+      step = [
+        s.actualIn.width / s.actualOut.width,
+        0,
+        0,
+        s.actualIn.height / s.actualOut.height,
+        0,
+        0,
+      ];
+    } else continue;
+    m = compose(step, m);
+  }
+  const k = 1 / (g.scale || 1);
+  return compose([k, 0, 0, k, 0, 0], m);
+}

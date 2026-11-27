@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sealpixel playground</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      body { margin: 0; background: #0b0d12; color: #e8eaf0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+      header { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #343947; flex-wrap: wrap; }
+      header h1 { font-size: 14px; margin: 0 8px 0 0; font-weight: 600; }
+      main { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; min-width: 0; }
+      @media (min-width: 1100px) { main { grid-template-columns: 1fr 380px; } }
+      sealpixel-editor { min-height: 0; min-width: 0; height: 100%; }
+      aside { border-left: 1px solid #343947; display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+      aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9aa0ad; margin: 10px 12px 4px; }
+      textarea { width: 100%; height: 100%; min-height: 160px; resize: none; background: #111318; color: #e8eaf0; border: 0; border-top: 1px solid #343947; padding: 8px; font: 12px ui-monospace, monospace; box-sizing: border-box; }
+      pre { margin: 0; padding: 8px 12px; font: 11px ui-monospace, monospace; color: #9aa0ad; max-height: 30vh; overflow: auto; border-top: 1px solid #343947; }
+      button, select, label { font: inherit; }
+      /* Explicit colours: the UA's dark-scheme button palette differs per platform and fails axe contrast on Linux WebKit. */
+      button, select { background: #1c1f27; color: #e8eaf0; border: 1px solid #3a4050; border-radius: 6px; padding: 4px 10px; }
+      button:hover, select:hover { background: #262a35; }
+      button:disabled { color: #8b91a0; }
+      .bar { display: flex; gap: 8px; padding: 8px 12px; flex-wrap: wrap; align-items: center; }
+      .hidden { display: none; }
+      @media (max-width: 1099px) { aside { display: none; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sealpixel playground</h1>
+      <label>Image <input id="file" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+      <button id="load-fixture" type="button">Load fixture</button>
+      <button id="load-plates" type="button">Load plates photo</button>
+      <label>Theme
+        <select id="theme"><option value="dark">dark</option><option value="light">light</option><option value="auto">auto</option></select>
+      </label>
+      <label>Locale
+        <select id="locale"><option value="en">en</option><option value="de">de</option></select>
+      </label>
+      <button id="save-state" type="button">Save state</button>
+      <button id="load-state" type="button">Load state</button>
+      <span id="status" role="status"></span>
+    </header>
+    <main>
+      <sealpixel-editor id="editor" theme="dark"></sealpixel-editor>
+      <aside>
+        <div>
+          <h2>Edit log (two-way)</h2>
+          <div class="bar"><button id="apply-json" type="button">Apply JSON</button><button id="copy-json" type="button">Copy</button></div>
+        </div>
+        <textarea id="json" spellcheck="false" aria-label="Edit log JSON"></textarea>
+        <div>
+          <h2>Inspector</h2>
+          <pre id="inspector"></pre>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

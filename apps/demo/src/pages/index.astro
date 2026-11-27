@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+
+const pages = [
+  {
+    href: '/server',
+    title: 'Server render',
+    text: 'A photo too large for the browser: the editor works on a working copy, the server renders the original, and the numbers are shown at every step.',
+    lead: true,
+  },
+  {
+    href: '/parity',
+    title: 'Parity',
+    text: 'The same edit log rendered locally and on the server, with both hashes side by side.',
+  },
+  {
+    href: '/react',
+    title: 'React, Vue, Svelte, Vanilla',
+    text: 'The same editor in four framework wrappers, driven by one shared edit log.',
+  },
+  {
+    href: '/resume',
+    title: 'Resume',
+    text: 'An edit log saved and reopened: the image comes back at the state it was left in.',
+  },
+  {
+    href: '/customize',
+    title: 'Customize',
+    text: 'Presets, design tokens, ::part hooks and six languages, restyling the editor live.',
+  },
+];
+---
+
+<Base title="Overview">
+  <div class="lede">
+    <h1>One edit log, one core, the same image everywhere</h1>
+    <p>
+      Sealpixel renders in the browser and on the server from the same WebAssembly core. These pages
+      show what that buys: a large photo edited without ever loading it, a byte-identical render on
+      both sides, and the editor inside four frameworks.
+    </p>
+  </div>
+
+  <ul class="cards">
+    {
+      pages.map((p) => (
+        <li class={p.lead ? 'card is-lead' : 'card'}>
+          <a href={p.href}>
+            <span class="card-title">{p.title}</span>
+            <span class="card-text">{p.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 160ms ease;
+  }
+  .card:hover {
+    border-color: var(--accent);
+  }
+  .card.is-lead {
+    grid-column: 1 / -1;
+    border-color: var(--accent);
+    background: var(--bg-sunken);
+  }
+  .card a {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .card.is-lead .card-title {
+    font-size: 22px;
+  }
+  .card-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 62ch;
+  }
+  @media (max-width: 720px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+  }
+</style>

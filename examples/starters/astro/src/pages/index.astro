@@ -1,0 +1,38 @@
+---
+import SealpixelEditor from '@sealpixel/astro/SealpixelEditor.astro';
+
+const editLog = {
+  version: 1,
+  source: { id: 'landscape', width: 120, height: 80 },
+  plugins: { finetune: 1, filter: 1 },
+  ops: [
+    { type: 'finetune.set', id: 'shared-1', params: { contrast: 0.2, saturation: 0.3 } },
+    { type: 'filter.set', id: 'shared-2', preset: 'warm', strength: 0.6 },
+  ],
+};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sealpixel · Astro</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #0f1117; color: #eef0f6; display: grid; gap: 12px; padding: 16px; }
+      sealpixel-editor { height: min(70vh, 640px); border-radius: 12px; overflow: hidden; }
+      output { font: 13px ui-monospace, monospace; color: #a3a9b8; }
+    </style>
+  </head>
+  <body>
+    <SealpixelEditor src="/landscape.png" theme="dark" editLog={editLog} />
+    <output data-testid="processed">Press Download: the file name carries the SHA-256 of the result.</output>
+    <script>
+      import type { ExportResult } from '@sealpixel/core';
+      document.querySelector('sealpixel-editor')?.addEventListener('sealpixel:process', (e) => {
+        const r = (e as CustomEvent<ExportResult>).detail;
+        const out = document.querySelector('output');
+        if (out) out.textContent = `exported ${r.width}x${r.height} sha256 ${r.hash}`;
+      });
+    </script>
+  </body>
+</html>

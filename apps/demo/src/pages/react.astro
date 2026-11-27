@@ -1,0 +1,14 @@
+---
+import ReactDemo from '../components/ReactDemo.tsx';
+import StackBlitzEmbed from '../components/StackBlitzEmbed.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="React">
+  <div>
+    <h1>React binding, controlled mode</h1>
+    <p>The host owns the edit log. Every change flows out through the change event and back in through the <code>editLog</code> prop; "Host undo" rewinds the index from outside.</p>
+  </div>
+  <ReactDemo client:only="react" />
+  <StackBlitzEmbed starter="react" file="src/App.tsx" />
+</Base>

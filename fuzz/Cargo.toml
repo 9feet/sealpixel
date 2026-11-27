@@ -1,0 +1,33 @@
+[package]
+name = "sealpixel-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+sealpixel-core = { path = "../crates/sealpixel-core" }
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "plan"
+path = "fuzz_targets/plan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "embedded"
+path = "fuzz_targets/embedded.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,49 @@
+{
+  "name": "@sealpixel/plugin-redact",
+  "version": "1.0.0-rc.22",
+  "description": "Pixelate, blur or mosaic rectangular and freeform regions. Mosaic never reads the pixels it covers. Cells snap to the source grid so working copy and full renders match.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/plugins/redact"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "sealpixel-plugin"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/plugin-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sealpixel/core": "workspace:^",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

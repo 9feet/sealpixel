@@ -1,0 +1,4068 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "color/identity",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "color/brightness+0.3",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "brightness": 0.3,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e726f3da4448b97461d84f041f0a1bff393ee44ea07097590efd9053aae37d21",
+      "hash": "64d737ec93c594d0d51f4c85fbcf74ec0809ba5280ce44d5435df8cbc36a502a"
+    },
+    {
+      "id": "color/brightness-0.3",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "brightness": -0.3,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "edb9ecbf70aa9e6051661d79a651eab0c6618f59c0528c94c0956e4fc7fb231f",
+      "hash": "b9d610e363f65931f270d78fdadab163085afcb1313a810d7cec0374e99348e5"
+    },
+    {
+      "id": "color/contrast+0.5",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "contrast": 0.5,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e39c186c3bfcb21658d3d1059030f3391e9600ee6d6369979e66e84e39de40b2",
+      "hash": "1e973f59c194afd08a2e3023944cff76caf8f628cd5b9e167a3bb3aa51a0416c"
+    },
+    {
+      "id": "color/contrast-0.5",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "contrast": -0.5,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "933ed46074c2dbf451b9edd88043e8482397a8ad720fe591af5f3e273e424797",
+      "hash": "5dc58ea2e0e00689ae35b5aae5b6d1be0aecdea44b16e50f673a662a3c0459b9"
+    },
+    {
+      "id": "color/saturation+0.6",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "saturation": 0.6
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "8a2ade2941cef9b0baaa8860148ac24157522447707cb57e3e882ee8c80775ca",
+      "hash": "801c5bfaa86a27042cd900dc703e333c1d71ce6cea00ecbcce2f322ba28d0bba"
+    },
+    {
+      "id": "color/saturation-1",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "saturation": -1
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "b1aef139b11090f529671a064ef34ef9c9c2f03cb46428c661e6e9a11c182f69",
+      "hash": "9f19782aafc28cdb00253b6c5a3c97ace4bb2e04f0d8ff337d2413c4e6bf4756"
+    },
+    {
+      "id": "color/exposure+1",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "exposure": 1,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "6440202ba5a611a9eb8c14f23497d12a359f6c1d34cffd24aa849ce68f10cb63",
+      "hash": "ea976f62fbd850d97fee180a066a32fea86663c6b1a490fcd623e43fa8acd3c8"
+    },
+    {
+      "id": "color/exposure-1",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "exposure": -1,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "49d7143f8227606cd3d6bf8adb38b1470892aa09f90cdbc849416a394525a7e4",
+      "hash": "235fa1e3be09ea6c56a29c7d7298d7196cc3fc261ce9ab1da8dd555b15336502"
+    },
+    {
+      "id": "color/gamma-2.2",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "gamma": 2.2,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "2e0094c3bb4e7a7c50cd696827d91be3ebdca95be0d6cc165d3db8b412088991",
+      "hash": "69672f3a0242d412589b6aa1b356d900a5accc4d57f9f0b6545a6076369ec283"
+    },
+    {
+      "id": "color/gamma-0.5",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "gamma": 0.5,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "db92c0a6a76b9f3465b0a39ac1c75b1e0516ffe29da246865fe54540b4bb8a87",
+      "hash": "e587cae5e05cf880805809f44cda11fcfb0b00c5e2a175c748db2e9e098b5029"
+    },
+    {
+      "id": "color/clarity+0.8",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "clarity": 0.8,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "a9208fa327f5ca2824b815a3650a15fec7493040a6d5b073b0a7a26bd7eb5f3f",
+      "hash": "aa7c6f2e47a2333ceba751a91de4bebbc0f819524987f3140fcc5830be84e415"
+    },
+    {
+      "id": "color/clarity-0.8",
+      "image": "rgb-gradient-64x48.png",
+      "actual": {
+        "width": 64,
+        "height": 48
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 48,
+          "width": 64
+        },
+        "stages": [
+          {
+            "clarity": -0.8,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "d5aef80f991c2291b47c8c0e098510e1c942b0b50a9421990b10e81ea0dd9e7e",
+      "hash": "2c8c42ad5e153933b8473e8dc58f294a9a5b88af79abdded10f8bf3d64b7bde1"
+    },
+    {
+      "id": "color/vignette+0.7",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "vignette": 0.7
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "9d495655d5ce43f7ee0361138136597824aa853eb89d4acacc9dcd716abd281f",
+      "hash": "1c5572f0637ec8e199be2b84897263e87b612a60608fa4a01979a12ac9534e77"
+    },
+    {
+      "id": "color/vignette-0.5",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "vignette": -0.5
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e90923c793b7d035a0ac87dd1c5390a925b70693ab7ff47dd046b0c2463da6be",
+      "hash": "60b57b3afa8b8fde6f480f6eeb3b0d43ba1ed929f92b067507b6e74ff22d5fca"
+    },
+    {
+      "id": "color/sepia-strength-1",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "matrix": [
+              [0.393, 0.769, 0.189, 0, 0],
+              [0.349, 0.686, 0.168, 0, 0],
+              [0.272, 0.534, 0.131, 0, 0],
+              [0, 0, 0, 1, 0]
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "7fd08871ab09db01c22ecc9e89b8fdf65034e3bd546c95e6ba1e32090ebb067f",
+      "hash": "37ad564ed22e256d9c3ba41097584d1e0e412c904fcfc721b44429ef09c44024"
+    },
+    {
+      "id": "color/sepia-strength-0.4",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "matrix": [
+              [0.393, 0.769, 0.189, 0, 0],
+              [0.349, 0.686, 0.168, 0, 0],
+              [0.272, 0.534, 0.131, 0, 0],
+              [0, 0, 0, 1, 0]
+            ],
+            "strength": 0.4
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "66e6152550a264a72a90fe22128aca7351ad566a73016839482f73a4e58deedf",
+      "hash": "ce86a552870f731f52dd9c9b7bbea20108410ff4ca7e4d7dabe1f1aea67c8935"
+    },
+    {
+      "id": "color/combined",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "brightness": 0.1,
+            "clarity": 0.5,
+            "contrast": 0.2,
+            "exposure": 0.25,
+            "gamma": 1.4,
+            "kind": "color",
+            "matrix": [
+              [0.393, 0.769, 0.189, 0, 0],
+              [0.349, 0.686, 0.168, 0, 0],
+              [0.272, 0.534, 0.131, 0, 0],
+              [0, 0, 0, 1, 0]
+            ],
+            "saturation": 0.3,
+            "strength": 0.5,
+            "vignette": 0.4
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "af9852a5cc89633d8ba62c6d313b5bd723d73fb51d025a45d24b23b8452539b0",
+      "hash": "dff49a1ba431481df215c90143f51e74d1c5d95d0f4c1f3154298f7d57989b3f"
+    },
+    {
+      "id": "color/alpha-preserved",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "brightness": 0.5,
+            "kind": "color",
+            "saturation": -1,
+            "vignette": 1
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "9aa7cec070e573113a3e438d42c763d91cddcddee8e6f5d8723719a160b51c55",
+      "hash": "99f905cebe07353bc1c40fa149740abc5e7e3af16470bcca437c13216ec3f729"
+    },
+    {
+      "id": "color/combined-to-jpeg",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "brightness": 0.1,
+            "kind": "color",
+            "saturation": 0.3
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.85
+      },
+      "rgbaHash": "9004a1e8f3b9ffa0be6e4488193e198df2b4ab8e0c8702cb1574cc20ae417a1f",
+      "hash": "23a7fd64e035876016cb9ee004a25b958b0907af29a41e0e4c9ed4380cee4fec"
+    },
+    {
+      "id": "crop/identity",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "crop/flip-x",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "flipX": true,
+            "kind": "crop"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "dd28aa20b6e3297eb79f1932f02f6ae115c7abcf789d5b893664a3069fec35ab",
+      "hash": "8e127637b9d2af89431042bc7dd1f9691ff29e37c42dd52d07e38d0a17404329"
+    },
+    {
+      "id": "crop/flip-y",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "flipY": true,
+            "kind": "crop"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "4d1225023aeab23f2bf693f54de769badf9a5efef892a35d55c163b75c9065f9",
+      "hash": "eb8b4d0167c1d9b57f2eedefe486249014e0ff3f5f6cbe6f593d87c6605e41a0"
+    },
+    {
+      "id": "crop/flip-both",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "flipX": true,
+            "flipY": true,
+            "kind": "crop"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "52ffb25ecc713c43ebccfba8e3fde05ccf2c89a7ab283829ddc352ea435efb72",
+      "hash": "9f2a53636c38c4e0ef4b7983d821338edf49334267834549770125d642fb9f60"
+    },
+    {
+      "id": "crop/rotate-90",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rotation": 1.5707963267948966
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e6a086602bbd341548843349938fcde17d43b6f89936229883b26049cfb8c906",
+      "hash": "5eaf2447bf146765376892dea14d0076f879da733c49ead5da742f47eb700e12"
+    },
+    {
+      "id": "crop/rotate-180",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rotation": 3.141592653589793
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "52ffb25ecc713c43ebccfba8e3fde05ccf2c89a7ab283829ddc352ea435efb72",
+      "hash": "9f2a53636c38c4e0ef4b7983d821338edf49334267834549770125d642fb9f60"
+    },
+    {
+      "id": "crop/rotate-270",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rotation": 4.71238898038469
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e82709073a4a93ebc5cc586244cbeeb358a969d72b6110cad3e8b5cedf81103c",
+      "hash": "29ef1d7a8be1528d4d06befea0dbf911110ec4bfcfe1a8a213f76729a7b15246"
+    },
+    {
+      "id": "crop/rotate-45-fill-green",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "fill": [0.2, 0.8, 0.3, 1],
+            "kind": "crop",
+            "rotation": 0.7853981633974483
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "95fa3677015bcfbbbf6ceffb6dba61e4fe32bb61e784cf571fb88e4ace685d9d",
+      "hash": "1b7f3e696089bc87651f20519bf1bfd40445b12debfb33a5703c48009a379af2"
+    },
+    {
+      "id": "crop/rotate-45-transparent",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rotation": 0.7853981633974483
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "357f902bdada247a60eeef8f15d43ec21645a316697e864610bafe3d7c178778",
+      "hash": "fd0e408b4bf1fbf48ae0a8aab9bfc9f7df9491e79f1890ff6d68cd60044d1e32"
+    },
+    {
+      "id": "crop/rotate-minus-10deg-rect",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "fill": [0.2, 0.8, 0.3, 1],
+            "kind": "crop",
+            "rect": {
+              "height": 0.6,
+              "width": 0.7,
+              "x": 0.1,
+              "y": 0.15
+            },
+            "rotation": -0.17453292519943295
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "f92074146381ac78294b050d8588b4ada3160755d430222c399ef4ab3684c6fe",
+      "hash": "decedf34a72ea21cc2e28f00996bdbe6a63c01f7ecad3cc67ac124baee31cc01"
+    },
+    {
+      "id": "crop/sub-rect-axis-aligned",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rect": {
+              "height": 0.5,
+              "width": 0.5,
+              "x": 0.25,
+              "y": 0.25
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "98e911a27599334375f05b9857c20920a0cf3f97ef3be7ccedbc5291349270e2",
+      "hash": "986260a404727b9f68cb187ea8f74df858cc7d64793120eedc7b5bbb9093667a"
+    },
+    {
+      "id": "crop/sub-rect-fractional",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rect": {
+              "height": 0.44,
+              "width": 0.37,
+              "x": 0.13,
+              "y": 0.21
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "b6e0a374b9d89a3e2075a2a9c58a55d7b458a838c37c53ec793c3f702593fc76",
+      "hash": "3514e40268ec832567873ca0f893e9ae21a4b3e59089384cb9508fefd1c9fcae"
+    },
+    {
+      "id": "crop/rgba-rotate-30-fill",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "fill": [1, 1, 1, 0.5],
+            "kind": "crop",
+            "rotation": 0.5235987755982988
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "8c8d60d6e823d2ddf9b7b4ecc4a4e77bb8c03a942aa07ef063eca483b308f172",
+      "hash": "c92afa45442fe14bd70018396877a395dea9e0e421ccf0eef9429cb1cd613d2a"
+    },
+    {
+      "id": "crop/rgba-flip-x-rotate-15",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "flipX": true,
+            "kind": "crop",
+            "rotation": 0.2617993877991494
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "729b54ba8e8b5777753d669807b08fd8ede989a3ef6a3235c42ccdc695e8b984",
+      "hash": "b692c5531f010b4058dc1ca48022baf2d375812fffe28d58b02ff47e3677ce55"
+    },
+    {
+      "id": "crop/color-then-crop",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "saturation": 0.5,
+            "vignette": 0.3
+          },
+          {
+            "fill": [0.2, 0.8, 0.3, 1],
+            "kind": "crop",
+            "rect": {
+              "height": 0.6,
+              "width": 0.6,
+              "x": 0.2,
+              "y": 0.2
+            },
+            "rotation": 0.3
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "019b0e465c052b3c934f1bb02e97bd4b8dfde2f526f88fa5233fc3224fa9dbc4",
+      "hash": "8789a62afaee896e00aaec25118f32c8fcd6382985f36fa19fed6bdc9f0f8ef2"
+    },
+    {
+      "id": "crop/rotate-45-to-jpeg",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "fill": [0.2, 0.8, 0.3, 1],
+            "kind": "crop",
+            "rotation": 0.7853981633974483
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg"
+      },
+      "rgbaHash": "95fa3677015bcfbbbf6ceffb6dba61e4fe32bb61e784cf571fb88e4ace685d9d",
+      "hash": "a4c79a1b635d1fe4dbcc8596afea665c386e49a911f01b1807f9e7dfbcc5c110"
+    },
+    {
+      "id": "resize/identity",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "resize"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "resize/width-60",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "width": 60
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "64b94a2be4d2955abe7c95517e7d06ecd4ca5f1319c6e8d31d60cc39683d3aa6",
+      "hash": "83351e4a36cd0fc25b4eca61075c5144f63485f00c764a87561a630aaba09401"
+    },
+    {
+      "id": "resize/height-33",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "height": 33,
+            "kind": "resize"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "bc0ff50c201e847dbf47826e108f0ca239d2ec65b87afde05333c5d0dd4740d7",
+      "hash": "bc2bd6a68f1762cc2170651e6c9e85a2588f3933f03062011d97c04cee27f6bf"
+    },
+    {
+      "id": "resize/contain-50x50",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "height": 50,
+            "kind": "resize",
+            "width": 50
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "bc0ff50c201e847dbf47826e108f0ca239d2ec65b87afde05333c5d0dd4740d7",
+      "hash": "bc2bd6a68f1762cc2170651e6c9e85a2588f3933f03062011d97c04cee27f6bf"
+    },
+    {
+      "id": "resize/cover-50x50",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "fit": "cover",
+            "height": 50,
+            "kind": "resize",
+            "width": 50
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "6a3ba440b6523a2cb98fa8dc19239c377453df55358ba2656e37b629e5cce313",
+      "hash": "6c0b6b95e18cec53b15075a608d3390b618a70bd12addb70408d2e06482ff817"
+    },
+    {
+      "id": "resize/fill-50x50",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "fit": "fill",
+            "height": 50,
+            "kind": "resize",
+            "width": 50
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "c43a5703240296c6fc9430209aed671cc1f65bd7c13a2e8a89c4c10ba2f7bb72",
+      "hash": "aaf301e038990a683febc6b6be4172f7e22483d7289d2d8895e7384973aaf77b"
+    },
+    {
+      "id": "resize/no-upscale-by-default",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "width": 240
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "resize/upscale-240",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "upscale": true,
+            "width": 240
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "bbe63294eb4d363a2a67ed7ea91f945c8b8edbaf659749a063a9770a121833d3",
+      "hash": "43a8d218c4699a461fd48506e751a8b5478f09d1f0cb2763040e2953a383519c"
+    },
+    {
+      "id": "resize/upscale-odd-77x51",
+      "image": "rgb-gradient-64x48.png",
+      "actual": {
+        "width": 64,
+        "height": 48
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 48,
+          "width": 64
+        },
+        "stages": [
+          {
+            "fit": "fill",
+            "height": 51,
+            "kind": "resize",
+            "upscale": true,
+            "width": 77
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "169fc872ecc3e0ec4968453bd95b5d41a64da0f27cf01499adeadca8a7d16357",
+      "hash": "7e21460d6e26042a8ece948f98dd6185412e64239fa43b8f75d2c1c9d882b1ee"
+    },
+    {
+      "id": "resize/rgba-down-13",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "width": 13
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "3586ad8ff42d03f5f8a1eb5b30ebd043e3f8a85f77d5fe54718d02a719e3aef4",
+      "hash": "29cdd8f198b268418012c7ae435e31a240df81756dd8e7763375f16d671347f5"
+    },
+    {
+      "id": "resize/rgba-up-47",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "upscale": true,
+            "width": 47
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "370bc4f9903c165d102a91ba9f290129fe41f84397fffd2ca9b091c119b1c772",
+      "hash": "57535d8f795a1430f83d24613b1f76125fc7126e9c96740b8bc6eae706851b81"
+    },
+    {
+      "id": "resize/pipeline-color-crop-resize",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "contrast": 0.3,
+            "kind": "color"
+          },
+          {
+            "fill": [0, 0, 0, 1],
+            "kind": "crop",
+            "rect": {
+              "height": 0.8,
+              "width": 0.8,
+              "x": 0.1,
+              "y": 0.1
+            },
+            "rotation": 0.2
+          },
+          {
+            "fit": "cover",
+            "height": 64,
+            "kind": "resize",
+            "width": 64
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "baed67f13067c890d008053c1804d5b65b79a671f6d3d1e703d67483f31a9eb3",
+      "hash": "2098eb6ec94468b1887ea1fa36612fe3ce990e833380ffd67634434d98b8692d"
+    },
+    {
+      "id": "resize/to-webp",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "resize",
+            "width": 40
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "webp"
+      },
+      "rgbaHash": "6a6388bd818795ebfaa69f8fb24a6cd89226fd4cc90ab778be1a2ae318931760",
+      "hash": "7994b312ff0cef9751b9dc3119325524b0acf82caec51501b23af11bf5527d5d"
+    },
+    {
+      "id": "redact/empty",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "redact/rect-pixelate-8",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "a1911321dff021ac93477ca8748b07313389867082ef0c14e718c493b6fb921b",
+      "hash": "a894677882a039b2bafc95d2e0b941eff1e3697cfbab9b2264c1fa3a46a53106"
+    },
+    {
+      "id": "redact/rect-pixelate-fractional-cells",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 6.5,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.44,
+                    "width": 0.51,
+                    "x": 0.13,
+                    "y": 0.17
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "ffb59dc30e1dca47e072877391db0f1f0ef5269dc6e766c72a85295a977ce81c",
+      "hash": "b6b5525658e41400df02679308fcc69ac94ccb431ad880623d062e2731d9c942"
+    },
+    {
+      "id": "redact/rect-blur-12",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 12,
+                "mode": "blur",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "dc1ecf0c5efb7f38290878a05b50d0c649eaf9d68ab5fd9cdb7508f1b207092e",
+      "hash": "3a70cc475459182234416247d3998df895d1b00b2095074c44c2052c24a7707c"
+    },
+    {
+      "id": "redact/triangle-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 10,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "ef47ac1f450d312438ebe0d06978b4ed8c13bfae953201e488978b7e2c36e15b",
+      "hash": "0bcd5fc7e5bb7b0953cb156169ef5aba105e9cbb5a024d11a6c8ef2316487209"
+    },
+    {
+      "id": "redact/star-blur",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 9,
+                "mode": "blur",
+                "region": {
+                  "kind": "path",
+                  "points": [
+                    [0.5, 0.05],
+                    [0.61, 0.35],
+                    [0.95, 0.35],
+                    [0.68, 0.57],
+                    [0.79, 0.9],
+                    [0.5, 0.7],
+                    [0.21, 0.9],
+                    [0.32, 0.57],
+                    [0.05, 0.35],
+                    [0.39, 0.35]
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "2166b0704bd037dd748ecc744733d81e3d7203e9968fb9bc051ff13e882eddb9",
+      "hash": "11f0df1215ae271aa87102211076f8c95ab45423ecf95b68946a7d1c71587602"
+    },
+    {
+      "id": "redact/two-regions-mixed",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              },
+              {
+                "amount": 14,
+                "mode": "blur",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "185c1e82cdd9334f18f06d7b6fa00526b25a4b87b58c0cef575e604719d200a0",
+      "hash": "230a2436870ef2f9123fb26566290b132a833836aafeb8127650556b99854f63"
+    },
+    {
+      "id": "redact/rgba-pixelate",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 5,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 1,
+                    "width": 1,
+                    "x": 0,
+                    "y": 0
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "d3d056a434c6685f121981ea66ea858e79b7e16c0b469b954e34f59f6b9cb359",
+      "hash": "8d4b79e0799d4f3b5f4aa5f76ed3ce618efe8428c7b1837c3446bcff895ab0c6"
+    },
+    {
+      "id": "redact/then-crop-rotate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+                }
+              }
+            ]
+          },
+          {
+            "fill": [0, 0, 0, 1],
+            "kind": "crop",
+            "rotation": 0.3
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "aaed5ca244d2da4cd114dd199959a790df74f76e4ffcf51add583fc3867fae80",
+      "hash": "a4de3921e66c35a6166c56b5a7d8228537b91f8ed8296f4cb8eca6d020c21d65"
+    },
+    {
+      "id": "redact/working-copy-half-scale",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 16,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "a1911321dff021ac93477ca8748b07313389867082ef0c14e718c493b6fb921b",
+      "hash": "a894677882a039b2bafc95d2e0b941eff1e3697cfbab9b2264c1fa3a46a53106"
+    },
+    {
+      "id": "redact/rect-mosaic-8",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1dee4f1ba794f39c3cb966227c8bdbfb0aed21d291a6e43812602ce5239fd651",
+      "hash": "e97bb0e7e97a3358476f690fdf8fbcdcebc251c026e577ffd7fc30efea3a7ddb"
+    },
+    {
+      "id": "redact/rect-mosaic-fractional-cells",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 6.5,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.44,
+                    "width": 0.51,
+                    "x": 0.13,
+                    "y": 0.17
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "2fd5e700e676cf70aafe75b4d2eb508184707d89e6689e5a7164a57e358b9c18",
+      "hash": "6d19590574c537b4195f0580eb2cc241e364778f03beb7887a1478f404472a21"
+    },
+    {
+      "id": "redact/triangle-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 10,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "4af96ce263071ce8bc1c20f7b4c0678ff5087b0b6d00e7dd1824364a86db8b60",
+      "hash": "f7276f101acd516391c61c0d385a176c681844abfe87183a7533e939bfc26011"
+    },
+    {
+      "id": "redact/rgba-mosaic-whole-image",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 5,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 1,
+                    "width": 1,
+                    "x": 0,
+                    "y": 0
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "21f17d03957f0eb18147e3d49c75a69834dd3afb41abf6b422270d1a53ecbd21",
+      "hash": "7a4c6c812b67dc71e096e579cab64fc37365984e9b3084ef0b6690844c158227"
+    },
+    {
+      "id": "redact/working-copy-half-scale-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 16,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1dee4f1ba794f39c3cb966227c8bdbfb0aed21d291a6e43812602ce5239fd651",
+      "hash": "e97bb0e7e97a3358476f690fdf8fbcdcebc251c026e577ffd7fc30efea3a7ddb"
+    },
+    {
+      "id": "redact/rect-rotated-0.5rad-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  },
+                  "rotation": 0.5
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "b9bdc42192d54afe7740b3fbaaa6dec172940cc5508c8a09161c1be8a7656c72",
+      "hash": "94d9a1c0331b2199d4ad42a630e3f6bb21a99b849b9ae19e608798f0b30ffc60"
+    },
+    {
+      "id": "redact/ellipse-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "0ace09e5c122890c16c2d142400ac395ddccdce17466cb5343bd62d2dfa4c38e",
+      "hash": "46426153d0c3d58a66576967400d8b6973fb0171742d4bb3cd3166ccdd10cdc8"
+    },
+    {
+      "id": "redact/ellipse-rotated-0.7rad-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.35,
+                    "width": 0.6,
+                    "x": 0.15,
+                    "y": 0.3
+                  },
+                  "rotation": 0.7
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "b453f97bf2909e59b943c6899d18f6de7ee47b51e9dff8df85288fcca86dfafb",
+      "hash": "d0032ba8272aa1697fdd54428933e826f159787de4993b63c098249bd3a2c8b4"
+    },
+    {
+      "id": "redact/rect-rotated-0.5rad-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  },
+                  "rotation": 0.5
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "f127a4da046d4e7662c292b073981cae6e4cdebaff971c6954e20e164b7b91f3",
+      "hash": "f297f496a86e5ae3af0febcf68ec0dedde2488d94186dbc227982dfbfed1498f"
+    },
+    {
+      "id": "redact/ellipse-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.4,
+                    "x": 0.2,
+                    "y": 0.25
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "f09e50bca1a3d0ce8e96c42547dd2d3a779c35f779a209b54bd3db7de5f513c1",
+      "hash": "436ad6f4bf61b25b9c20f1c8c56f2a80ae3e6a0a1f8e3ca3be40e8e7ef9b8567"
+    },
+    {
+      "id": "redact/ellipse-rotated-0.7rad-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.35,
+                    "width": 0.6,
+                    "x": 0.15,
+                    "y": 0.3
+                  },
+                  "rotation": 0.7
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "d78aff8bd8fa716469a0b06838c8b1cb1b7f497067150d68c722bd672f8e9eab",
+      "hash": "aad619a215159b3270f0429a409a2d6ce142a502817b008191903f9bcd08ccbe"
+    },
+    {
+      "id": "redact/rect-feather-12-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.3,
+                    "x": 0.35,
+                    "y": 0.35
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "6934c79ddf7e15b62f6fa5213b6663ccaf26397d4aabaedfe8ca3f4e6433d25a",
+      "hash": "db1e177b9f67fec00252fca131040668a6dc4e4b61a4439f320c30c44ce3ce69"
+    },
+    {
+      "id": "redact/rect-feather-12-blur",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "blur",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.3,
+                    "x": 0.35,
+                    "y": 0.35
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "409ab021dfcf5ac307675e41ca1c8ed0c12c36e266c4cd50f8dc06ca799cd756",
+      "hash": "f0265078d25b09c7cdefa57df6babad6ba06e2e2a620985e87e2f097b25f7a75"
+    },
+    {
+      "id": "redact/rect-feather-12-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.3,
+                    "x": 0.35,
+                    "y": 0.35
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "3a4f76fa5624b5349879aef9f42eda7c004ac7eb97ef8e68ffe47626f634f4ee",
+      "hash": "78d4a44adb8d758b4e5cf51866cc7dd71cb9877e6bb7a5a504b3b2cbb8e1d7e2"
+    },
+    {
+      "id": "redact/ellipse-feather-12-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.4,
+                    "x": 0.3,
+                    "y": 0.35
+                  },
+                  "rotation": 0.4
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "46c53d8ac1725fb8f7bd57ca1a57077e6caa9475081a2d48bf5daa357e6989f0",
+      "hash": "ea59cc74a8c63f5b67a4c7937b275e17e8c73fc59cd9891215607a01cd103044"
+    },
+    {
+      "id": "redact/ellipse-feather-12-blur",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "blur",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.4,
+                    "x": 0.3,
+                    "y": 0.35
+                  },
+                  "rotation": 0.4
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "60f1edc8a5b688f171e00864ab4ea20e29fcd2c6bb51c6f65d232a11c61b812a",
+      "hash": "16cc70179c385927c5ce77be3b178704303160e9e42bf757935dceb31bf6fecf"
+    },
+    {
+      "id": "redact/ellipse-feather-12-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.4,
+                    "x": 0.3,
+                    "y": 0.35
+                  },
+                  "rotation": 0.4
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "6702f4649f6fb0e289446d240b4659b685c7535102dfb23bd428bdb49af678ed",
+      "hash": "9f9641f814b2cfcc0bb446c3a08a1b7636caacbc5b6e0aec9fbfa1390bc26cd3"
+    },
+    {
+      "id": "redact/path-feather-12-pixelate",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.3, 0.3], [0.7, 0.35], [0.5, 0.7]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e089b176cf8555dcb8f31bdd511b1b97bdfa0c862a1c1f28368d29e179383ac9",
+      "hash": "bb1731028adc357218275d036c598289723be86c1d7fcad76cdd62583b92864f"
+    },
+    {
+      "id": "redact/path-feather-12-blur",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "blur",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.3, 0.3], [0.7, 0.35], [0.5, 0.7]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e77e6126700af0a2aef826eb48da8622589cd8d7db41336ec339ee2847bdffd7",
+      "hash": "1aff3449f1bb82cb67e7b745c839038a2a8c3c39676bf6f9011eb7054c84755d"
+    },
+    {
+      "id": "redact/path-feather-12-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.3, 0.3], [0.7, 0.35], [0.5, 0.7]]
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e60625cc3e67b109752f46accbf85c7872551b9d3cedd18374721e309cb700ac",
+      "hash": "94ead76245ce4bb72acda4af06d81413bcc8b334a69581c32842bd8287653b0b"
+    },
+    {
+      "id": "redact/working-copy-half-scale-feather-mosaic",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "feather": 12,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.3,
+                    "x": 0.35,
+                    "y": 0.35
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "39da18d9c5f251289227eca672c5eec932cfbbc7664de288e55cbfe3983f2f38",
+      "hash": "cc54d42c41a007b6ea7257b19cf77b57f51399271c0ba75960ae969353cdd8e2"
+    },
+    {
+      "id": "annotate/empty",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "annotate/shapes",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [1, 1, 1, 0.5],
+                "kind": "rect",
+                "radius": 6,
+                "rect": {
+                  "height": 0.3,
+                  "width": 0.35,
+                  "x": 0.1,
+                  "y": 0.1
+                },
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                }
+              },
+              {
+                "kind": "ellipse",
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.35,
+                  "x": 0.55,
+                  "y": 0.15
+                },
+                "stroke": {
+                  "color": [0, 0.2, 1, 1],
+                  "width": 2
+                }
+              },
+              {
+                "from": [0.05, 0.9],
+                "kind": "line",
+                "stroke": {
+                  "color": [0, 0, 0, 1],
+                  "width": 2.5
+                },
+                "to": [0.5, 0.6]
+              },
+              {
+                "from": [0.9, 0.9],
+                "kind": "arrow",
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                },
+                "to": [0.6, 0.55]
+              },
+              {
+                "kind": "path",
+                "points": [[0.2, 0.6], [0.3, 0.8], [0.4, 0.65], [0.5, 0.85]],
+                "stroke": {
+                  "color": [0, 0.2, 1, 1],
+                  "width": 2
+                }
+              },
+              {
+                "closed": true,
+                "fill": [0, 1, 0, 0.6],
+                "kind": "path",
+                "points": [[0.6, 0.7], [0.75, 0.72], [0.7, 0.9]],
+                "stroke": {
+                  "color": [0, 0, 0, 1],
+                  "width": 1
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "9c88b2701af86587e9bb4ea3f2b335fc8da5b7caad1f94fe18191d7d89b0172d",
+      "hash": "3fbd3db47bc95426d8b250263ff9df6a4138fcaa8e3513d14c2d1f798a4d73b5"
+    },
+    {
+      "id": "annotate/shapes-on-working-copy-half",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [1, 1, 1, 0.5],
+                "kind": "rect",
+                "radius": 6,
+                "rect": {
+                  "height": 0.3,
+                  "width": 0.35,
+                  "x": 0.1,
+                  "y": 0.1
+                },
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                }
+              },
+              {
+                "kind": "ellipse",
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.35,
+                  "x": 0.55,
+                  "y": 0.15
+                },
+                "stroke": {
+                  "color": [0, 0.2, 1, 1],
+                  "width": 2
+                }
+              },
+              {
+                "from": [0.05, 0.9],
+                "kind": "line",
+                "stroke": {
+                  "color": [0, 0, 0, 1],
+                  "width": 2.5
+                },
+                "to": [0.5, 0.6]
+              },
+              {
+                "from": [0.9, 0.9],
+                "kind": "arrow",
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                },
+                "to": [0.6, 0.55]
+              },
+              {
+                "kind": "path",
+                "points": [[0.2, 0.6], [0.3, 0.8], [0.4, 0.65], [0.5, 0.85]],
+                "stroke": {
+                  "color": [0, 0.2, 1, 1],
+                  "width": 2
+                }
+              },
+              {
+                "closed": true,
+                "fill": [0, 1, 0, 0.6],
+                "kind": "path",
+                "points": [[0.6, 0.7], [0.75, 0.72], [0.7, 0.9]],
+                "stroke": {
+                  "color": [0, 0, 0, 1],
+                  "width": 1
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "b33f3009039e15281ac4c09f253369c8ada71dccd933d0752f02393b29fa98ac",
+      "hash": "108805cc5dcfebb9b6102bc551e9ed966f239f2eb0722e76af790b6d61d9e8ed"
+    },
+    {
+      "id": "annotate/text-left-wrapped",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "align": "left",
+                "background": [1, 1, 0.6, 0.9],
+                "color": [0, 0, 0, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "lineHeight": 1.25,
+                "padding": 3,
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.05
+                },
+                "size": 11,
+                "text": "Pincel annotate: the quick brown fox jumps over the lazy dog"
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "4670e483c310be4022a36c0045391c5110320d612ed4bb469c3b96b8de2cbe1a",
+      "hash": "c4edfc158eb42c4e55ad584d1a3c3a57edae934c5d0be28ca699bddd73776332"
+    },
+    {
+      "id": "annotate/text-center-right",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "align": "center",
+                "background": null,
+                "color": [0, 0, 0, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "lineHeight": 1.25,
+                "padding": 3,
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.05
+                },
+                "size": 9,
+                "text": "Pincel annotate: the quick brown fox jumps over the lazy dog"
+              },
+              {
+                "align": "right",
+                "background": [1, 1, 0.6, 0.9],
+                "color": [1, 0, 0, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "lineHeight": 1.25,
+                "padding": 3,
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.55
+                },
+                "size": 9,
+                "text": "Pincel annotate: the quick brown fox jumps over the lazy dog"
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "74f34ffb1852544c13a5f6aa2a112584525ea5d3a67f52e5221e801469eb346e",
+      "hash": "60f68113b1a5d4580320bb49265d0dde9f9812cd23b25dfa6ac0ed893a540be8"
+    },
+    {
+      "id": "annotate/text-on-working-copy-half",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "align": "left",
+                "background": [1, 1, 0.6, 0.9],
+                "color": [0, 0, 0, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "lineHeight": 1.25,
+                "padding": 3,
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.05
+                },
+                "size": 22,
+                "text": "Pincel annotate: the quick brown fox jumps over the lazy dog"
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "095f639ac1707d50c331efed6becafe79bdc122eaa04a372246e0567f3c7bee6",
+      "hash": "259925a807abfe552307f5a5c5333e370aa4a0fb99654b6a8d4c797f61a12b32"
+    },
+    {
+      "id": "annotate/rgba-transparent-canvas",
+      "image": "rgba-checker-32x32.png",
+      "actual": {
+        "width": 32,
+        "height": 32
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 32,
+          "width": 32
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [1, 0, 0, 0.5],
+                "kind": "ellipse",
+                "rect": {
+                  "height": 0.8,
+                  "width": 0.8,
+                  "x": 0.1,
+                  "y": 0.1
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "2991c59d13eb081e2646d3498d9a1964184f16ed35e5741cb115a2edb588e1bb",
+      "hash": "b5b5d1078032ef7c9f808656c3fdda2c37c19b204b8e54c6229c562fe56127de"
+    },
+    {
+      "id": "annotate/full-pipeline",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "contrast": 0.2,
+            "kind": "color"
+          },
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 8,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.3,
+                    "x": 0.6,
+                    "y": 0.1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [1, 1, 1, 0.5],
+                "kind": "rect",
+                "radius": 6,
+                "rect": {
+                  "height": 0.3,
+                  "width": 0.35,
+                  "x": 0.1,
+                  "y": 0.1
+                },
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                }
+              },
+              {
+                "kind": "ellipse",
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.35,
+                  "x": 0.55,
+                  "y": 0.15
+                },
+                "stroke": {
+                  "color": [0, 0.2, 1, 1],
+                  "width": 2
+                }
+              },
+              {
+                "align": "left",
+                "background": [1, 1, 0.6, 0.9],
+                "color": [0, 0, 0, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "lineHeight": 1.25,
+                "padding": 3,
+                "rect": {
+                  "height": 0.4,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.05
+                },
+                "size": 11,
+                "text": "Pincel annotate: the quick brown fox jumps over the lazy dog"
+              }
+            ]
+          },
+          {
+            "fill": [0, 0, 0, 1],
+            "kind": "crop",
+            "rotation": 0.15
+          },
+          {
+            "kind": "resize",
+            "width": 100
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1fcb9a6863365d456fbc4644616ed2019d4e258bb248baa2027bdc835ee260a2",
+      "hash": "c7b7246ef9b6d60e1451736728841f8cbdb40641ddce097a32c2586005180c5a"
+    },
+    {
+      "id": "sticker/empty",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1a388cee25f534b66307294bfd921f0df097dab28b43ea4cc6ecbf616a43211d",
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "sticker/plain",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "rect": {
+                  "height": 0.45,
+                  "width": 0.3,
+                  "x": 0.55,
+                  "y": 0.1
+                }
+              }
+            ],
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "ec0836d6f6dde610542eeebd6fb669dd90bf75386ffe1434c89d7fe534755b9c",
+      "hash": "958eaf5475b859c9159d83693c73fdd45152a51171ad350b79b3dc2268d32a08"
+    },
+    {
+      "id": "sticker/rotated-flipped-half-opacity",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "flipX": true,
+                "opacity": 0.5,
+                "rect": {
+                  "height": 0.45,
+                  "width": 0.3,
+                  "x": 0.55,
+                  "y": 0.1
+                },
+                "rotation": 0.6
+              },
+              {
+                "asset": "sticker.checker",
+                "flipY": true,
+                "rect": {
+                  "height": 0.3,
+                  "width": 0.2,
+                  "x": 0.05,
+                  "y": 0.5
+                },
+                "rotation": -1.2
+              }
+            ],
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "a7783704f0a2005a7061911141a479fc37981ccdd0ba06b62c2ed6761bc6aef7",
+      "hash": "d370c358efcc36995b1be8c1b9064af97ef6eaf556c67cf579abfc4a33857525"
+    },
+    {
+      "id": "sticker/on-working-copy-half",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "rect": {
+                  "height": 0.45,
+                  "width": 0.3,
+                  "x": 0.55,
+                  "y": 0.1
+                },
+                "rotation": 0.3
+              }
+            ],
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "392958893eee580d4b15be6d92cfe615059edf24e564799b1df79b352e80ea72",
+      "hash": "96a9c7f6c11b0014ac32245c27ccd3834343a0e194d7ab8f7c3ccddf7c2f70e3"
+    },
+    {
+      "id": "frame/solid",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "color": [1, 1, 1, 1],
+            "kind": "frame",
+            "style": "solid",
+            "thickness": 6
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "45f05d1f725ffd7126f1faa054a3c4af9348fe2097c2379e6dd0121753956051",
+      "hash": "b6a5632f61280cca4e83b0e88b270de9b297406ab19ef7ca4ba74bc25b7b9430"
+    },
+    {
+      "id": "frame/solid-rounded",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "color": [0.1, 0.1, 0.1, 1],
+            "kind": "frame",
+            "radius": 10,
+            "style": "solid",
+            "thickness": 8
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "409274f70490202f100b44a4c991cb4715a0d5148fa5e189c37d50f911de01bb",
+      "hash": "c0effe2cbbf02848cc732cb6858a200ec595f45d0ee975f67e166007b521131c"
+    },
+    {
+      "id": "frame/inset",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "color": [1, 1, 1, 0.9],
+            "kind": "frame",
+            "radius": 4,
+            "style": "inset",
+            "thickness": 10
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "184581b11df3483c6608e17a440254f48683a0409f00c996a3570fa9ea44f986",
+      "hash": "d0f0272c2a7761d0de90946c202cc98e042106a1666436e5a505f608e3e99e58"
+    },
+    {
+      "id": "frame/polaroid",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "color": [0.98, 0.97, 0.94, 1],
+            "kind": "frame",
+            "style": "polaroid",
+            "thickness": 6
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "804f48874d193ad5d321b5373dac37af43abec33ecb8ae0d266442ba4ce4cce9",
+      "hash": "7767ad0c2e088c03b9cd66e837a3c72cec7fa197d3bdd4d1216212c8984013a3"
+    },
+    {
+      "id": "frame/on-working-copy-half",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "color": [1, 1, 1, 1],
+            "kind": "frame",
+            "style": "solid",
+            "thickness": 12
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "45f05d1f725ffd7126f1faa054a3c4af9348fe2097c2379e6dd0121753956051",
+      "hash": "b6a5632f61280cca4e83b0e88b270de9b297406ab19ef7ca4ba74bc25b7b9430"
+    },
+    {
+      "id": "watermark/asset-br",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "anchor": "br",
+            "kind": "watermark",
+            "margin": 4,
+            "opacity": 0.8,
+            "scale": 0.2,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "bbe921f2c910d747fd1ca25d29ff68978e386bf4eaa5e66369c20df1027615a0",
+      "hash": "916b4a5646bdeb7c54438fcfb6c7228122e1766402bf4128d818a200305f0803"
+    },
+    {
+      "id": "watermark/asset-anchors",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "anchor": "tl",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "tc",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "tr",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "cl",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "c",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "cr",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "bl",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "bc",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          },
+          {
+            "anchor": "br",
+            "kind": "watermark",
+            "margin": 2,
+            "scale": 0.12,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "830b8f246112a887134b40b58ff4ae443f9ebb65cf341483b238e472a64b9d82",
+      "hash": "df209e97c499f22fb5cfc95312d71e97ef1f48ae55c47f71aeea1fbfcd815c34"
+    },
+    {
+      "id": "watermark/text-center",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "anchor": "c",
+            "kind": "watermark",
+            "opacity": 0.7,
+            "scale": 0.08,
+            "source": {
+              "color": [1, 1, 1, 1],
+              "font": "font.roboto",
+              "kind": "text",
+              "text": "© pincel"
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "d115cc75f534d95ef8e80bd2c028ed4573cd4fb795fa78388eb580910f3cfe5c",
+      "hash": "9a00b0c32352c1e96add37571138e9bfbde075a9002a42d3799ed71a309d2a96"
+    },
+    {
+      "id": "watermark/text-tiled-rotated",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "watermark",
+            "opacity": 0.35,
+            "scale": 0.07,
+            "source": {
+              "color": [0, 0, 0, 1],
+              "font": "font.roboto",
+              "kind": "text",
+              "text": "pincel"
+            },
+            "tile": {
+              "gapX": 16,
+              "gapY": 12,
+              "rotation": -0.4
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "bd34d4fc90ed68c5f3ea5be0f9e9a38b674e9f32811ba200040eaf41dfb8dd11",
+      "hash": "3e2f3db85bb81e3e9cdfeb0cad50777015c75632eee32ffa2a4d2df71ee73854"
+    },
+    {
+      "id": "watermark/asset-tiled",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "watermark",
+            "opacity": 0.5,
+            "scale": 0.1,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            },
+            "tile": {
+              "gapX": 8,
+              "gapY": 8
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "dcfd155907e1ec432a96b0219836bd23501fa630c3fd39e6c87bc9f2df38c4f3",
+      "hash": "b1d4e6ddfabdf8b4265ec4f235195e77dbef458293d17a114863036f4d46d052"
+    },
+    {
+      "id": "watermark/text-on-working-copy-half",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 160,
+          "width": 240
+        },
+        "stages": [
+          {
+            "anchor": "bl",
+            "kind": "watermark",
+            "margin": 6,
+            "scale": 0.1,
+            "source": {
+              "color": [1, 0, 0, 1],
+              "font": "font.roboto",
+              "kind": "text",
+              "text": "pincel"
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1cd8170f6002e6d985e9bb00f07f80634467777abe06b1fd1cdf19b01e3375d9",
+      "hash": "249415319c11f536592b073463312fb1a6f400346aa315c678e69dc7c6e9aa40"
+    },
+    {
+      "id": "pipeline/everything",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "color",
+            "saturation": 0.3
+          },
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 6,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.25,
+                    "x": 0.05,
+                    "y": 0.05
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "from": [0.1, 0.9],
+                "kind": "arrow",
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                },
+                "to": [0.4, 0.6]
+              }
+            ]
+          },
+          {
+            "fill": [0, 0, 0, 1],
+            "kind": "crop",
+            "rect": {
+              "height": 0.9,
+              "width": 0.9,
+              "x": 0.05,
+              "y": 0.05
+            },
+            "rotation": 0.1
+          },
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "rect": {
+                  "height": 0.45,
+                  "width": 0.3,
+                  "x": 0.55,
+                  "y": 0.1
+                },
+                "rotation": 0.2
+              }
+            ],
+            "kind": "sticker"
+          },
+          {
+            "color": [1, 1, 1, 1],
+            "kind": "frame",
+            "style": "solid",
+            "thickness": 5
+          },
+          {
+            "anchor": "br",
+            "kind": "watermark",
+            "margin": 8,
+            "scale": 0.08,
+            "source": {
+              "color": [1, 1, 1, 1],
+              "font": "font.roboto",
+              "kind": "text",
+              "text": "pincel"
+            }
+          },
+          {
+            "kind": "resize",
+            "width": 96
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "c50861eaa0505f1e1d50b2718a6fede3fb8df97849b131dc666005f3c61cb939",
+      "hash": "52b7921618cd480c0370ef97f9ea5b6d10f373f9970dec121e50ecbd97582634"
+    },
+    {
+      "id": "crop/circle-mask",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "mask": "circle",
+            "rect": {
+              "height": 0.75,
+              "width": 0.5,
+              "x": 0.25,
+              "y": 0
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "0a3ead3c2746f5e39a3e887f4a06840982479d4257cb5cc3eb6a93a1387b09ee",
+      "hash": "d0713bd356602500ec51ecf171c59d543233c175888136791e3bfcebe199c0ff"
+    },
+    {
+      "id": "sticker/rotated-0.281rad",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "rect": {
+                  "height": 0.6,
+                  "width": 0.4,
+                  "x": 0.3,
+                  "y": 0.2
+                },
+                "rotation": 0.281
+              }
+            ],
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "e0fbbf2ba9eb7f2ebedf3c34781582377651c7ec90a3493079aad3d4b449c915",
+      "hash": "0af5d7ae7b6256f32b3c4436e872cce921350e7ddf45390289fa7fb2feebc186"
+    },
+    {
+      "id": "annotate/rect-rotated-0.281rad",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [0, 0.4, 1, 0.8],
+                "kind": "rect",
+                "radius": 0,
+                "rect": {
+                  "height": 0.5,
+                  "width": 0.6,
+                  "x": 0.2,
+                  "y": 0.2
+                },
+                "rotation": 0.281,
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 3
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "4ce405734fcdc1e6d1c09787dd6e94646ec8250f608451e168bca5dff4afc3d3",
+      "hash": "85b365f5d6f6939a81f494d32bdb5f5d54a6f9ade98184a434cc3b8910b49638"
+    },
+    {
+      "id": "watermark/asset-tiled-rotated-0.281rad",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "watermark",
+            "opacity": 0.5,
+            "scale": 0.1,
+            "source": {
+              "asset": "sticker.checker",
+              "kind": "asset"
+            },
+            "tile": {
+              "gapX": 8,
+              "gapY": 8,
+              "rotation": 0.281
+            }
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "7b8aa0a28132c5b3701051fb2a941badad3b5cfe835593ec5fb428cd2140de62",
+      "hash": "1829753657f6ff1014241222c25e0a2d58ab0df3e0835906295bd656069caddb"
+    },
+    {
+      "id": "annotate/short-arrow",
+      "image": "landscape-120x80.png",
+      "actual": {
+        "width": 120,
+        "height": 80
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 80,
+          "width": 120
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "from": [0.5, 0.5],
+                "head": 16,
+                "kind": "arrow",
+                "stroke": {
+                  "color": [0, 0, 0, 1],
+                  "width": 2
+                },
+                "to": [0.53, 0.5]
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "05d125e55ce5283c5bbd207adf4aa5629361e836318af71ef874dcaf15e377af",
+      "hash": "41b27980f34eb675a62f7e253f380152c43b385735d2ccfce9ceddef130eb2a6"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+---
+import StackBlitzEmbed from '../components/StackBlitzEmbed.astro';
+import SvelteDemo from '../components/SvelteDemo.svelte';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Svelte">
+  <div>
+    <h1>Svelte binding, controlled mode</h1>
+    <p>The host owns the edit log. Every change flows out through the change event and back in through the <code>editLog</code> prop; "Host undo" rewinds the index from outside.</p>
+  </div>
+  <SvelteDemo client:only="svelte" />
+  <StackBlitzEmbed starter="svelte" file="src/App.svelte" />
+</Base>

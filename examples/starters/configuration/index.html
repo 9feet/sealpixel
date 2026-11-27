@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sealpixel · Configuration</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #0f1117; color: #eef0f6; }
+      #app { display: grid; gap: 12px; padding: 16px; }
+      .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+      .presets button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid #343947; background: #1f2330; color: inherit; cursor: pointer; }
+      .presets button[aria-pressed="true"] { border-color: #ff6f4c; background: #3a2a25; }
+      sealpixel-editor { height: min(70vh, 640px); border-radius: 12px; overflow: hidden; }
+      pre { margin: 0; padding: 12px; border-radius: 8px; background: #161923; color: #a3a9b8; font: 12px ui-monospace, monospace; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

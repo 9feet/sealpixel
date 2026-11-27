@@ -1,0 +1,53 @@
+node_modules/
+dist/
+target/
+pkg/
+.turbo/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.sst/
+# The test certificate chain of the demo endpoint (apps/demo/infra/scripts/make-c2pa-test-chain.mjs).
+apps/demo/infra/.c2pa/
+# SST writes this beside .sst/ on every run, and it fails `pnpm lint`.
+apps/demo/infra/sst-env.d.ts
+.wasm-build-hash
+packages/wasm/src/generated/
+packages/c2pa-sign/src/generated/
+# ts-rs writes here when `cargo test` runs with the `ts` feature outside
+# scripts/gen-plan-types.sh, which redirects it to a temp dir.
+crates/sealpixel-core/bindings/
+deno.lock
+packages/testing/browser/harness.js
+packages/testing/browser/worker-harness.js
+packages/testing/browser/worker.js
+examples/plugins/*/src/kernel.wasm
+examples/plugins/*/src/kernel.wasm.hash
+apps/docs/api/core/
+apps/docs/api/render/
+apps/docs/api/plugin-sdk/
+apps/docs/api/c2pa/
+apps/docs/api/c2pa-sign/
+# Written by scripts/third-party-licences.mjs before a publish.
+packages/wasm/THIRD_PARTY_LICENSES.txt
+packages/c2pa-sign/THIRD_PARTY_LICENSES.txt
+apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/
+apps/docs/.code-blocks/
+.astro/
+
+# Local notes for this checkout. Never committed.
+CLAUDE.local.md
+
+# Fetched by apps/demo/scripts/fetch-assist-assets.mjs, pinned in assist-assets.json.
+apps/demo/public/ort/
+apps/demo/public/models/
+# Fetched by apps/demo/scripts/fetch-sample-images.mjs, pinned in sample-images.json.
+apps/demo/public/samples/
+apps/playground/public/ort/
+apps/playground/public/models/

@@ -1,0 +1,43 @@
+{
+  "name": "__PLUGIN_NAME__",
+  "version": "0.1.0",
+  "description": "A Sealpixel plugin.",
+  "type": "module",
+  "keywords": [
+    "sealpixel-plugin"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:update-goldens": "SEALPIXEL_UPDATE_GOLDENS=1 vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/plugin-sdk": "__SEALPIXEL_RANGE__"
+  },
+  "peerDependencies": {
+    "@sealpixel/core": "__SEALPIXEL_RANGE__",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/core": "__SEALPIXEL_RANGE__",
+    "@sealpixel/plugin-testing": "__SEALPIXEL_RANGE__",
+    "@sealpixel/plugins": "__SEALPIXEL_RANGE__",
+    "@sealpixel/wasm": "__SEALPIXEL_RANGE__",
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "lit": "^3.3.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

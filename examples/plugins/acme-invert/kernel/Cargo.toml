@@ -1,0 +1,13 @@
+[package]
+name = "acme-invert-kernel"
+description = "Example Sealpixel kernel in Rust: inverts RGB with an adjustable strength."
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sealpixel-kernel = { path = "../../../../crates/sealpixel-kernel" }
+serde = { version = "1", features = ["derive"] }

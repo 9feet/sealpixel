@@ -1,0 +1,54 @@
+{
+  "name": "@sealpixel/c2pa-sign",
+  "version": "1.0.0-rc.24",
+  "description": "Signs a C2PA manifest into a rendered file with a key you hold: the definition from @sealpixel/c2pa, the original as the parent, your signer function, out comes the signed file. c2pa-rs as a WebAssembly module for Node, Deno, Bun and AWS Lambda. Licensed under the Sealpixel Provenance License.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/c2pa-sign"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "README.md",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "node": "./dist/index.node.js",
+      "deno": "./dist/index.node.js",
+      "bun": "./dist/index.node.js",
+      "default": "./dist/index.browser.js"
+    },
+    "./local": {
+      "types": "./dist/local.d.ts",
+      "default": "./dist/local.js"
+    },
+    "./sealpixel_c2pa_sign_bg.wasm": "./dist/generated/sealpixel_c2pa_sign_bg.wasm",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "bash ../../scripts/build-c2pa-sign.sh && node build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run && deno test --no-check --allow-read --allow-write --allow-env --allow-run=openssl --quiet test/*.deno.test.ts && bun test test/*.bun.test.ts"
+  },
+  "devDependencies": {
+    "@sealpixel/c2pa": "workspace:*",
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/render": "workspace:*",
+    "@sealpixel/testing": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0"
+  }
+}

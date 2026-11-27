@@ -1,0 +1,12 @@
+---
+import ParityDemo from '../components/ParityDemo.tsx';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Parity">
+  <div>
+    <h1>Byte-identical: browser versus server</h1>
+    <p>The same edit log, rendered here in the browser and by the server from the original bytes. The sha256 of both outputs must match.</p>
+  </div>
+  <ParityDemo client:only="react" />
+</Base>

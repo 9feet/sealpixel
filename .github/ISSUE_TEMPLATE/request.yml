@@ -1,0 +1,16 @@
+name: Request
+description: A feature, an option or a change you need.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you want to do, and why the current packages do not let you do it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: How the change could look. An API sketch or an edit log helps.

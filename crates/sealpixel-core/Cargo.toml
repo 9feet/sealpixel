@@ -1,0 +1,37 @@
+[package]
+name = "sealpixel-core"
+description = "Sealpixel rendering core: RenderPlan model, pipeline executor, kernels and codecs. Pure Rust, no wasm-bindgen."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+default = ["codec-png", "codec-jpeg", "codec-webp"]
+codec-png = ["dep:png"]
+codec-jpeg = ["dep:zune-jpeg", "dep:jpeg-encoder"]
+codec-webp = ["dep:image-webp"]
+# Generates TypeScript bindings via `scripts/gen-plan-types.sh`. Never enabled in the shipped wasm.
+ts = ["dep:ts-rs"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+libm = { workspace = true }
+thiserror = { workspace = true }
+png = { workspace = true, optional = true }
+zune-jpeg = { workspace = true, optional = true }
+jpeg-encoder = { workspace = true, optional = true }
+image-webp = { workspace = true, optional = true }
+kamadak-exif = { workspace = true }
+tiny-skia = { workspace = true }
+ab_glyph = { workspace = true }
+ts-rs = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = "1"

@@ -1,0 +1,34 @@
+{
+  "$comment": "The original the /server page renders, and the fixture /parity renders. scripts/fetch-sample-images.mjs downloads each entry with a url into dir, and verifies every file against its sha256. The downloads are not committed. The sample is 25 MiB or smaller, the per-file limit of the static host. apps/demo/infra copies dir beside the Lambda bundle, so the endpoint reads the same bytes.",
+  "dir": "public/samples",
+  "images": [
+    {
+      "id": "street",
+      "title": "Snowy street with a police car, Quebec City",
+      "file": "street.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Snowy_street_with_a_police_car_in_Saint-Sacrement%2C_Quebec_City.jpg",
+      "sha256": "b8202229191e72f285c7b61e47c5b04463b2a27de8cd30742b4f55e9e995c29a",
+      "bytes": 12740681,
+      "width": 6126,
+      "height": 4136,
+      "author": "Wilfredor (Wilfredo Rafael Rodriguez Hernandez)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Snowy_street_with_a_police_car_in_Saint-Sacrement,_Quebec_City.jpg",
+      "note": "The readable plate belongs to an official vehicle. A licence plate is personal data, and a Creative Commons licence is the photographer's grant, not the vehicle keeper's."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "fixture",
+      "title": "Landscape fixture, 120 × 80",
+      "file": "fixture.png",
+      "from": "public/fixtures/landscape-120x80.png",
+      "sha256": "69cacd5b4f457d1304a4fa3945df4b728192b33d4809f440b4d97170a93bc3ab",
+      "bytes": 1280,
+      "width": 120,
+      "height": 80,
+      "note": "The image /parity renders in the browser and on the endpoint. It is part of this repository, so the script copies it instead of downloading it."
+    }
+  ]
+}

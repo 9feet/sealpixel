@@ -1,0 +1,16 @@
+[package]
+name = "sealpixel-cli"
+description = "Native command line for the Sealpixel core: render plans, resolve geometry, hash files. Used for goldens and debugging."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "sealpixel"
+path = "src/main.rs"
+
+[dependencies]
+sealpixel-core = { path = "../sealpixel-core" }
+serde_json = { workspace = true }

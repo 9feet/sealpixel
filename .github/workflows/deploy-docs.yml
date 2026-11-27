@@ -1,0 +1,89 @@
+name: Deploy docs
+
+# Builds the documentation site and publishes it to Cloudflare Pages
+# (project `sealpixel-docs`, live at docs.sealpixel.dev).
+#
+# Unlike the landing page next door, this one cannot take the packages from
+# npm: the docs are inside the monorepo and link to the workspace, and
+# `gen-api-docs.mjs` reads the built packages to generate the API reference.
+# So the job needs the full toolchain — Rust, wasm-pack and binaryen — exactly
+# as the `packages` job in ci.yml does.
+#
+# Needs CLOUDFLARE_API_TOKEN (Account · Cloudflare Pages · Edit) and
+# CLOUDFLARE_ACCOUNT_ID as repository secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      # The API reference is generated from the packages, so a change there
+      # changes the docs even when nothing under apps/docs was touched.
+      - 'apps/docs/**'
+      - 'packages/**'
+      - 'crates/**'
+      - 'pnpm-lock.yaml'
+      # turbo.json decides how this is built, and for the demo which env
+      # variables reach the build at all, so a change there is a change here.
+      - 'turbo.json'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CI: true
+  DO_NOT_TRACK: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  deploy:
+    name: Build and publish docs.sealpixel.dev
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack and binaryen
+        run: |
+          curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+          sudo apt-get update && sudo apt-get install -y binaryen
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # turbo, not `pnpm -F sealpixel-docs build`: the docs' own build script
+      # runs gen-op-schemas.mjs, which imports @sealpixel/plugins from dist.
+      # Filtering to the one package skips its dependencies, so the first CI
+      # run failed with ERR_MODULE_NOT_FOUND on a dist that nothing had built.
+      # `turbo run build` honours the `^build` dependency in turbo.json.
+      - run: pnpm turbo run build --filter=sealpixel-docs
+      # Not cloudflare/wrangler-action: it runs `npx wrangler` in the working
+      # directory, npm reads the package.json it finds there, and every
+      # package in this repository declares `workspace:*` dependencies that
+      # npm cannot parse — the run dies with EUNSUPPORTEDPROTOCOL before
+      # wrangler starts. `pnpm dlx` from the repository root fetches wrangler
+      # into its own store and never reads a workspace manifest. wrangler
+      # picks the credentials up from the environment by itself.
+      #
+      # --allow-build: that same isolation means dlx never reads the workspace,
+      # so the `allowBuilds` list in pnpm-workspace.yaml does not reach it. pnpm
+      # 12 stops on the ignored scripts instead of warning, and wrangler brings
+      # two packages that have them, so the list is repeated here.
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >
+          pnpm dlx --allow-build esbuild --allow-build workerd
+          wrangler@4 pages deploy apps/docs/.vitepress/dist
+          --project-name sealpixel-docs --branch main

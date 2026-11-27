@@ -1,0 +1,9 @@
+{
+  "extends": "@sealpixel/config/tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "src/generated/sealpixel_c2pa_sign.js", "test/**/*.ts"],
+  "exclude": ["test/*.deno.test.ts", "test/*.bun.test.ts"]
+}

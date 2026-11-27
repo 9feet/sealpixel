@@ -1,0 +1,47 @@
+{
+  "name": "@sealpixel/vue",
+  "version": "1.0.0-rc.24",
+  "description": "Vue 3 bindings for the Sealpixel image editor: <SealpixelEditor> with v-model:editLog and the useSealpixel composable.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/element": "workspace:*",
+    "@sealpixel/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "happy-dom": "^20.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "vue": "^3.5.0"
+  }
+}

@@ -1,0 +1,45 @@
+---
+import ServerRenderDemo from '../components/ServerRenderDemo.tsx';
+import Base from '../layouts/Base.astro';
+
+const endpoint = import.meta.env['PUBLIC_SEALPIXEL_ENDPOINT'];
+// A static build has no local render route (see astro.config.mjs).
+const isStatic = Boolean(process.env['SEALPIXEL_STATIC']);
+---
+
+<Base title="Server render">
+  <div class="lede">
+    <h1>Edit small. Render big. Prove it.</h1>
+    <p>
+      A photo above the client limit is never held in the browser. The browser decodes it once,
+      keeps a deterministic working copy, and every edit previews on that. The edit log — a few
+      hundred bytes describing every change — goes to the server. There, <code>@sealpixel/render</code> runs
+      the same WebAssembly core on the full resolution, up to
+      48 megapixels here, and the hash of the result is shown beside it. Then the endpoint signs
+      the file: a C2PA manifest with every redaction as an action and its region, the crop, and
+      the original as the parent, written from the same edit log. The key is the endpoint's own, a
+      test certificate here. Sealpixel never holds one.
+    </p>
+    <p>
+      This page is a demo with its own endpoint. It loads one sample photo, and the endpoint has the
+      same file. The page sends the edit log and the name of the photo, not the photo.
+      The request, the routing and the limits are this demo's code, not part of Sealpixel. In your
+      own application you pass the original's bytes to the renderer yourself. See <a
+        href="https://docs.sealpixel.dev/render/edit-in-the-browser"
+      >Edit in the browser, render on your server</a> and <a href="https://docs.sealpixel.dev/render/">the render guide</a>.
+    </p>
+  </div>
+
+  <ServerRenderDemo client:only="react" />
+
+  {
+    !endpoint && isStatic && (
+      <p class="panel notice">
+        <strong>No render endpoint is configured here.</strong> Everything up to the server step runs
+        in this page: the working copy, the edit log and its size are real. The last step needs
+        <code>PUBLIC_SEALPIXEL_ENDPOINT</code> at build time, set to the Function URL of the demo
+        stack in <code>apps/demo/infra</code>.
+      </p>
+    )
+  }
+</Base>

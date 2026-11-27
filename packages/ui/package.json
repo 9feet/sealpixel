@@ -1,0 +1,55 @@
+{
+  "name": "@sealpixel/ui",
+  "version": "1.0.0-rc.24",
+  "description": "Default, themeable Sealpixel editor UI as Web Components (Lit). Optional: the core is headless.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "sideEffects": [
+    "./dist/components/*.js",
+    "./dist/define.js"
+  ],
+  "files": [
+    "dist",
+    "themes",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./define": {
+      "types": "./dist/define.d.ts",
+      "default": "./dist/define.js"
+    },
+    "./locales/*": {
+      "default": "./dist/locales/*.js"
+    },
+    "./package.json": "./package.json",
+    "./themes/*": "./themes/*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "lit": "^3.3.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0"
+  }
+}

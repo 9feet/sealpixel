@@ -1,0 +1,29 @@
+packages:
+  - packages/*
+  - packages/plugins/*
+  - apps/*
+  - apps/demo/infra
+  - examples/plugins/*
+  - examples/starters/*
+
+allowBuilds:
+  esbuild: true
+  aws-sdk: false
+  workerd: false
+  protobufjs: false
+
+# Starters declare published semver ranges for StackBlitz; inside the repo they resolve to the workspace.
+overrides:
+  "@sealpixel/core": workspace:*
+  "@sealpixel/element": workspace:*
+  "@sealpixel/ui": workspace:*
+  "@sealpixel/plugins": workspace:*
+  "@sealpixel/react": workspace:*
+  "@sealpixel/vue": workspace:*
+  "@sealpixel/svelte": workspace:*
+  "@sealpixel/astro": workspace:*
+  "@sealpixel/render": workspace:*
+  "@sealpixel/c2pa": workspace:*
+  "@sealpixel/c2pa-sign": workspace:*
+  "@sealpixel/wasm": workspace:*
+  "@sealpixel/plugin-sdk": workspace:*

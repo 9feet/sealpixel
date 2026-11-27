@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "examples/plugins/*/kernel"]
+exclude = ["fuzz"]
+
+[workspace.package]
+# Follows the npm packages, which Changesets version together.
+# `pnpm version-packages` writes it; `scripts/check-crate-version.mjs` checks it.
+version = "1.0.0-rc.23"
+edition = "2021"
+license = "BUSL-1.1"
+repository = "https://github.com/9feet/sealpixel"
+rust-version = "1.98"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+png = "0.18"
+sha2 = "0.10"
+libm = "0.2"
+thiserror = "2"
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+jpeg-encoder = { version = "0.7", default-features = false, features = ["std"] }
+image-webp = "0.2"
+kamadak-exif = "0.6"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+ab_glyph = "0.2"
+ts-rs = { version = "12", features = ["serde-compat", "no-serde-warnings"] }
+
+# Determinism: one codegen unit, fat LTO, abort on panic, no debug info in the shipped binary.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+
+[profile.wasm-dev]
+inherits = "dev"
+opt-level = 1

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "identity",
+      "actual": {
+        "width": 400,
+        "height": 300
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 300,
+          "width": 400
+        },
+        "stages": [],
+        "version": 1
+      },
+      "expected": "{\"stages\":[],\"logicalOut\":{\"width\":400,\"height\":300},\"actualOut\":{\"width\":400,\"height\":300},\"scale\":1.0}"
+    },
+    {
+      "id": "rotate-30deg-crop-center-working-copy",
+      "actual": {
+        "width": 200,
+        "height": 150
+      },
+      "plan": {
+        "bufferScale": 0.5,
+        "source": {
+          "height": 300,
+          "width": 400
+        },
+        "stages": [
+          {
+            "brightness": 0.1,
+            "kind": "color"
+          },
+          {
+            "flipX": true,
+            "kind": "crop",
+            "rect": {
+              "height": 0.5,
+              "width": 0.6,
+              "x": 0.1,
+              "y": 0.2
+            },
+            "rotation": 0.5235987755982988
+          },
+          {
+            "fit": "cover",
+            "height": 1000,
+            "kind": "resize",
+            "upscale": true,
+            "width": 1000
+          }
+        ],
+        "version": 1
+      },
+      "expected": "{\"stages\":[{\"name\":\"color\",\"logicalIn\":{\"width\":400,\"height\":300},\"logicalOut\":{\"width\":400,\"height\":300},\"actualIn\":{\"width\":200,\"height\":150},\"actualOut\":{\"width\":200,\"height\":150}},{\"name\":\"crop\",\"logicalIn\":{\"width\":400,\"height\":300},\"logicalOut\":{\"width\":298,\"height\":230},\"actualIn\":{\"width\":200,\"height\":150},\"actualOut\":{\"width\":149,\"height\":115},\"transform\":[-0.8660254037844387,-0.49999999999999994,-0.49999999999999994,0.8660254037844387,220.46633369868303,64.91025403784437]},{\"name\":\"resize\",\"logicalIn\":{\"width\":298,\"height\":230},\"logicalOut\":{\"width\":1000,\"height\":1000},\"actualIn\":{\"width\":149,\"height\":115},\"actualOut\":{\"width\":115,\"height\":115},\"cropRect\":[17.0,0.0,115.0,115.0]}],\"logicalOut\":{\"width\":1000,\"height\":1000},\"actualOut\":{\"width\":115,\"height\":115},\"scale\":0.5}"
+    },
+    {
+      "id": "rotate-90-resize-contain",
+      "actual": {
+        "width": 400,
+        "height": 300
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 300,
+          "width": 400
+        },
+        "stages": [
+          {
+            "kind": "crop",
+            "rotation": 1.5707963267948966
+          },
+          {
+            "fit": "contain",
+            "height": 100,
+            "kind": "resize",
+            "width": 100
+          }
+        ],
+        "version": 1
+      },
+      "expected": "{\"stages\":[{\"name\":\"crop\",\"logicalIn\":{\"width\":400,\"height\":300},\"logicalOut\":{\"width\":300,\"height\":400},\"actualIn\":{\"width\":400,\"height\":300},\"actualOut\":{\"width\":300,\"height\":400},\"transform\":[6.123233995736766e-17,-1.0,1.0,6.123233995736766e-17,0.0,300.0]},{\"name\":\"resize\",\"logicalIn\":{\"width\":300,\"height\":400},\"logicalOut\":{\"width\":75,\"height\":100},\"actualIn\":{\"width\":300,\"height\":400},\"actualOut\":{\"width\":75,\"height\":100}}],\"logicalOut\":{\"width\":75,\"height\":100},\"actualOut\":{\"width\":75,\"height\":100},\"scale\":1.0}"
+    },
+    {
+      "id": "odd-angle-odd-dims",
+      "actual": {
+        "width": 333,
+        "height": 77
+      },
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 77,
+          "width": 333
+        },
+        "stages": [
+          {
+            "flipY": true,
+            "kind": "crop",
+            "rect": {
+              "height": 0.98,
+              "width": 0.34,
+              "x": 0.33,
+              "y": 0.01
+            },
+            "rotation": -2.3
+          },
+          {
+            "fit": "fill",
+            "height": 50,
+            "kind": "resize"
+          }
+        ],
+        "version": 1
+      },
+      "expected": "{\"stages\":[{\"name\":\"crop\",\"logicalIn\":{\"width\":333,\"height\":77},\"logicalOut\":{\"width\":95,\"height\":294},\"actualIn\":{\"width\":333,\"height\":77},\"actualOut\":{\"width\":95,\"height\":294},\"transform\":[-0.666276021279824,-0.7457052121767203,-0.7457052121767203,0.666276021279824,307.61517503742607,-23.91406096417124]},{\"name\":\"resize\",\"logicalIn\":{\"width\":95,\"height\":294},\"logicalOut\":{\"width\":16,\"height\":50},\"actualIn\":{\"width\":95,\"height\":294},\"actualOut\":{\"width\":16,\"height\":50}}],\"logicalOut\":{\"width\":16,\"height\":50},\"actualOut\":{\"width\":16,\"height\":50},\"scale\":1.0}"
+    }
+  ]
+}

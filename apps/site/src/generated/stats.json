@@ -1,0 +1,21 @@
+{
+  "goldenCases": 41,
+  "planGoldens": 84,
+  "cliParityCases": 122,
+  "playwrightRuns": 70,
+  "browserEngines": 3,
+  "wasmRawBytes": 1341686,
+  "wasmBrotliBytes": 392175,
+  "plugins": 10,
+  "locales": 6,
+  "themes": 5,
+  "runtimes": [
+    "Chrome",
+    "Safari",
+    "Firefox",
+    "Node.js",
+    "Deno",
+    "Bun",
+    "AWS Lambda"
+  ]
+}

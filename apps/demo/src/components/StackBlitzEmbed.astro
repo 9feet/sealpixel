@@ -1,0 +1,45 @@
+---
+/**
+ * Embeds the matching starter from examples/starters on StackBlitz. StackBlitz
+ * installs from npm and opens from the public GitHub repository, so the embed
+ * is shown only when PUBLIC_STACKBLITZ_READY is set (after the 1.0 publish);
+ * until then the page offers the link and keeps the local island above.
+ */
+interface Props {
+  starter: string;
+  file: string;
+}
+const { starter, file } = Astro.props;
+const repo = '9feet/sealpixel';
+const url = `https://stackblitz.com/github/${repo}/tree/main/examples/starters/${starter}?file=${encodeURIComponent(file)}&terminal=dev`;
+const ready = import.meta.env.PUBLIC_STACKBLITZ_READY === '1';
+---
+
+<section class="panel" data-testid="stackblitz">
+  <div class="row" style="justify-content: space-between">
+    <h2 style="margin: 0; font-size: 16px">Edit this example live</h2>
+    <a href={url} rel="noopener" data-stackblitz={starter} class="button">Open in StackBlitz ↗</a>
+  </div>
+  <p>The same code as this page, as a runnable project: <code>examples/starters/{starter}</code>.</p>
+  {
+    ready && (
+      <div data-stackblitz-embed data-starter={starter} data-file={file} style="height: 640px; border-radius: 8px; overflow: hidden; border: 1px solid #343947" />
+    )
+  }
+</section>
+
+<style>
+  .button { color: #e8eaf0; background: #252935; border: 1px solid #343947; border-radius: 6px; padding: 8px 12px; text-decoration: none; }
+</style>
+
+<script>
+  import sdk from '@stackblitz/sdk';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-stackblitz-embed]')) {
+    sdk.embedGithubProject(el, `9feet/sealpixel/tree/main/examples/starters/${el.dataset.starter}`, {
+      openFile: el.dataset.file,
+      view: 'preview',
+      height: 640,
+      hideNavigation: true,
+    });
+  }
+</script>

@@ -1,0 +1,19 @@
+{
+  "name": "@sealpixel/config",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Shared TypeScript and Biome configuration for the Sealpixel monorepo.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/config"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "files": [
+    "tsconfig.base.json",
+    "tsconfig.lib.json",
+    "tsconfig.app.json"
+  ]
+}

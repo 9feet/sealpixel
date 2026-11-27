@@ -1,0 +1,97 @@
+name: Deploy demo
+
+# Builds the demo and publishes it to Cloudflare Pages (project
+# `sealpixel-demo`, live at demo.sealpixel.dev).
+#
+# SEALPIXEL_STATIC drops the Node adapter, so the result is plain files.
+# The render endpoint is a separate matter: set the repository variable
+# SEALPIXEL_RENDER_ENDPOINT to the Function URL of apps/demo/infra and the
+# parity and large-image pages use it. Until it is set those two pages show
+# their error state; the other eight run entirely in the browser.
+#
+# The build downloads the sample of the large-image page from Wikimedia
+# Commons (apps/demo/scripts/fetch-sample-images.mjs) and checks its hash.
+#
+# Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/demo/**'
+      - 'packages/**'
+      - 'crates/**'
+      - 'pnpm-lock.yaml'
+      # turbo.json decides how this is built, and for the demo which env
+      # variables reach the build at all, so a change there is a change here.
+      - 'turbo.json'
+      - '.github/workflows/deploy-demo.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CI: true
+  DO_NOT_TRACK: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  deploy:
+    name: Build and publish demo.sealpixel.dev
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack and binaryen
+        run: |
+          curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+          sudo apt-get update && sudo apt-get install -y binaryen
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # turbo, not `pnpm -F`: the demo links to nine workspace packages and a
+      # filter to the one package would leave their dist unbuilt.
+      - name: Build
+        env:
+          SEALPIXEL_STATIC: '1'
+          PUBLIC_SEALPIXEL_ENDPOINT: ${{ vars.SEALPIXEL_RENDER_ENDPOINT }}
+        run: pnpm turbo run build --filter=sealpixel-demo
+      - name: Fail if a server bundle was produced
+        # A server build cannot be served by Pages. If SEALPIXEL_STATIC ever
+        # stops taking effect this would otherwise deploy an empty-looking site.
+        #
+        # Checked on entry.mjs, not on the directory: a static build writes one
+        # directory per route, so the /server page owns dist/server/index.html
+        # and a name check fails on a correct build. The adapter's own marker is
+        # the entry it emits beside chunks/ and virtual_astro_middleware.mjs.
+        run: test ! -f apps/demo/dist/server/entry.mjs
+      - name: Demo size budget
+        # The /assist page must not load the ML runtime before the tool is selected.
+        run: node scripts/check-demo-budget.mjs
+      # Not cloudflare/wrangler-action: it runs `npx wrangler` in the working
+      # directory, where npm cannot parse this repository's `workspace:*`.
+      #
+      # --allow-build: dlx never reads the workspace, so the `allowBuilds` list
+      # in pnpm-workspace.yaml does not reach it. pnpm 12 stops on the ignored
+      # scripts instead of warning, and wrangler brings two packages that have
+      # them, so the list is repeated here.
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >
+          pnpm dlx --allow-build esbuild --allow-build workerd
+          wrangler@4 pages deploy apps/demo/dist
+          --project-name sealpixel-demo --branch main

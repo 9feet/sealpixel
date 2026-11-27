@@ -1,0 +1,51 @@
+{
+  "name": "sealpixel-demo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Demo site (Astro): the editor in React, Vue, Svelte and vanilla islands sharing one edit log, a parity page, a large-image page and a resume page.",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/fetch-assist-assets.mjs && node scripts/fetch-sample-images.mjs",
+    "dev": "astro dev --port 4180",
+    "prebuild": "node scripts/fetch-assist-assets.mjs && node scripts/fetch-sample-images.mjs",
+    "build": "astro build",
+    "preview": "astro preview --port 4180",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.0.0",
+    "@astrojs/react": "^6.0.0",
+    "@astrojs/svelte": "^9.0.0",
+    "@astrojs/vue": "^7.0.0",
+    "@sealpixel/astro": "workspace:*",
+    "@sealpixel/c2pa": "workspace:*",
+    "@sealpixel/c2pa-sign": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/element": "workspace:*",
+    "@sealpixel/plugin-annotate": "workspace:*",
+    "@sealpixel/plugin-assist": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/react": "workspace:*",
+    "@sealpixel/render": "workspace:*",
+    "@sealpixel/svelte": "workspace:*",
+    "@sealpixel/testing": "workspace:*",
+    "@sealpixel/ui": "workspace:*",
+    "@sealpixel/vue": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@stackblitz/sdk": "^1.11.0",
+    "astro": "^7.0.0",
+    "onnxruntime-web": "1.27.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "svelte": "^5.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@sealpixel/config": "workspace:*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "sealpixel-demo-infra": "workspace:*",
+    "typescript": "^6.0.0"
+  }
+}

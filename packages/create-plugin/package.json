@@ -1,0 +1,44 @@
+{
+  "name": "@sealpixel/create-plugin",
+  "version": "1.0.0-rc.22",
+  "description": "Scaffold a Sealpixel plugin: operations, schema, kernel (JavaScript or Rust WebAssembly), tool and parity test. Run with `npm create @sealpixel/plugin`.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/create-plugin"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "create-plugin": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/stamp-versions.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugin-sdk": "workspace:*",
+    "@sealpixel/plugin-testing": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "lit": "^3.3.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

@@ -1,0 +1,57 @@
+---
+/**
+ * Client-only editor. Props that are plain data (`src` url, `theme`, `locale`,
+ * `editLog`) travel as attributes; complex options belong in an island using
+ * @sealpixel/react, @sealpixel/vue or @sealpixel/svelte.
+ */
+interface Props {
+  src?: string;
+  theme?: 'dark' | 'light' | 'auto';
+  locale?: string;
+  editLog?: unknown;
+  /** `{ pluginId: partialOptions }`, serialised into the `plugin-options` attribute. */
+  pluginOptions?: Record<string, unknown>;
+  showExport?: 'auto' | 'always' | 'never';
+  showDownload?: 'always' | 'never';
+  showHistory?: 'all' | 'buttons' | 'none';
+  downloadLabel?: string;
+  class?: string;
+  style?: string;
+}
+const {
+  src,
+  theme = 'dark',
+  locale = 'en',
+  editLog,
+  pluginOptions,
+  showExport,
+  showDownload,
+  showHistory,
+  downloadLabel,
+  class: className,
+  style,
+} = Astro.props;
+const id = `sealpixel-${Math.random().toString(36).slice(2, 10)}`;
+---
+
+<sealpixel-editor
+  id={id}
+  theme={theme}
+  class={className}
+  style={style}
+  data-src={src}
+  data-locale={locale}
+  data-edit-log={editLog === undefined ? undefined : JSON.stringify(editLog)}
+  plugin-options={pluginOptions === undefined ? undefined : JSON.stringify(pluginOptions)}
+  show-export={showExport}
+  show-download={showDownload}
+  show-history={showHistory}
+  download-label={downloadLabel}
+></sealpixel-editor>
+
+<script>
+  import '@sealpixel/element';
+  import { startHydration } from './hydrate';
+
+  startHydration();
+</script>

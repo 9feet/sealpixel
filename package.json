@@ -1,0 +1,46 @@
+{
+  "name": "sealpixel-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Sealpixel: one edit log, one Rust/WASM core, the same image in the browser and on the server.",
+  "license": "BUSL-1.1",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "build:c2pa-sign": "bash scripts/build-c2pa-sign.sh",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "test:parity": "playwright test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "goldens:update": "turbo run goldens:update",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-crate-version.mjs",
+    "release": "turbo run build --filter='./packages/*' --filter='./packages/plugins/*' && node scripts/publish.mjs",
+    "test:cli": "node scripts/check-cli-parity.mjs",
+    "test:c2pa": "node scripts/check-c2pa-goldens.mjs",
+    "check:export": "node scripts/check-export.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@biomejs/biome": "^2.4.0",
+    "@changesets/cli": "^3.0.0",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/render": "workspace:*",
+    "@sealpixel/c2pa": "workspace:*",
+    "@sealpixel/c2pa-sign": "workspace:*",
+    "@sealpixel/testing": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@playwright/test": "^1.63.0",
+    "esbuild": "^0.28.0",
+    "turbo": "^2.6.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.0"
+  }
+}

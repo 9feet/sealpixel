@@ -1,0 +1,11 @@
+{
+  "comment": "Upper bounds for apps/demo/dist. `initialBrotliBytes` covers the scripts the /assist page loads before the Assist tool is selected, following static imports; a chunk whose name starts with one of `forbiddenInInitial` is the ML runtime and may only be reached through a dynamic import. `lazy` covers what is fetched on selection. Raise deliberately, never silently.",
+  "assist": {
+    "initialBrotliBytes": 900000,
+    "forbiddenInInitial": ["ort."],
+    "lazy": {
+      "ort/1.27.0/ort-wasm-simd-threaded.wasm": 14000000,
+      "models/plate-384-888397b9.onnx": 8000000
+    }
+  }
+}

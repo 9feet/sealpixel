@@ -1,0 +1,17 @@
+{
+  "name": "sealpixel-starter-render-node",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Sealpixel starter: render-node. Renders an edit log on the original with @sealpixel/render. Open on StackBlitz or run `npm install && npm start`.",
+  "scripts": {
+    "start": "node src/render-once.mjs",
+    "build": "node --check src/render-once.mjs",
+    "render": "node src/render-once.mjs"
+  },
+  "dependencies": {
+    "@sealpixel/plugins": "^1.0.0-rc.22",
+    "@sealpixel/render": "^1.0.0-rc.23"
+  },
+  "devDependencies": {}
+}

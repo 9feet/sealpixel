@@ -1,0 +1,32 @@
+{
+  "name": "sealpixel-demo-infra",
+  "private": true,
+  "version": "0.0.0",
+  "description": "SST v4 stack for the demo render endpoint: a Lambda Function URL that streams back what @sealpixel/render makes of a sample original and an edit log.",
+  "type": "module",
+  "scripts": {
+    "deploy": "node ../scripts/fetch-sample-images.mjs && sst deploy --stage demo",
+    "diff": "node ../scripts/fetch-sample-images.mjs && sst diff --stage demo",
+    "remove": "sst remove --stage demo",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "c2pa:chain": "node scripts/make-c2pa-test-chain.mjs"
+  },
+  "dependencies": {
+    "@sealpixel/c2pa": "workspace:*",
+    "@sealpixel/c2pa-sign": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/render": "workspace:*",
+    "@sealpixel/wasm": "workspace:*"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/testing": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/node": "^24.0.0",
+    "sst": "^4.17.1",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0"
+  }
+}

@@ -1,0 +1,2069 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "identity/pixel-1x1",
+      "image": "pixel-1x1.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "pixel-1x1",
+          "width": 1,
+          "height": 1
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "1c5ce851caad0d2f81ca59ff120c6486ba3f93014be26ebf4096049ce035fc47"
+    },
+    {
+      "id": "identity/rgb-gradient",
+      "image": "rgb-gradient-64x48.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgb-gradient",
+          "width": 64,
+          "height": 48
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "d31676cbb5649086fb6be956049f216776eedd5068155c76d9a85b2502021340"
+    },
+    {
+      "id": "identity/rgba-checker",
+      "image": "rgba-checker-32x32.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgba-checker",
+          "width": 32,
+          "height": 32
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "d2e9d3104d87c5c3b11de8b7413b01368aa613756a48c140b5e65da1e89e31b9"
+    },
+    {
+      "id": "identity/landscape",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "landscape",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "codec/jpeg-to-png",
+      "image": "landscape-120x80.jpg",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "landscape-jpg",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "6c6ad03067f83bb0fbd7f63d0dcb14c357fe2c4d74894b8813038776d7467e0f"
+    },
+    {
+      "id": "codec/jpeg-exif6-to-png",
+      "image": "landscape-120x80-exif6.jpg",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "landscape-exif6",
+          "width": 80,
+          "height": 120
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "dba38801afc32f368423b52121d4200a3bdd5a6e1a67322a1a0a1f63f785968c"
+    },
+    {
+      "id": "codec/png-to-jpeg-default",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "landscape",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/jpeg"
+      },
+      "hash": "b38c6f1eeb9503f69f81d03c0452b2728528a9e4c52fb4101b63a41f86db8001"
+    },
+    {
+      "id": "codec/png-to-jpeg-q50-progressive-444",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "landscape",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/jpeg",
+        "quality": 0.5,
+        "progressive": true,
+        "chromaSubsampling": "4:4:4"
+      },
+      "hash": "5fa4bf019768fd87c4df292c7f8b4a90ab5fba59433ab6542a015aab18804378"
+    },
+    {
+      "id": "codec/rgba-to-jpeg-black-background",
+      "image": "rgba-checker-32x32.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgba-checker",
+          "width": 32,
+          "height": 32
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/jpeg",
+        "background": [0, 0, 0]
+      },
+      "hash": "db9a7e518619a00d397ee165f421e201eaae5937feb4855b05ff85d484583800"
+    },
+    {
+      "id": "codec/rgba-to-webp-lossless",
+      "image": "rgba-checker-32x32.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgba-checker",
+          "width": 32,
+          "height": 32
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/webp"
+      },
+      "hash": "c3199fa544bbdfa61706f400e9d4c93091c9eeabb9b221e39177128d9c2244cb"
+    },
+    {
+      "id": "codec/gradient-to-webp-lossless",
+      "image": "rgb-gradient-64x48.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgb-gradient",
+          "width": 64,
+          "height": 48
+        },
+        "plugins": {},
+        "ops": []
+      },
+      "output": {
+        "format": "image/webp"
+      },
+      "hash": "e706cbf732787b7a516adf974d554226573f18292e16b64093995567f9750429"
+    },
+    {
+      "id": "ops/finetune-brightness-contrast",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "finetune-brightness-contrast",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "brightness": 0.2,
+              "contrast": 0.3
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "d6e92f24182559610c07e172441b1f4e9449a62eda325e2071faf388720f1ce5"
+    },
+    {
+      "id": "ops/finetune-then-reset-is-identity",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "finetune-then-reset-is-identity",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "brightness": 0.9
+            },
+            "id": "op0"
+          },
+          {
+            "type": "finetune.reset",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "ops/filter-sepia",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "filter-sepia",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "filter.set",
+            "preset": "sepia",
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "37ad564ed22e256d9c3ba41097584d1e0e412c904fcfc721b44429ef09c44024"
+    },
+    {
+      "id": "ops/filter-grayscale-half",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "filter-grayscale-half",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "filter.set",
+            "preset": "grayscale",
+            "strength": 0.5,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "b2403c8c815503e9c4fdc2557a817850de3b0c8ef58fa1b69b9e298ff45b9fe4"
+    },
+    {
+      "id": "ops/filter-custom-invert",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "filter-custom-invert",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "filter.set",
+            "preset": "custom",
+            "matrix": [[-1, 0, 0, 0, 1], [0, -1, 0, 0, 1], [0, 0, -1, 0, 1], [0, 0, 0, 1, 0]],
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "020bf33e0f09d1e6a82b9586c03edcf3572d1efb88b2c8bcd333df4a04952d0d"
+    },
+    {
+      "id": "ops/finetune-plus-filter-merged",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "finetune-plus-filter-merged",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "saturation": 0.4,
+              "vignette": 0.3
+            },
+            "id": "op0"
+          },
+          {
+            "type": "filter.set",
+            "preset": "warm",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "969dbbe4ac880f1b92ad00d85fd948197be663889b49fc7ee6974b6ba5f6196a"
+    },
+    {
+      "id": "ops/crop-rotate-30-fill",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "crop-rotate-30-fill",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "crop.set",
+            "rotation": 0.5235987755982988,
+            "id": "op0"
+          },
+          {
+            "type": "fill.set",
+            "color": [0.1, 0.2, 0.9, 1],
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3b6a650362ad2be02f00d68c765cda189dc8c2237865c9975b1cea5205e57698"
+    },
+    {
+      "id": "ops/crop-rect-flip",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "crop-rect-flip",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "crop.set",
+            "flipX": true,
+            "rect": {
+              "x": 0.2,
+              "y": 0.1,
+              "width": 0.6,
+              "height": 0.8
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "928c9962b0db2b2c0d274ed66fa70dbb3c8e73eebd87118a38b95a0997b19374"
+    },
+    {
+      "id": "ops/crop-then-reset",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "crop-then-reset",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "crop.set",
+            "rotation": 1,
+            "id": "op0"
+          },
+          {
+            "type": "crop.reset",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "ops/resize-width-60",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "resize-width-60",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "resize.set",
+            "width": 60,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "83351e4a36cd0fc25b4eca61075c5144f63485f00c764a87561a630aaba09401"
+    },
+    {
+      "id": "ops/resize-cover-40x40-jpeg",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "resize-cover-40x40-jpeg",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "resize.set",
+            "width": 40,
+            "height": 40,
+            "fit": "cover",
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/jpeg",
+        "quality": 0.8
+      },
+      "hash": "134695980f77b184ed103eb427bd4c555f44fc1a377332bb8a36e5ecb7fcb5c4"
+    },
+    {
+      "id": "ops/full-pipeline",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "full-pipeline",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "exposure": 0.3,
+              "clarity": 0.4
+            },
+            "id": "op0"
+          },
+          {
+            "type": "filter.set",
+            "preset": "vintage",
+            "strength": 0.7,
+            "id": "op1"
+          },
+          {
+            "type": "crop.set",
+            "rotation": -0.2,
+            "rect": {
+              "x": 0.05,
+              "y": 0.05,
+              "width": 0.9,
+              "height": 0.9
+            },
+            "id": "op2"
+          },
+          {
+            "type": "fill.set",
+            "color": [1, 1, 1, 1],
+            "id": "op3"
+          },
+          {
+            "type": "resize.set",
+            "width": 90,
+            "upscale": true,
+            "id": "op4"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "70a9306ea29fd7bc1d8c2e319441af2480c5454c64d68b0df7d3f149ab131bd3"
+    },
+    {
+      "id": "ops/rgba-crop-transparent-fill-webp",
+      "image": "rgba-checker-32x32.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "rgba-crop-transparent-fill-webp",
+          "width": 32,
+          "height": 32
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "crop.set",
+            "rotation": 0.3,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/webp"
+      },
+      "hash": "13d4fb93133da9085f5916910a3222f4509553ded70062db7f13b0e127f7f370"
+    },
+    {
+      "id": "ops/upTo-ignores-later-ops-when-full",
+      "image": "rgba-checker-32x32.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "upTo-ignores-later-ops-when-full",
+          "width": 32,
+          "height": 32
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "brightness": -0.5
+            },
+            "id": "op0"
+          },
+          {
+            "type": "filter.set",
+            "preset": "invert",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "b5d80648e7b99db9a4b16d94abdc5bccda556128a13d6d4ec5cb172f1962dcc2"
+    },
+    {
+      "id": "ops/redact-rect-pixelate",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-rect-pixelate",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.2,
+                "y": 0.25,
+                "width": 0.4,
+                "height": 0.5
+              }
+            },
+            "mode": "pixelate",
+            "amount": 8,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "a894677882a039b2bafc95d2e0b941eff1e3697cfbab9b2264c1fa3a46a53106"
+    },
+    {
+      "id": "ops/redact-path-blur-then-update",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-path-blur-then-update",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "path",
+              "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+            },
+            "mode": "blur",
+            "amount": 6,
+            "id": "op0"
+          },
+          {
+            "type": "redact.update",
+            "regionId": "op0",
+            "amount": 14,
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "0cd21453a71b6ee3db75ba9eeafafd5b7676bc0b5e82696c98fe9f317c0ee654"
+    },
+    {
+      "id": "ops/redact-rect-mosaic",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-rect-mosaic",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 2,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.2,
+                "y": 0.25,
+                "width": 0.4,
+                "height": 0.5
+              }
+            },
+            "mode": "mosaic",
+            "amount": 8,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "e97bb0e7e97a3358476f690fdf8fbcdcebc251c026e577ffd7fc30efea3a7ddb"
+    },
+    {
+      "id": "ops/redact-path-pixelate-then-mosaic",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-path-pixelate-then-mosaic",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 2,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "path",
+              "points": [[0.1, 0.1], [0.9, 0.2], [0.5, 0.95]]
+            },
+            "mode": "pixelate",
+            "amount": 10,
+            "id": "op0"
+          },
+          {
+            "type": "redact.update",
+            "regionId": "op0",
+            "mode": "mosaic",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "f7276f101acd516391c61c0d385a176c681844abfe87183a7533e939bfc26011"
+    },
+    {
+      "id": "ops/redact-add-remove-is-identity",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-add-remove-is-identity",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.2,
+                "y": 0.25,
+                "width": 0.4,
+                "height": 0.5
+              }
+            },
+            "mode": "blur",
+            "amount": 10,
+            "id": "op0"
+          },
+          {
+            "type": "redact.remove",
+            "regionId": "op0",
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3a2cb584a4bf003af61c20bc430a6d503dabd1797bea172403e78ab1eb9fb628"
+    },
+    {
+      "id": "ops/redact-then-crop-and-filter",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-then-crop-and-filter",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.2,
+                "y": 0.25,
+                "width": 0.4,
+                "height": 0.5
+              }
+            },
+            "mode": "pixelate",
+            "amount": 8,
+            "id": "op0"
+          },
+          {
+            "type": "filter.set",
+            "preset": "sepia",
+            "id": "op1"
+          },
+          {
+            "type": "crop.set",
+            "rotation": 0.2,
+            "id": "op2"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "2103d5e478f80a2751bda9af2f65979e724472d682a5e29e80dc32cc14862f5f"
+    },
+    {
+      "id": "ops/redact-ellipse-and-turned-rect",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-ellipse-and-turned-rect",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 4,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "ellipse",
+              "rect": {
+                "x": 0.15,
+                "y": 0.3,
+                "width": 0.6,
+                "height": 0.35
+              },
+              "rotation": 0.7
+            },
+            "mode": "mosaic",
+            "amount": 8,
+            "id": "op0"
+          },
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.55,
+                "y": 0.1,
+                "width": 0.3,
+                "height": 0.2
+              },
+              "rotation": -0.4
+            },
+            "mode": "pixelate",
+            "amount": 6,
+            "id": "op1"
+          },
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "ellipse",
+              "rect": {
+                "x": 0.05,
+                "y": 0.05,
+                "width": 0.2,
+                "height": 0.3
+              }
+            },
+            "mode": "blur",
+            "amount": 10,
+            "id": "op2"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "ca18a1687453fdcc902189510ccec25da40141be33fdd4a8cf046259bffa89d7"
+    },
+    {
+      "id": "ops/redact-feather",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "redact-feather",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 4,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "ellipse",
+              "rect": {
+                "x": 0.15,
+                "y": 0.3,
+                "width": 0.4,
+                "height": 0.35
+              },
+              "rotation": 0.3
+            },
+            "mode": "mosaic",
+            "amount": 8,
+            "feather": 10,
+            "id": "op0"
+          },
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "path",
+              "points": [[0.6, 0.1], [0.9, 0.2], [0.7, 0.45]]
+            },
+            "mode": "pixelate",
+            "amount": 6,
+            "id": "op1"
+          },
+          {
+            "type": "redact.update",
+            "regionId": "op1",
+            "feather": 6,
+            "id": "op2"
+          },
+          {
+            "type": "redact.add",
+            "region": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.6,
+                "y": 0.6,
+                "width": 0.25,
+                "height": 0.3
+              }
+            },
+            "mode": "blur",
+            "amount": 10,
+            "feather": 16,
+            "id": "op3"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "bff9dc6e9f786dc3143dc5379cd3f60efa3af9bfb3e966859ca131cb247d9f0a"
+    },
+    {
+      "id": "ops/annotate-shapes",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-shapes",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.1,
+                "y": 0.1,
+                "width": 0.3,
+                "height": 0.3
+              },
+              "stroke": {
+                "color": [1, 0, 0, 1],
+                "width": 2
+              },
+              "radius": 4
+            },
+            "id": "op0"
+          },
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "arrow",
+              "from": [0.9, 0.9],
+              "to": [0.5, 0.5],
+              "stroke": {
+                "color": [1, 0, 0, 1],
+                "width": 2
+              }
+            },
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "23bccf5e8b1af6e89c3d90b1aab7e02023b1cbbc09ba80ab523f93b434c0da1b"
+    },
+    {
+      "id": "ops/annotate-text-roboto",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-text-roboto",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "text",
+              "rect": {
+                "x": 0.05,
+                "y": 0.1,
+                "width": 0.9,
+                "height": 0.5
+              },
+              "text": "Hello Pincel",
+              "font": "font.roboto",
+              "size": 14,
+              "color": [0, 0, 0, 1],
+              "background": [1, 1, 1, 0.8],
+              "padding": 2
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "152a5b2e5f443e8cb9947caa68462a7414e7039171cb4af325c70255539f4555"
+    },
+    {
+      "id": "ops/annotate-rect-turned",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-rect-turned",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.25,
+                "y": 0.25,
+                "width": 0.5,
+                "height": 0.3
+              },
+              "stroke": {
+                "color": [1, 0, 0, 1],
+                "width": 2
+              },
+              "fill": [0, 0, 1, 0.4],
+              "radius": 3,
+              "rotation": 0.4
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "76974910e1db8f304437936da90242f90afd61d2cc7dbfd48f8823bc3c11adb0"
+    },
+    {
+      "id": "ops/annotate-ellipse-turned",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-ellipse-turned",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "ellipse",
+              "rect": {
+                "x": 0.2,
+                "y": 0.3,
+                "width": 0.6,
+                "height": 0.25
+              },
+              "stroke": {
+                "color": [0, 0.5, 0, 1],
+                "width": 2
+              },
+              "fill": [1, 1, 0, 0.5],
+              "rotation": -0.6
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3ca485740e9a9a6238049534e387921ae9f14ed667f7d6d555e1c999a8fbae45"
+    },
+    {
+      "id": "ops/annotate-text-turned",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-text-turned",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "text",
+              "rect": {
+                "x": 0.1,
+                "y": 0.2,
+                "width": 0.8,
+                "height": 0.4
+              },
+              "text": "Turned",
+              "font": "font.roboto",
+              "size": 14,
+              "color": [0, 0, 0, 1],
+              "background": [1, 1, 1, 0.8],
+              "padding": 2,
+              "rotation": 0.35
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "4bd1175f2e1fb59c3682704bab3b070a3e9085ca5bae785abc8d3b136e42a223"
+    },
+    {
+      "id": "ops/annotate-update-reorder",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-update-reorder",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "ellipse",
+              "rect": {
+                "x": 0.2,
+                "y": 0.2,
+                "width": 0.5,
+                "height": 0.5
+              },
+              "fill": [0, 0, 1, 0.6]
+            },
+            "id": "op0"
+          },
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.3,
+                "y": 0.3,
+                "width": 0.5,
+                "height": 0.5
+              },
+              "fill": [1, 1, 0, 0.8]
+            },
+            "id": "op1"
+          },
+          {
+            "type": "annotate.reorder",
+            "order": ["op1", "op0"],
+            "id": "op2"
+          },
+          {
+            "type": "annotate.update",
+            "shapeId": "op1",
+            "shape": {
+              "kind": "rect",
+              "rect": {
+                "x": 0.3,
+                "y": 0.3,
+                "width": 0.4,
+                "height": 0.4
+              },
+              "fill": [1, 1, 0, 0.8]
+            },
+            "id": "op3"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "46c9e759cbb1285d5f69d83b9b4a13b270baf9b3d2ff76edacc9d5e0ffd37355"
+    },
+    {
+      "id": "ops/annotate-then-crop-rotate",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "annotate-then-crop-rotate",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "annotate.add",
+            "shape": {
+              "kind": "line",
+              "from": [0, 0],
+              "to": [1, 1],
+              "stroke": {
+                "color": [1, 0, 0, 1],
+                "width": 2
+              }
+            },
+            "id": "op0"
+          },
+          {
+            "type": "crop.set",
+            "rotation": 0.4,
+            "rect": {
+              "x": 0.1,
+              "y": 0.1,
+              "width": 0.8,
+              "height": 0.8
+            },
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "3840b5b41e1e68c50b2de67b6ccae88babfebf0759ff2d31fb1bfa0a6ff83774"
+    },
+    {
+      "id": "ops/sticker-add-update",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "sticker-add-update",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "sticker.add",
+            "asset": "sticker.checker",
+            "rect": {
+              "x": 0.6,
+              "y": 0.1,
+              "width": 0.3,
+              "height": 0.4
+            },
+            "id": "op0"
+          },
+          {
+            "type": "sticker.update",
+            "itemId": "op0",
+            "rotation": 0.4,
+            "opacity": 0.7,
+            "flipX": true,
+            "id": "op1"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "373d8390d5c87290a953fdda81556745b8e9c01bbcc21d4733c7d98c83ae8747"
+    },
+    {
+      "id": "ops/frame-polaroid-rounded",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "frame-polaroid-rounded",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "frame.set",
+            "style": "polaroid",
+            "thickness": 8,
+            "radius": 6,
+            "color": [0.95, 0.95, 0.9, 1],
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "4c1c26fe63c004419f5e3bdee9b5f449ff65ea88522f8b78549bb67e7a0abe37"
+    },
+    {
+      "id": "ops/watermark-text-tiled",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "watermark-text-tiled",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "watermark.set",
+            "source": {
+              "kind": "text",
+              "text": "pincel",
+              "font": "font.roboto",
+              "color": [0, 0, 0, 1]
+            },
+            "scale": 0.07,
+            "opacity": 0.4,
+            "tile": {
+              "gapX": 14,
+              "gapY": 10,
+              "rotation": -0.3
+            },
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "95f7dc9889870509f22bc36001e21b0cd1b8a315905b8926aa3e9f83e7ae8b7e"
+    },
+    {
+      "id": "ops/watermark-asset-corner",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "watermark-asset-corner",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "watermark.set",
+            "source": {
+              "kind": "asset",
+              "asset": "sticker.checker"
+            },
+            "anchor": "tl",
+            "margin": 3,
+            "scale": 0.15,
+            "opacity": 0.9,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "2b118d1045ea51c7d4486317f8b288957173d5f3200648a788e743143438cc0b"
+    },
+    {
+      "id": "ops/crop-space-stack",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "crop-space-stack",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "crop.set",
+            "rotation": 0.2,
+            "rect": {
+              "x": 0.1,
+              "y": 0.1,
+              "width": 0.8,
+              "height": 0.8
+            },
+            "id": "op0"
+          },
+          {
+            "type": "fill.set",
+            "color": [0, 0, 0, 1],
+            "id": "op1"
+          },
+          {
+            "type": "sticker.add",
+            "asset": "sticker.checker",
+            "rect": {
+              "x": 0.05,
+              "y": 0.6,
+              "width": 0.25,
+              "height": 0.3
+            },
+            "id": "op2"
+          },
+          {
+            "type": "frame.set",
+            "style": "solid",
+            "thickness": 5,
+            "id": "op3"
+          },
+          {
+            "type": "watermark.set",
+            "source": {
+              "kind": "text",
+              "text": "©",
+              "font": "font.roboto",
+              "color": [1, 1, 1, 1]
+            },
+            "anchor": "br",
+            "margin": 8,
+            "scale": 0.1,
+            "id": "op4"
+          },
+          {
+            "type": "resize.set",
+            "width": 100,
+            "id": "op5"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "2b3bf670ac7ba718e4b8419967d9f8942e33c18d8539022a084b15c5d1b8fff8"
+    },
+    {
+      "id": "examples/invert-wasm-half",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "invert-wasm-half",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "acme.invert.set",
+            "strength": 0.5,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "636470de75765d34f4e4d45f8487df3e40ccf6894e3b7e63f8fdcbfdaecf1d45"
+    },
+    {
+      "id": "examples/spotlight-js",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "spotlight-js",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "acme.spotlight.set",
+            "cx": 0.4,
+            "cy": 0.5,
+            "rx": 0.25,
+            "ry": 0.35,
+            "dim": 0.8,
+            "id": "op0"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "0fd0d7dfa7b5cea6db6366c66f279c6dab83cb076f55f88de99e7e40709da66f"
+    },
+    {
+      "id": "examples/invert-and-spotlight-between-core-stages",
+      "image": "landscape-120x80.png",
+      "log": {
+        "version": 1,
+        "source": {
+          "id": "invert-and-spotlight-between-core-stages",
+          "width": 120,
+          "height": 80
+        },
+        "plugins": {
+          "annotate": 1,
+          "crop": 1,
+          "fill": 1,
+          "filter": 1,
+          "finetune": 1,
+          "frame": 1,
+          "redact": 1,
+          "resize": 1,
+          "sticker": 1,
+          "watermark": 1,
+          "acme.invert": 1,
+          "acme.spotlight": 1
+        },
+        "ops": [
+          {
+            "type": "finetune.set",
+            "params": {
+              "contrast": 0.3
+            },
+            "id": "op0"
+          },
+          {
+            "type": "acme.invert.set",
+            "strength": 0.3,
+            "id": "op1"
+          },
+          {
+            "type": "acme.spotlight.set",
+            "dim": 0.6,
+            "id": "op2"
+          },
+          {
+            "type": "crop.set",
+            "rotation": 0.2,
+            "id": "op3"
+          },
+          {
+            "type": "frame.set",
+            "style": "solid",
+            "thickness": 4,
+            "id": "op4"
+          }
+        ]
+      },
+      "output": {
+        "format": "image/png"
+      },
+      "hash": "d3339cece6e2a96409cc4acdd62182e3d1afe374fa21c091917bcf7e43a7d671"
+    }
+  ]
+}

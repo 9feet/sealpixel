@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/9feet/sealpixel/security/advisories/new
+    about: Report a security problem privately. Do not open a public issue for it. If the form is not available, send the report to hello@9feet.io.
+  - name: Documentation
+    url: https://docs.sealpixel.dev
+    about: Guides, the API reference and the HTTP contract of the render package.

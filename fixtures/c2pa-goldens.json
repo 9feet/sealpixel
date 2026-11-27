@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "identity/pixel-1x1",
+      "hash": "bbad62d8728a43923984196ad802558ed48d2a420aee4d178fac39c611c74112"
+    },
+    {
+      "id": "identity/rgb-gradient",
+      "hash": "5fbbfa2a0a43545d052b219c46d3a438dfb10ad0af66eb3474addf0e130ed8a4"
+    },
+    {
+      "id": "identity/rgba-checker",
+      "hash": "c4c211a4da69cc1940a8c04969cd925f2f3292b6f3347f8b2fa3c8b75e945a4d"
+    },
+    {
+      "id": "identity/landscape",
+      "hash": "8f407b045d4faa8510d668fc7631196e6b5b3bfd7e123be586aebfbd73e42dd7"
+    },
+    {
+      "id": "codec/jpeg-to-png",
+      "hash": "373ad9992bf8c81ff3259e226f1b0271f6d0da3d8017b8e63eefc461003f44d6"
+    },
+    {
+      "id": "codec/jpeg-exif6-to-png",
+      "hash": "0edb831e5dfb75d9639e9175627a080a79cd4b581cc2ea51a5022093c64343e0"
+    },
+    {
+      "id": "codec/png-to-jpeg-default",
+      "hash": "897af6b82d6cbbf8e16c3504244e399649894560bda080497db12970a6b1ab8e"
+    },
+    {
+      "id": "codec/png-to-jpeg-q50-progressive-444",
+      "hash": "af67000fb66006eb3570eaf91343c95da5ebf7278874e42db929647a08cd8c65"
+    },
+    {
+      "id": "codec/rgba-to-jpeg-black-background",
+      "hash": "e038ebadf9994974b6ba69ebacb1c9c51e2d5e8c44a2fe56fe0210a5939c1891"
+    },
+    {
+      "id": "codec/rgba-to-webp-lossless",
+      "hash": "a8234d287644f55bd29de11840dfe743d828e20aead3f8fe701f1790a2338614"
+    },
+    {
+      "id": "codec/gradient-to-webp-lossless",
+      "hash": "060ec86d1055a6239751752e878ce3e0648de54e8f234a9ec1eb90210eefa6b0"
+    },
+    {
+      "id": "ops/finetune-brightness-contrast",
+      "hash": "14724f63e30659f371a13aa439f532cbdc264b077476c5def2a41d24d00e50e2"
+    },
+    {
+      "id": "ops/finetune-then-reset-is-identity",
+      "hash": "9f95196c4fcd5b9b37acb0eee709f419704c81067b00ec90d53d1f2e2bea577e"
+    },
+    {
+      "id": "ops/filter-sepia",
+      "hash": "df2cab0c6b920c5fa1e19066d396efde8636caacfe1bad32f74efbecf7ba29ca"
+    },
+    {
+      "id": "ops/filter-grayscale-half",
+      "hash": "5b50f4065c83f5f45c8363c367f361b8ec4041a7b377a8245e504f308f60f2ed"
+    },
+    {
+      "id": "ops/filter-custom-invert",
+      "hash": "b180da76dd9455dda4ffab74339fc5169f87aeb93412693c362911a8f8312229"
+    },
+    {
+      "id": "ops/finetune-plus-filter-merged",
+      "hash": "a784ba5978a3dd19629e15f4a9d3d9bf1228cb6409f26fc3e2705ab8766a7f0f"
+    },
+    {
+      "id": "ops/crop-rotate-30-fill",
+      "hash": "95e450c4f7cd784776ecd6ca5353bc4f567a06660d956f2b563830b4276d4389"
+    },
+    {
+      "id": "ops/crop-rect-flip",
+      "hash": "6952ba3338b3dd08a181e1ed3eac60a05e87a713ecbdd3c56afb905cf143d9ed"
+    },
+    {
+      "id": "ops/crop-then-reset",
+      "hash": "234ce74246f165c7581394f41b5488616475f472c9452b556733620f89c4d95c"
+    },
+    {
+      "id": "ops/resize-width-60",
+      "hash": "a20d0f5c92af7e13ffdf49a0d4df29a8abf10c4ac1a43085da1f9ab805a19efd"
+    },
+    {
+      "id": "ops/resize-cover-40x40-jpeg",
+      "hash": "f1d275eb0562108eda4c0d1643fa0c871c50dfe29a9548f726977bec237698e2"
+    },
+    {
+      "id": "ops/full-pipeline",
+      "hash": "3588cf32fdfcb9efd501097feec90b9ad5e85baaa8db2e900f7284ac5cc04638"
+    },
+    {
+      "id": "ops/rgba-crop-transparent-fill-webp",
+      "hash": "2f473693f3230e291d4ee3730c5acb4592f102ea8b05e23044edf0c254a0b457"
+    },
+    {
+      "id": "ops/upTo-ignores-later-ops-when-full",
+      "hash": "c78754a5e3878c4d9fad7c6e27afdf0eae2dcc67c0152149575968d911538aa6"
+    },
+    {
+      "id": "ops/redact-rect-pixelate",
+      "hash": "8b98dad0b901d50b2d9c89c8e9bf52e273529229d0e37d6d895dcfe33527dcb6"
+    },
+    {
+      "id": "ops/redact-path-blur-then-update",
+      "hash": "3b5b8f281856ac59d509d3cb1f7da9428a3cf98bddfd411480b0664e3eb871ee"
+    },
+    {
+      "id": "ops/redact-rect-mosaic",
+      "hash": "c305844edbaf96df6d75dc3f4db96350be2fcd8e2068fc1916cd9745b5feab20"
+    },
+    {
+      "id": "ops/redact-path-pixelate-then-mosaic",
+      "hash": "463c78a89786324eda1eb0c991207cb211721da97e4cc1f52e9f58c65d2deea5"
+    },
+    {
+      "id": "ops/redact-add-remove-is-identity",
+      "hash": "d9709d79dfe25f6ecaea1f105f0b9f94bda85628b90c44abfb8010d397b3325c"
+    },
+    {
+      "id": "ops/redact-then-crop-and-filter",
+      "hash": "a2304e5ec05467c56b620f202b75d1d7608af33b06797476501aa6f3fa95de82"
+    },
+    {
+      "id": "ops/redact-ellipse-and-turned-rect",
+      "hash": "fdea13a9371e07cc2f5b0c2b37b57557e41a9103dcdc30efcfab5e33c02639d2"
+    },
+    {
+      "id": "ops/redact-feather",
+      "hash": "956203f5070ef633e26050c3f4e8af8ee408770105dc5b573e676c2074661e8c"
+    },
+    {
+      "id": "ops/annotate-shapes",
+      "hash": "312add8f30bcc6819c93ba0d4a72d1f04f6dc559671ff71e84cd61c6d70f9b46"
+    },
+    {
+      "id": "ops/annotate-text-roboto",
+      "hash": "aab9752f9a053c6ab809b9ee99ebebf2e35a9ae47f96fc71f6ab07c2656cbb99"
+    },
+    {
+      "id": "ops/annotate-rect-turned",
+      "hash": "732ea6e2b9a05c07ea90e3e76f9734d7a1e55cb2fe3e00a500772c7008d948b7"
+    },
+    {
+      "id": "ops/annotate-ellipse-turned",
+      "hash": "d698417511a2f542e395d33fe217b1dcd0da6001f7067444040aca695ee9dd87"
+    },
+    {
+      "id": "ops/annotate-text-turned",
+      "hash": "59e7e5539412735d84a8926995b0ee15da74b86c5e9947c7e2408a19e2cc08ba"
+    },
+    {
+      "id": "ops/annotate-update-reorder",
+      "hash": "4c8f621a3f03cb562c2b7a9ba90c181535b5ca01972f5cfdae2caec3e55bc3de"
+    },
+    {
+      "id": "ops/annotate-then-crop-rotate",
+      "hash": "b46f7e14cda2e026d5750b0a9ef8c14d7b5f6e2e38511b659fdd40d2686ca576"
+    },
+    {
+      "id": "ops/sticker-add-update",
+      "hash": "442899ab6c7358e87413f863672991acf7c5502be01e68f8879a5a74a50874bc"
+    },
+    {
+      "id": "ops/frame-polaroid-rounded",
+      "hash": "3994a04d080c883afe23af36b1a3159181582f9758d3d56d162b4c2693b15c45"
+    },
+    {
+      "id": "ops/watermark-text-tiled",
+      "hash": "5d57dfcbfd8f2f6d8b308d72465715246df31fd9497ae4921c4a6190d5d76ba0"
+    },
+    {
+      "id": "ops/watermark-asset-corner",
+      "hash": "dbec9cc435eee61c49bddb6c2e80a485653da3b92c8a4099112df04a31ec1756"
+    },
+    {
+      "id": "ops/crop-space-stack",
+      "hash": "f97556e3abaa3031d520b87434525a2f3e468ace18cf49ebc89aa0b00f2dfe54"
+    },
+    {
+      "id": "examples/invert-wasm-half",
+      "hash": "e0a3e6f1d4442e31a992c59eff50b3d0e67012cb05f6ffc97e24bfaf42968776"
+    },
+    {
+      "id": "examples/spotlight-js",
+      "hash": "5881c9ddd999065375ef9b1bd627cb9af3c1ff682b642a8570f8a788b791e58e"
+    },
+    {
+      "id": "examples/invert-and-spotlight-between-core-stages",
+      "hash": "6a2240eadfe7e15eeeedda0028d9cf041b6e58454a4cf5902a2fc37f889d3791"
+    }
+  ]
+}

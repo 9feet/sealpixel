@@ -1,0 +1,15 @@
+# Cloudflare Pages redirects for pages that moved.
+/concepts/proxy-flow /concepts/working-copy 301
+/concepts/proxy-flow.html /concepts/working-copy 301
+# The server section and its API reference moved to render/.
+/server /render/ 301
+/server/ /render/ 301
+/server/index.html /render/ 301
+/server/runtimes /render/runtimes 301
+/server/runtimes.html /render/runtimes 301
+/server/memory /render/memory 301
+/server/memory.html /render/memory 301
+/server/security /render/security 301
+/server/security.html /render/security 301
+/api/server /api/render/ 301
+/api/server/* /api/render/ 301

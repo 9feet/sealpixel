@@ -1,0 +1,28 @@
+---
+import AssistDemo from '../components/AssistDemo.tsx';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Assist">
+  <div class="lede">
+    <h1>Suggests what to pixelate. You decide.</h1>
+    <p>
+      A licence-plate detector runs in this browser, on the working copy the editor already has. It
+      proposes; a person accepts or rejects; an accepted proposal becomes an ordinary redaction in
+      the edit log — nothing about a model, a score or a runtime is ever stored. An accepted plate is
+      covered with a mosaic that never reads the pixels under it, so the export gives nothing back.
+      The photo does not leave the tab, and the download is rendered here from the original.
+    </p>
+  </div>
+
+  <AssistDemo client:only="react" />
+
+  <p class="panel notice">
+    Photo: <a href="https://commons.wikimedia.org/wiki/File:V%C3%A9hicule_de_police_%C3%A0_Pforzheim.JPG">Véhicule de police à Pforzheim</a>
+    by Paralacre, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> — an official
+    vehicle, so the plate identifies no private keeper. Detector: a YOLOv9-t export from
+    <a href="https://github.com/ankandrew/open-image-models">open-image-models</a>, published under MIT by its
+    author, hosted here for this demo; the SDK ships no weights. Runtime: onnxruntime-web, fetched from this
+    origin on first use.
+  </p>
+</Base>

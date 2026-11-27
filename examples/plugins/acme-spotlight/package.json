@@ -1,0 +1,40 @@
+{
+  "name": "@sealpixel-examples/spotlight",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Example third-party plugin with a stage gizmo: darkens everything outside a draggable ellipse.",
+  "type": "module",
+  "keywords": [
+    "sealpixel-plugin"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/plugin-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sealpixel/core": "workspace:*",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugin-testing": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@types/node": "^24.0.0",
+    "lit": "^3.3.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

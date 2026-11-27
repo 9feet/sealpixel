@@ -1,0 +1,16 @@
+[package]
+name = "sealpixel-kernel"
+description = "Write Sealpixel plugin kernels in Rust: one function over an RGBA buffer, exported through the Sealpixel kernel ABI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[features]
+default = ["json"]
+json = ["dep:serde", "dep:serde_json"]

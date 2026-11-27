@@ -1,0 +1,5 @@
+{
+  "extends": "@sealpixel/config/tsconfig.app.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["src/**/*.ts"]
+}

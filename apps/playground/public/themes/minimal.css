@@ -1,0 +1,30 @@
+/* Minimal: flat surfaces, no borders, square corners, compact controls. */
+sealpixel-editor {
+  --sealpixel-color-bg: #fafafa;
+  --sealpixel-color-surface: #ffffff;
+  --sealpixel-color-surface-2: #f2f2f2;
+  --sealpixel-color-surface-3: #e8e8e8;
+  --sealpixel-color-accent-soft: rgba(17, 17, 17, 0.08);
+  --sealpixel-shadow: none;
+  --sealpixel-color-border: transparent;
+  --sealpixel-color-fg: #111111;
+  --sealpixel-color-fg-muted: #666666;
+  --sealpixel-color-accent: #111111;
+  --sealpixel-color-accent-fg: #ffffff;
+  --sealpixel-color-danger: #b3261e;
+  --sealpixel-color-focus: #111111;
+  --sealpixel-radius: 0px;
+  --sealpixel-radius-sm: 0px;
+  --sealpixel-space: 6px;
+  --sealpixel-font-size: 13px;
+  --sealpixel-toolbar-size: 48px;
+  --sealpixel-panel-size: 104px;
+  --sealpixel-stage-checker-a: #eeeeee;
+  --sealpixel-stage-checker-b: #f8f8f8;
+  color-scheme: light;
+}
+sealpixel-editor::part(nav),
+sealpixel-editor::part(toolbar) {
+  border: none;
+  box-shadow: 0 0 0 1px #e5e5e5;
+}

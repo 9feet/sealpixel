@@ -1,0 +1,13 @@
+# VitePress fingerprints everything under /assets, so it can be cached forever.
+# The WASM binary lives there too and is the largest single asset on the site.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The sample images are stable but not fingerprinted, so a week rather than a year.
+/fixtures/*
+  Cache-Control: public, max-age=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

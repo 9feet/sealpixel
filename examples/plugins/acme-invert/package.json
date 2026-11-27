@@ -1,0 +1,41 @@
+{
+  "name": "@sealpixel-examples/invert",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Example third-party plugin: inverts colours with a strength. Ships the same kernel twice, as JavaScript and as a Rust WebAssembly module, and proves both produce identical bytes.",
+  "type": "module",
+  "keywords": [
+    "sealpixel-plugin"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "bash ../../../scripts/build-example-kernels.sh && tsc -p tsconfig.build.json && cp src/kernel.wasm dist/kernel.wasm",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sealpixel/plugin-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sealpixel/core": "workspace:*",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugin-testing": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "lit": "^3.3.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
+  }
+}

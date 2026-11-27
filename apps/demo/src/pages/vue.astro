@@ -1,0 +1,14 @@
+---
+import StackBlitzEmbed from '../components/StackBlitzEmbed.astro';
+import VueDemo from '../components/VueDemo.vue';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Vue">
+  <div>
+    <h1>Vue binding, controlled mode</h1>
+    <p>The host owns the edit log. Every change flows out through the change event and back in through the <code>editLog</code> prop; "Host undo" rewinds the index from outside.</p>
+  </div>
+  <VueDemo client:only="vue" />
+  <StackBlitzEmbed starter="vue" file="src/App.vue" />
+</Base>

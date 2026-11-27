@@ -1,0 +1,242 @@
+.live-editor {
+  height: 520px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.live-editor sealpixel-editor {
+  height: 100%;
+}
+
+/*
+ * Diagrams: inline SVG that follows the light and the dark theme.
+ * A tinted zone is Sealpixel code, a dashed zone is the reader's
+ * infrastructure. Nodes are cards with an icon tile, steps are numbered
+ * badges on the connectors, and data is a mono pill.
+ */
+:root {
+  --diagram-accent: #3e5bd6;
+  --diagram-text: #1c1c1a;
+  --diagram-text-muted: #5e5e58;
+  --diagram-line: #6b6b65;
+  --diagram-sp-fill: #eef1fd;
+  --diagram-sp-border: #c9d2f7;
+  --diagram-host-fill: #f7f7f5;
+  --diagram-host-border: #d6d6d0;
+  --diagram-node-fill: #ffffff;
+  --diagram-node-border: #d6d6d0;
+  --diagram-tile-fill: #f2f2ef;
+  --diagram-step-text: #ffffff;
+}
+.dark {
+  --diagram-accent: #8fa3ff;
+  --diagram-text: #e8e8ea;
+  --diagram-text-muted: #a1a1aa;
+  --diagram-line: #8a8a93;
+  --diagram-sp-fill: #1f2440;
+  --diagram-sp-border: #3b4a8f;
+  --diagram-host-fill: #202024;
+  --diagram-host-border: #3a3a42;
+  --diagram-node-fill: #25252b;
+  --diagram-node-border: #3a3a42;
+  --diagram-tile-fill: #2e2e36;
+  --diagram-step-text: #111114;
+}
+
+.diagram {
+  margin: 24px 0;
+  /* Below the diagram's minimum width the figure scrolls, not the page. */
+  overflow-x: auto;
+  contain: inline-size;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  font-family: var(--vp-font-family-base);
+}
+.diagram figcaption,
+.diagram-legend {
+  position: sticky;
+  left: 0;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+.diagram figcaption {
+  margin-top: 8px;
+}
+
+/* Zones: who owns the code inside. */
+.diagram .zone-sp {
+  fill: var(--diagram-sp-fill);
+  stroke: var(--diagram-sp-border);
+}
+.diagram .zone-host {
+  fill: var(--diagram-host-fill);
+  stroke: var(--diagram-host-border);
+  stroke-dasharray: 4 4;
+}
+.diagram .zone-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.diagram .zone-label-sp {
+  fill: var(--diagram-accent);
+}
+.diagram .zone-label-host {
+  fill: var(--diagram-text-muted);
+}
+
+/* Nodes: a card with an icon tile, a title and a subtitle. */
+.diagram .node {
+  fill: var(--diagram-node-fill);
+  stroke: var(--diagram-node-border);
+}
+.diagram .node-sp {
+  stroke: var(--diagram-accent);
+  stroke-width: 1.5;
+}
+.diagram .node-core {
+  fill: var(--diagram-sp-fill);
+  stroke: var(--diagram-accent);
+  stroke-width: 1.5;
+}
+.diagram .tile {
+  fill: var(--diagram-tile-fill);
+}
+.diagram .tile-sp {
+  fill: var(--diagram-sp-fill);
+}
+.diagram .tile-text {
+  fill: var(--diagram-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.diagram .icon {
+  fill: none;
+  stroke: var(--diagram-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.diagram .icon-sp {
+  stroke: var(--diagram-accent);
+}
+.diagram .title {
+  fill: var(--diagram-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.diagram .sub {
+  fill: var(--diagram-text-muted);
+  font-size: 12px;
+}
+.diagram .mono {
+  font-family: var(--vp-font-family-mono);
+}
+.diagram .sub.mono {
+  font-size: 11px;
+}
+.diagram .title.mono {
+  font-size: 12.5px;
+}
+
+/* Connectors: orthogonal, rounded corners, solid heads. */
+.diagram .conn {
+  fill: none;
+  stroke: var(--diagram-line);
+  stroke-width: 1.5;
+}
+.diagram .head {
+  fill: var(--diagram-line);
+}
+.diagram .rail {
+  fill: none;
+  stroke: var(--diagram-sp-border);
+  stroke-width: 2;
+}
+.diagram .rail-host,
+.diagram .leader {
+  stroke: var(--diagram-node-border);
+}
+.diagram .leader {
+  fill: none;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* Steps: a numbered badge with a short caption. */
+.diagram .step {
+  fill: var(--diagram-accent);
+}
+.diagram .step-num {
+  fill: var(--diagram-step-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.diagram .caption {
+  fill: var(--diagram-text-muted);
+  font-size: 12px;
+}
+
+/* Data: a mono pill. Tags: a yes or no on a branch. */
+.diagram .pill {
+  fill: var(--diagram-node-fill);
+  stroke: var(--diagram-node-border);
+}
+.diagram .pill-text {
+  fill: var(--diagram-text);
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+.diagram .tag {
+  fill: var(--diagram-node-fill);
+  stroke: var(--diagram-sp-border);
+}
+.diagram .tag-text {
+  fill: var(--diagram-accent);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* Legend under the diagram. */
+.diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.diagram-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.diagram-legend i {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 18px;
+  height: 12px;
+  border-radius: 4px;
+}
+.diagram-legend .legend-sp {
+  background: var(--diagram-sp-fill);
+  border: 1px solid var(--diagram-sp-border);
+}
+.diagram-legend .legend-host {
+  background: var(--diagram-host-fill);
+  border: 1px dashed var(--diagram-host-border);
+}
+.diagram-legend .legend-step {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--diagram-accent);
+}

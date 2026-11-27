@@ -1,0 +1,85 @@
+import type {
+  AnyPlugin,
+  Document,
+  EditorSession,
+  Geometry,
+  Operation,
+  SessionState,
+} from '@sealpixel/core';
+import type { TemplateResult } from 'lit';
+import type { I18n } from './i18n.js';
+
+/** Live view of the stage the tool draws onto. Image coordinates are preview pixels. */
+export interface StageInfo {
+  width: number;
+  height: number;
+  zoom: number;
+  geometry: Geometry | null;
+  /** Converts a client (viewport) point into preview image pixels. */
+  toImage: (clientX: number, clientY: number) => { x: number; y: number };
+}
+
+export interface UiToolContext {
+  session: EditorSession;
+  state: SessionState;
+  document: Document;
+  dispatch: (op: Operation) => void;
+  t: I18n['t'];
+  stage: StageInfo;
+  /**
+   * Tier-A preview: apply a cheap CSS approximation to the stage while the
+   * user drags. Cleared automatically when the next real preview lands.
+   * `rotate` is in radians: the stage turns the picture about its centre at
+   * the current zoom, and keeps that zoom when the turned preview lands, so
+   * the render lands where the hint already is instead of jumping.
+   */
+  hint: (hint: { filter?: string; transform?: string; rotate?: number } | null) => void;
+  /** Ask the host to re-render (for transient tool state). */
+  refresh: () => void;
+  /**
+   * Asks the stage to animate the next preview into place instead of cutting
+   * to it. For a tool whose whole job was to change the framing, the movement
+   * is the only thing that tells the user the change landed. A gesture that
+   * arrives first cancels it.
+   */
+  animateNextView: () => void;
+  /**
+   * Clips the preview on the stage to a CSS shape, or clears it with null.
+   * Crop uses it to show its result: clipping takes the removed pixels away,
+   * so the stage's own backdrop runs through the gap instead of a painted
+   * rectangle standing in for it.
+   */
+  clipPreview: (clip: string | null) => void;
+  /**
+   * `narrow` below 48rem (phones): the panel is a bottom sheet with little
+   * height, so tools should show one control at a time. `wide` otherwise.
+   */
+  layout: 'wide' | 'narrow';
+  /** The resolved options of a registered plugin; undefined when it has none. */
+  options: <T>(pluginId: string) => T | undefined;
+}
+
+export interface UiTool {
+  /** Plugin id this tool belongs to. */
+  id: string;
+  icon: TemplateResult | string;
+  /** i18n key. */
+  label: string;
+  panel: (ctx: UiToolContext) => TemplateResult;
+  /** SVG content rendered inside the stage overlay, in image pixel coordinates. */
+  overlay?: (ctx: UiToolContext) => TemplateResult;
+  /** Called when the tool becomes active or inactive. */
+  activate?: (ctx: UiToolContext) => void;
+  deactivate?: (ctx: UiToolContext) => void;
+  /**
+   * Called once for every tool when a new source has loaded, active or not.
+   * A tool that arrives later through `plugin.tool()` misses the call for the
+   * source that is already loaded.
+   */
+  onSource?: (ctx: UiToolContext) => void;
+  /** Count shown as a bubble on the toolbar button; null or 0 hides it. */
+  badge?: (ctx: UiToolContext) => number | null;
+  shortcuts?: Record<string, (ctx: UiToolContext) => void>;
+}
+
+export type ToolFactory = (plugin: AnyPlugin) => UiTool;

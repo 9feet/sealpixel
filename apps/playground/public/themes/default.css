@@ -1,0 +1,23 @@
+/* Default tokens (graphite + coral). Included in the component; here for hosts that want the values as a starting point. */
+sealpixel-editor {
+  --sealpixel-color-bg: #0f1117;
+  --sealpixel-color-surface: #161923;
+  --sealpixel-color-surface-2: #1f2330;
+  --sealpixel-color-surface-3: #2a2f3d;
+  --sealpixel-color-border: #2b3040;
+  --sealpixel-color-fg: #eef0f6;
+  --sealpixel-color-fg-muted: #a3a9b8;
+  --sealpixel-color-accent: #ff6f4c;
+  --sealpixel-color-accent-fg: #1c0d08;
+  --sealpixel-color-accent-soft: rgba(255, 111, 76, 0.16);
+  --sealpixel-color-danger: #ef5a5a;
+  --sealpixel-color-focus: #ff9b7e;
+  --sealpixel-radius: 12px;
+  --sealpixel-radius-sm: 8px;
+  --sealpixel-space: 8px;
+  --sealpixel-font: "Inter", system-ui, sans-serif;
+  --sealpixel-font-size: 14px;
+  --sealpixel-toolbar-size: 72px;
+  --sealpixel-panel-size: 112px;
+  --sealpixel-touch-target: 44px;
+}

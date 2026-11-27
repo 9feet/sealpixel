@@ -1,0 +1,22 @@
+---
+import SealpixelEditor from '@sealpixel/astro/SealpixelEditor.astro';
+import StackBlitzEmbed from '../components/StackBlitzEmbed.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Vanilla">
+  <div class="panel row" data-testid="host">
+    <h1>Web component, no framework</h1>
+    <p>The Astro component renders the tag with a sample photo url and the shared log as default; the element owns the log (uncontrolled).</p>
+    <span data-testid="index" id="index">index -</span>
+  </div>
+  <SealpixelEditor class="editor" src="/fixtures/plates-4000x3000.jpg" pluginOptions={{ filter: { presets: ['grayscale', 'sepia', 'warm'] } }} editLog={{ version: 1, source: { id: 'plates', width: 4000, height: 3000 }, plugins: { finetune: 1, filter: 1 }, ops: [{ type: 'finetune.set', id: 'shared-1', params: { contrast: 0.2, saturation: 0.3 } }, { type: 'filter.set', id: 'shared-2', preset: 'warm', strength: 0.6 }] }} />
+  <script>
+    document.querySelector('sealpixel-editor')?.addEventListener('sealpixel:change', (e) => {
+      const d = (e as CustomEvent<{ index: number; log: { ops: unknown[] } }>).detail;
+      const el = document.getElementById('index');
+      if (el) el.textContent = `index ${d.index} / ${d.log.ops.length}`;
+    });
+  </script>
+  <StackBlitzEmbed starter="vanilla" file="src/main.ts" />
+</Base>

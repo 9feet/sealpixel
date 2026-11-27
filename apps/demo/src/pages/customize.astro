@@ -1,0 +1,776 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Customize">
+  <div class="panel intro">
+    <h1>Make it yours</h1>
+    <p>
+      Every surface of the editor reads CSS custom properties, exposes <code>::part()</code> hooks and speaks six languages.
+      Pick a preset, move the dials, and copy what you see. Colours, shape, motion and parts are CSS alone. The tool set,
+      the strings and the plugin options are three properties, and the generated HTML below carries all of it.
+    </p>
+  </div>
+
+  <div class="customize">
+    <aside class="controls" aria-label="Editor customization">
+      <section>
+        <h2>Preset</h2>
+        <div class="presets" role="radiogroup" aria-label="Theme preset">
+          <button type="button" class="preset" data-preset="graphite" aria-pressed="true" style="--a:#ff6f4c;--b:#161923;--f:#eef0f6">Graphite</button>
+          <button type="button" class="preset" data-preset="nocturne" style="--a:#b48cff;--b:#14122b;--f:#f0edff">Nocturne</button>
+          <button type="button" class="preset" data-preset="studio" style="--a:#0f766e;--b:#faf7f1;--f:#23201b">Studio</button>
+          <button type="button" class="preset" data-preset="minimal" style="--a:#111111;--b:#ffffff;--f:#111111">Minimal</button>
+          <button type="button" class="preset" data-preset="high-contrast" style="--a:#ffff00;--b:#000000;--f:#ffffff">High contrast</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Mode</h2>
+        <div class="seg" role="radiogroup" aria-label="Color mode">
+          <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-mode="light">Light</button>
+          <button type="button" data-mode="auto">Auto</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Colors</h2>
+        <p class="hint">Three colours set the palette. Text, borders, the raised surfaces and the stage checker follow from them.</p>
+        <label class="field"><span>Accent</span><input type="color" id="accent" value="#ff6f4c" /></label>
+        <label class="field"><span>Background</span><input type="color" id="bg" value="#0f1117" /></label>
+        <label class="field"><span>Surface</span><input type="color" id="surface" value="#161923" /></label>
+      </section>
+
+      <section>
+        <h2>Shape and density</h2>
+        <label class="field"><span>Radius <output id="radius-out">12px</output></span><input type="range" id="radius" min="0" max="24" step="1" value="12" /></label>
+        <label class="field"><span>Spacing <output id="space-out">8px</output></span><input type="range" id="space" min="4" max="14" step="1" value="8" /></label>
+        <label class="field"><span>Toolbar <output id="toolbar-out">72px</output></span><input type="range" id="toolbar" min="48" max="96" step="4" value="72" /></label>
+        <label class="field"><span>Panel <output id="panel-out">112px</output></span><input type="range" id="panel" min="96" max="160" step="4" value="112" /></label>
+        <label class="field"><span>Font size <output id="font-size-out">14px</output></span><input type="range" id="font-size" min="12" max="18" step="1" value="14" /></label>
+        <label class="field"><span>Font</span>
+          <select id="font">
+            <option value="">Theme default</option>
+            <option value="'Inter', system-ui, sans-serif">Inter</option>
+            <option value="Georgia, 'Iowan Old Style', serif">Serif</option>
+            <option value="ui-monospace, 'SF Mono', Menlo, monospace">Mono</option>
+            <option value="'Avenir Next', 'Helvetica Neue', sans-serif">Geometric</option>
+          </select>
+        </label>
+        <label class="field"><span>Motion</span>
+          <select id="motion">
+            <option value="default">Default</option>
+            <option value="snappy">Snappy</option>
+            <option value="none">None</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Language and strings</h2>
+        <select id="locale" aria-label="Locale">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="ja">日本語</option>
+        </select>
+        <label class="field"><span>Export label <code>dictionary</code></span><input type="text" id="export-label" placeholder="Export" /></label>
+        <label class="field"><span>Download label <code>download-label</code></span><input type="text" id="download-label" placeholder="Download" /></label>
+      </section>
+
+      <section>
+        <h2>Attributes</h2>
+        <label class="field"><span>History <code>show-history</code></span>
+          <select id="show-history">
+            <option value="all">all: timeline and buttons</option>
+            <option value="buttons">buttons: undo and redo only</option>
+            <option value="none">none: no history, no shortcuts</option>
+          </select>
+        </label>
+        <label class="field"><span>Export button <code>show-export</code></span>
+          <select id="show-export">
+            <option value="auto">auto: while the page listens</option>
+            <option value="always">always</option>
+            <option value="never">never</option>
+          </select>
+        </label>
+        <label class="field"><span>Download button <code>show-download</code></span>
+          <select id="show-download">
+            <option value="always">always</option>
+            <option value="never">never</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Tools</h2>
+        <p class="hint">Edits survive a change of tools. An edit of a tool that leaves goes with it.</p>
+        <div class="tools" id="tools">
+          {['crop', 'finetune', 'filter', 'redact', 'annotate', 'sticker', 'frame', 'watermark', 'resize'].map((id) => (
+            <label><input type="checkbox" data-tool={id} checked /> {id}</label>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Parts</h2>
+        <label class="check"><input type="checkbox" id="part-pill" /><span>Pill-shaped tool buttons via <code>::part(tool)</code></span></label>
+        <label class="check"><input type="checkbox" id="part-no-export" /><span>Hide the Export button via <code>::part(export)</code></span></label>
+        <label class="check"><input type="checkbox" id="part-hide-dims" /><span>Hide the dimensions badge via <code>::part(dimensions)</code></span></label>
+      </section>
+
+      <section>
+        <h2>Plugin options</h2>
+        <p class="hint">Every plugin is configurable. The map below goes to <code>pluginOptions</code>; the server enforces the same constraints.</p>
+        <div class="list">
+          <label class="check"><input type="checkbox" id="opt-filter-few" /><span>filter: 3 presets + brand matrix</span></label>
+          <label class="check"><input type="checkbox" id="opt-crop-square" /><span>crop: square only, no rotation</span></label>
+          <label class="check"><input type="checkbox" id="opt-finetune-lite" /><span>finetune: brightness + contrast</span></label>
+          <label class="check"><input type="checkbox" id="opt-watermark-lock" /><span>watermark: locked © text</span></label>
+        </div>
+        <textarea id="plugin-options" rows="6" spellcheck="false" aria-label="pluginOptions JSON"></textarea>
+        <p id="plugin-options-error" class="hint error" role="alert"></p>
+      </section>
+
+      <section class="row">
+        <button type="button" id="reset">Reset</button>
+      </section>
+    </aside>
+
+    <div class="preview">
+      <sealpixel-editor id="editor" class="editor" theme="dark"></sealpixel-editor>
+      <div class="panel code">
+        <p id="processed" class="processed" data-testid="processed" role="status">Export hands the result to the page: nothing yet.</p>
+        <p id="editor-error" class="hint error" data-testid="editor-error" role="alert"></p>
+        <div class="row between">
+          <strong>Generated CSS</strong>
+          <span class="row tight"><span id="copied" role="status" aria-live="polite"></span><button type="button" id="copy">Copy CSS</button></span>
+        </div>
+        <pre id="css-output" data-testid="css-output"></pre>
+        <div class="row between">
+          <strong>Generated HTML</strong>
+          <button type="button" id="copy-html">Copy HTML</button>
+        </div>
+        <pre id="html-snippet" data-testid="html-snippet"></pre>
+      </div>
+      <p class="credit">Photo by <a href="https://unsplash.com/photos/be75c86b636f">Jeremy Bishop</a> on Unsplash.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .customize { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
+    @media (min-width: 60rem) { .customize { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
+    .intro h1 { font-size: 24px; letter-spacing: -0.01em; }
+    .controls { background: #1b1e26; border: 1px solid #343947; border-radius: 12px; padding: 14px; display: grid; gap: 16px; align-content: start; }
+    @media (min-width: 60rem) { .controls { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow: auto; } .controls { grid-column: 1; grid-row: 1; } .preview { grid-column: 2; grid-row: 1; } }
+    .controls h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #9aa0ad; margin: 0 0 8px; }
+    .controls section { display: grid; gap: 8px; }
+    .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .preset { display: grid; gap: 6px; justify-items: start; padding: 10px; border-radius: 10px; border: 1px solid #343947; background: var(--b); color: var(--f); font-size: 12px; cursor: pointer; text-align: left; }
+    .preset::before { content: ''; width: 100%; height: 6px; border-radius: 999px; background: var(--a); }
+    .preset[aria-pressed='true'] { outline: 2px solid #ff6f4c; outline-offset: 2px; }
+    .seg { display: inline-flex; border: 1px solid #343947; border-radius: 8px; overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; background: transparent; color: #9aa0ad; }
+    .seg button[aria-pressed='true'] { background: #252935; color: #e8eaf0; }
+    .field { display: grid; gap: 4px; font-size: 13px; color: #cfd3dc; }
+    .field > span { display: flex; justify-content: space-between; gap: 8px; }
+    .field > span code { color: #9aa0ad; font-size: 11px; }
+    .field output { color: #9aa0ad; font-variant-numeric: tabular-nums; }
+    .field input[type='color'] { width: 100%; height: 32px; padding: 0; border: 1px solid #343947; border-radius: 6px; background: transparent; }
+    .field input[type='range'] { accent-color: #ff6f4c; width: 100%; }
+    .field input[type='text'] { width: 100%; box-sizing: border-box; font: inherit; background: #0b0d12; color: #e8eaf0; border: 1px solid #343947; border-radius: 6px; padding: 6px 8px; }
+    .controls select { width: 100%; }
+    .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; font-size: 13px; }
+    .list { display: grid; gap: 6px; }
+    .controls label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .controls .field { display: grid; }
+    /* A checkbox with a sentence: the box stays on the first line, the sentence wraps as text. */
+    .controls .check { display: grid; grid-template-columns: auto 1fr; align-items: start; }
+    .controls .check input { margin-top: 2px; }
+    .controls .check code { font-size: 11px; }
+    .preview { display: grid; gap: 12px; min-width: 0; order: -1; }
+    .preview .editor { min-height: 480px; height: min(70dvh, 720px); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+    .code pre { max-height: 260px; margin: 8px 0 16px; }
+    .code pre:last-child { margin-bottom: 0; }
+    .between { justify-content: space-between; }
+    .tight { gap: 8px; }
+    #copied { color: #9aa0ad; font-size: 12px; }
+    .credit { margin: 0; font-size: 12px; color: #9aa0ad; }
+    .hint { margin: 0; font-size: 12px; color: #9aa0ad; }
+    .hint.error:empty { display: none; }
+    .hint.error { color: #ff8a80; }
+    #plugin-options { width: 100%; box-sizing: border-box; font: 11px ui-monospace, monospace; background: #0b0d12; color: #e8eaf0; border: 1px solid #343947; border-radius: 6px; padding: 8px; resize: vertical; }
+    .processed { margin: 0 0 8px; font-size: 13px; color: #9aa0ad; }
+    .credit a { color: inherit; }
+  </style>
+
+  <script>
+    // Every first-party plugin, so the tool checkboxes can offer the two that
+    // a plain editor does not start with.
+    import { allPlugins } from '@sealpixel/element';
+    // The theme files the package ships, so the preset on this page is the
+    // one the generated `@import` loads. A copy under public/ had drifted.
+    import highContrast from '@sealpixel/ui/themes/high-contrast.css?raw';
+    import minimal from '@sealpixel/ui/themes/minimal.css?raw';
+    import nocturne from '@sealpixel/ui/themes/nocturne.css?raw';
+    import studio from '@sealpixel/ui/themes/studio.css?raw';
+
+    interface EditLogLike {
+      version: number;
+      source: unknown;
+      plugins: Record<string, number>;
+      ops: { type: string }[];
+      assets?: unknown;
+    }
+    interface Session {
+      getState(): { status: string };
+      getEditLog(): { log: EditLogLike; index: number };
+      load(src: unknown, options?: { editLog?: unknown }): Promise<unknown>;
+    }
+    type Editor = HTMLElement & {
+      src: unknown;
+      locale: string;
+      plugins: readonly { id: string }[] | null;
+      pluginOptions: Record<string, unknown> | null;
+      defaultEditLog: unknown;
+      dictionary: Record<string, string> | null;
+      getSession(): Session;
+    };
+    const editor = document.getElementById('editor') as Editor;
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+    const themeStyle = document.createElement('style');
+    themeStyle.id = 'preset-theme';
+    const partStyle = document.createElement('style');
+    partStyle.id = 'part-style';
+    document.head.append(themeStyle, partStyle);
+
+    const PRESET_CSS: Record<string, string> = { graphite: '', nocturne, studio, minimal, 'high-contrast': highContrast };
+    const TOOLS = ['crop', 'finetune', 'filter', 'redact', 'annotate', 'sticker', 'frame', 'watermark', 'resize'];
+    const SOURCE = '/fixtures/surf-1600x1067.jpg';
+    /** The log the editor starts from: a touch of finetune, so an export differs from the file. */
+    const START_LOG: EditLogLike = {
+      version: 1,
+      source: { id: 'surf', width: 1600, height: 1067 },
+      plugins: { finetune: 1 },
+      ops: [{ type: 'finetune.set', id: 'c-1', params: { contrast: 0.08, saturation: 0.1 } } as { type: string }],
+    };
+
+    const defaults = {
+      preset: 'graphite',
+      mode: 'dark',
+      accent: '#ff6f4c',
+      bg: '#0f1117',
+      surface: '#161923',
+      radius: 12,
+      space: 8,
+      toolbar: 72,
+      panel: 112,
+      fontSize: 14,
+      font: '',
+      motion: 'default',
+      locale: 'en',
+      exportLabel: '',
+      downloadLabel: '',
+      history: 'all',
+      showExport: 'auto',
+      showDownload: 'always',
+      tools: TOOLS,
+      pill: false,
+      noExport: false,
+      hideDims: false,
+    };
+    const state = {
+      ...defaults,
+      tools: [...defaults.tools],
+      /** The colour inputs were moved; until then they follow the preset and the mode. */
+      colorsTouched: false,
+      /** Dials the user moved. An untouched dial shows the theme's value and writes no CSS. */
+      touched: new Set<string>(),
+      pluginOptions: {} as Record<string, unknown>,
+    };
+
+    /** Slider id, state key and the custom property it writes. */
+    const DIALS = [
+      ['radius', 'radius', '--sealpixel-radius'],
+      ['space', 'space', '--sealpixel-space'],
+      ['toolbar', 'toolbar', '--sealpixel-toolbar-size'],
+      ['panel', 'panel', '--sealpixel-panel-size'],
+      ['font-size', 'fontSize', '--sealpixel-font-size'],
+    ] as const;
+    const MOTION: Record<string, [string, string, string] | null> = {
+      default: null,
+      snappy: ['60ms', '100ms', '160ms'],
+      none: ['0ms', '0ms', '0ms'],
+    };
+
+    const OPTION_PRESETS: Record<string, Record<string, unknown>> = {
+      'opt-filter-few': {
+        filter: {
+          presets: ['grayscale', 'sepia', 'warm', { name: 'brand', label: 'Brand', matrix: [[0.8, 0.1, 0.1, 0, 0.02], [0.05, 0.85, 0.1, 0, 0], [0.1, 0.1, 0.9, 0, 0.05], [0, 0, 0, 1, 0]] }],
+          defaultStrength: 0.8,
+          thumbnails: true,
+        },
+      },
+      'opt-crop-square': { crop: { aspects: [{ label: 'crop.aspect.square', value: 1 }], defaultAspect: 1, enforce: true, rotation: false, flip: false } },
+      'opt-finetune-lite': { finetune: { controls: ['brightness', 'contrast'] } },
+      'opt-watermark-lock': { watermark: { lock: true, defaults: { source: { kind: 'text', text: '© Sealpixel', font: 'font.roboto', color: [1, 1, 1, 1] }, anchor: 'br', opacity: 0.5 } } },
+    };
+
+    // --- Colour arithmetic -------------------------------------------------
+
+    const rgb = (hex: string): [number, number, number] => {
+      const n = Number.parseInt(hex.slice(1), 16);
+      return [n >> 16, (n >> 8) & 255, n & 255];
+    };
+    const hex = (c: [number, number, number]): string =>
+      `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`;
+    /** `a` moved towards `b` by `t` (0 is `a`, 1 is `b`). */
+    const mix = (a: string, b: string, t: number): string => {
+      const x = rgb(a);
+      const y = rgb(b);
+      return hex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]);
+    };
+    function luminance(color: string): number {
+      const ch = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      const [r, g, b] = rgb(color);
+      return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+    }
+    /** Foreground on the accent: black or white by relative luminance. */
+    const onColor = (color: string): string => (luminance(color) > 0.4 ? '#141414' : '#ffffff');
+    const soft = (color: string): string => {
+      const [r, g, b] = rgb(color);
+      return `rgba(${r}, ${g}, ${b}, 0.16)`;
+    };
+
+    /**
+     * The whole palette from three colours. Text is near-black or near-white
+     * by the background's luminance, the muted text sits between text and
+     * background, and the raised surfaces, the border and the stage checker
+     * step from the surface towards the text. Without this, a light
+     * background under the dark mode kept the light text, and nothing could
+     * be read.
+     */
+    function palette(accent: string, bg: string, surface: string): { vars: Record<string, string>; scheme: 'dark' | 'light' } {
+      const dark = luminance(bg) < 0.3;
+      const fg = dark ? '#eef0f6' : '#1a1a1f';
+      return {
+        scheme: dark ? 'dark' : 'light',
+        vars: {
+          '--sealpixel-color-accent': accent,
+          '--sealpixel-color-accent-fg': onColor(accent),
+          '--sealpixel-color-accent-soft': soft(accent),
+          '--sealpixel-color-focus': accent,
+          '--sealpixel-color-bg': bg,
+          '--sealpixel-color-surface': surface,
+          '--sealpixel-color-surface-2': mix(surface, fg, 0.06),
+          '--sealpixel-color-surface-3': mix(surface, fg, 0.12),
+          '--sealpixel-color-border': mix(surface, fg, 0.1),
+          '--sealpixel-color-fg': fg,
+          '--sealpixel-color-fg-muted': mix(fg, bg, 0.35),
+          '--sealpixel-stage-checker-a': mix(bg, fg, 0.04),
+          '--sealpixel-stage-checker-b': bg,
+        },
+      };
+    }
+
+    // --- What the state produces ------------------------------------------
+
+    function vars(): { vars: Record<string, string>; scheme: 'dark' | 'light' | null } {
+      const out: Record<string, string> = {};
+      let scheme: 'dark' | 'light' | null = null;
+      if (state.colorsTouched) {
+        const p = palette(state.accent, state.bg, state.surface);
+        Object.assign(out, p.vars);
+        scheme = p.scheme;
+      }
+      for (const [, key, prop] of DIALS) {
+        if (!state.touched.has(key)) continue;
+        out[prop] = `${state[key]}px`;
+        if (key === 'radius') out['--sealpixel-radius-sm'] = `${Math.max(0, Math.round(state.radius * 0.66))}px`;
+      }
+      if (state.touched.has('font') && state.font) out['--sealpixel-font'] = state.font;
+      const motion = MOTION[state.motion];
+      if (motion) {
+        out['--sealpixel-duration-fast'] = motion[0];
+        out['--sealpixel-duration'] = motion[1];
+        out['--sealpixel-duration-slow'] = motion[2];
+      }
+      return { vars: out, scheme };
+    }
+
+    function partRules(): string[] {
+      const rules: string[] = [];
+      if (state.pill) rules.push('sealpixel-editor::part(tool) {\n  border-radius: 999px;\n  --sealpixel-radius-sm: 999px;\n}');
+      if (state.noExport) rules.push('sealpixel-editor::part(export) {\n  display: none;\n}');
+      if (state.hideDims) rules.push('sealpixel-editor::part(dimensions) {\n  display: none;\n}');
+      return rules;
+    }
+
+    /** The attributes that differ from the element's defaults, as `name="value"`. */
+    function attributes(): [string, string][] {
+      const attrs: [string, string][] = [
+        ['theme', state.mode],
+        ['locale', state.locale],
+      ];
+      if (state.history !== defaults.history) attrs.push(['show-history', state.history]);
+      if (state.showExport !== defaults.showExport) attrs.push(['show-export', state.showExport]);
+      if (state.showDownload !== defaults.showDownload) attrs.push(['show-download', state.showDownload]);
+      if (state.downloadLabel) attrs.push(['download-label', state.downloadLabel]);
+      if (Object.keys(state.pluginOptions).length) attrs.push(['plugin-options', JSON.stringify(state.pluginOptions)]);
+      return attrs;
+    }
+
+    const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const js = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+    function htmlSnippet(): string {
+      const attrs = attributes().map(([k, v]) => `${k}="${attr(v)}"`);
+      const open = attrs.length <= 3 ? `<sealpixel-editor ${attrs.join(' ')}>` : `<sealpixel-editor\n  ${attrs.join('\n  ')}\n>`;
+      const lines = [`${open}</sealpixel-editor>`];
+      const removed = TOOLS.filter((t) => !state.tools.includes(t));
+      const script: string[] = [];
+      if (removed.length) {
+        script.push(`import { allPlugins } from '@sealpixel/element';`);
+      }
+      if (removed.length || state.exportLabel) {
+        script.push(`const editor = document.querySelector('sealpixel-editor');`);
+      }
+      if (removed.length) {
+        script.push(`editor.plugins = allPlugins.filter((p) => ![${removed.map(js).join(', ')}].includes(p.id));`);
+      }
+      if (state.exportLabel) script.push(`editor.dictionary = { 'nav.export': ${js(state.exportLabel)} };`);
+      if (script.length) {
+        // Split so the page's own HTML parser does not take it for the end of this script.
+        lines.push('', '<script type="module">', ...script.map((l) => `  ${l}`), `</scr${'ipt>'}`);
+      }
+      return lines.join('\n');
+    }
+
+    function cssSnippet(v: Record<string, string>, scheme: 'dark' | 'light' | null): string {
+      const lines: string[] = [];
+      if (state.preset !== 'graphite') lines.push(`@import '@sealpixel/ui/themes/${state.preset}.css';`, '');
+      if (Object.keys(v).length || scheme) {
+        lines.push('sealpixel-editor {');
+        for (const [k, val] of Object.entries(v)) lines.push(`  ${k}: ${val};`);
+        if (scheme) lines.push(`  color-scheme: ${scheme};`);
+        lines.push('}');
+      }
+      for (const rule of partRules()) lines.push('', rule);
+      return lines.join('\n').trim() || '/* Defaults. Move a control to see the CSS. */';
+    }
+
+    // --- Plugins and options -------------------------------------------------
+
+    /** `log` without the plugins outside `allowed` and without their ops. */
+    function stripLog(log: EditLogLike, allowed: Set<string>): EditLogLike {
+      return {
+        ...log,
+        plugins: Object.fromEntries(Object.entries(log.plugins).filter(([id]) => allowed.has(id))),
+        ops: log.ops.filter((op) => allowed.has(op.type.split('.')[0] ?? '')),
+      };
+    }
+
+    /** The log to reload with: the edits made so far, or the starting log before any. */
+    function carried(allowed: Set<string>): EditLogLike {
+      let log = START_LOG;
+      // On the first apply the element has no plugin list and no session yet;
+      // asking for one would build a session this apply replaces at once.
+      if (editor.plugins) {
+        const session = editor.getSession();
+        if (session.getState().status === 'ready') log = session.getEditLog().log;
+      }
+      return stripLog(log, allowed);
+    }
+
+    /** Allowed plugin ids of the last apply, for the retry after a load that fails. */
+    let lastAllowed = new Set<string>();
+    let retried = false;
+
+    function applyPlugins(): void {
+      const plugins = allPlugins.filter((p) => !TOOLS.includes(p.id) || state.tools.includes(p.id));
+      const allowed = new Set(plugins.map((p) => p.id));
+      // No fallback on the left: an unset `plugins` means the editor is on its
+      // own starting set, which is not the list this page is asking for.
+      // Comparing against `allPlugins` made the first apply look like a no-op.
+      const pluginsChanged = (editor.plugins?.map((p) => p.id).join() ?? '') !== plugins.map((p) => p.id).join();
+      const optionsChanged = JSON.stringify(editor.pluginOptions ?? {}) !== JSON.stringify(state.pluginOptions);
+      if (!pluginsChanged && !optionsChanged) return;
+      // A new plugin list or option map makes the element rebuild its session
+      // and reload the source with `defaultEditLog`. Carry the edits over,
+      // without those of a plugin that leaves: a log that names a plugin the
+      // session does not have fails to load, and the editor stood empty.
+      editor.defaultEditLog = carried(allowed);
+      lastAllowed = allowed;
+      retried = false;
+      if (pluginsChanged) editor.plugins = plugins;
+      if (optionsChanged) editor.pluginOptions = Object.keys(state.pluginOptions).length ? state.pluginOptions : null;
+    }
+
+    // --- Apply and sync -------------------------------------------------------
+
+    function apply(): void {
+      // A notice from the last change stays until the next one, so a reload
+      // that started the sample over is seen, not cleared by its own success.
+      $('#editor-error').textContent = '';
+      themeStyle.textContent = PRESET_CSS[state.preset] ?? '';
+      const { vars: v, scheme } = vars();
+      editor.removeAttribute('style');
+      for (const [k, val] of Object.entries(v)) editor.style.setProperty(k, val);
+      if (scheme) editor.style.colorScheme = scheme;
+      editor.setAttribute('theme', state.mode);
+      editor.locale = state.locale;
+      editor.dictionary = state.exportLabel ? { 'nav.export': state.exportLabel } : null;
+      // Set, not removed, at the default: a removed attribute leaves the
+      // property null, which the element does not read as its default.
+      editor.setAttribute('show-history', state.history);
+      editor.setAttribute('show-export', state.showExport);
+      editor.setAttribute('show-download', state.showDownload);
+      if (state.downloadLabel) editor.setAttribute('download-label', state.downloadLabel);
+      else editor.removeAttribute('download-label');
+      partStyle.textContent = partRules().join('\n');
+      applyPlugins();
+      $('#css-output').textContent = cssSnippet(v, scheme);
+      $('#html-snippet').textContent = htmlSnippet();
+      syncFromEditor();
+    }
+
+    const HEX = /^#[0-9a-f]{6}$/i;
+
+    /**
+     * Untouched controls show what the editor computes: the preset's colours
+     * under the chosen mode, its radius and its font. A dial that showed the
+     * page's default while the preset said otherwise could not be set to that
+     * default, because "unchanged" wrote nothing.
+     */
+    function syncFromEditor(): void {
+      const cs = getComputedStyle(editor);
+      const read = (prop: string) => cs.getPropertyValue(prop).trim();
+      if (!state.colorsTouched) {
+        for (const [id, prop] of [
+          ['accent', '--sealpixel-color-accent'],
+          ['bg', '--sealpixel-color-bg'],
+          ['surface', '--sealpixel-color-surface'],
+        ] as const) {
+          const value = read(prop);
+          if (!HEX.test(value)) continue;
+          state[id] = value;
+          $<HTMLInputElement>(`#${id}`).value = value;
+        }
+      }
+      for (const [id, key, prop] of DIALS) {
+        if (state.touched.has(key)) continue;
+        const px = Number.parseFloat(read(prop));
+        if (!Number.isFinite(px)) continue;
+        state[key] = px;
+        $<HTMLInputElement>(`#${id}`).value = String(px);
+        $(`#${id}-out`).textContent = `${px}px`;
+      }
+      const family = read('--sealpixel-font').split(',')[0]?.replace(/["']/g, '').trim();
+      $<HTMLOptionElement>('#font option[value=""]').textContent = family ? `Theme default (${family})` : 'Theme default';
+    }
+
+    function syncControls(): void {
+      for (const b of document.querySelectorAll<HTMLButtonElement>('.preset')) b.setAttribute('aria-pressed', String(b.dataset.preset === state.preset));
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+      $<HTMLInputElement>('#accent').value = state.accent;
+      $<HTMLInputElement>('#bg').value = state.bg;
+      $<HTMLInputElement>('#surface').value = state.surface;
+      for (const [id, key] of DIALS) {
+        $<HTMLInputElement>(`#${id}`).value = String(state[key]);
+        $(`#${id}-out`).textContent = `${state[key]}px`;
+      }
+      $<HTMLSelectElement>('#font').value = state.font;
+      $<HTMLSelectElement>('#motion').value = state.motion;
+      $<HTMLSelectElement>('#locale').value = state.locale;
+      $<HTMLInputElement>('#export-label').value = state.exportLabel;
+      $<HTMLInputElement>('#download-label').value = state.downloadLabel;
+      $<HTMLSelectElement>('#show-history').value = state.history;
+      $<HTMLSelectElement>('#show-export').value = state.showExport;
+      $<HTMLSelectElement>('#show-download').value = state.showDownload;
+      for (const c of document.querySelectorAll<HTMLInputElement>('[data-tool]')) c.checked = state.tools.includes(c.dataset.tool ?? '');
+      $<HTMLInputElement>('#part-pill').checked = state.pill;
+      $<HTMLInputElement>('#part-no-export').checked = state.noExport;
+      $<HTMLInputElement>('#part-hide-dims').checked = state.hideDims;
+      const area = $<HTMLTextAreaElement>('#plugin-options');
+      if (document.activeElement !== area) area.value = Object.keys(state.pluginOptions).length ? JSON.stringify(state.pluginOptions, null, 2) : '';
+      for (const id of Object.keys(OPTION_PRESETS)) {
+        const preset = OPTION_PRESETS[id]!;
+        const active = Object.keys(preset).every((k) => JSON.stringify(state.pluginOptions[k]) === JSON.stringify(preset[k]));
+        $<HTMLInputElement>(`#${id}`).checked = active;
+      }
+    }
+
+    // --- Wiring -----------------------------------------------------------------
+
+    for (const id of Object.keys(OPTION_PRESETS)) {
+      $<HTMLInputElement>(`#${id}`).addEventListener('change', (e) => {
+        const preset = OPTION_PRESETS[id]!;
+        const next = { ...state.pluginOptions };
+        for (const k of Object.keys(preset)) {
+          if ((e.target as HTMLInputElement).checked) next[k] = preset[k];
+          else delete next[k];
+        }
+        state.pluginOptions = next;
+        $('#plugin-options-error').textContent = '';
+        syncControls();
+        apply();
+      });
+    }
+    $<HTMLTextAreaElement>('#plugin-options').addEventListener('change', (e) => {
+      const text = (e.target as HTMLTextAreaElement).value.trim();
+      try {
+        state.pluginOptions = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+        $('#plugin-options-error').textContent = '';
+        syncControls();
+        apply();
+      } catch (err) {
+        $('#plugin-options-error').textContent = `Invalid JSON: ${(err as Error).message}`;
+      }
+    });
+
+    editor.addEventListener('sealpixel:error', (e) => {
+      const d = (e as CustomEvent<{ message?: string }>).detail;
+      const message = d?.message ?? String(d);
+      // An option the plugin refuses: the element raises it from every
+      // access to its session, so this handler must not ask for one.
+      if (message.includes('options')) {
+        $('#plugin-options-error').textContent = message;
+        return;
+      }
+      // A load that failed leaves the editor empty. Once, start the sample
+      // over without the edits so far; they were what did not fit. The
+      // element reports one failed load twice (from the load and from its
+      // state), so the notice is written once and kept.
+      if (retried) return;
+      if (editor.getSession().getState().status === 'ready') {
+        $('#editor-error').textContent = message;
+        return;
+      }
+      retried = true;
+      $('#editor-error').textContent = `${message} — started over with the sample image.`;
+      editor
+        .getSession()
+        .load(SOURCE, { editLog: stripLog(START_LOG, lastAllowed) })
+        .catch((err: unknown) => {
+          $('#editor-error').textContent = `${message} — starting over failed too: ${(err as Error).message}`;
+        });
+    });
+
+    for (const b of document.querySelectorAll<HTMLButtonElement>('.preset')) {
+      b.addEventListener('click', () => {
+        state.preset = b.dataset.preset ?? 'graphite';
+        // The theme file says which mode it is made for; the editor's own
+        // tokens for the other mode would show through where the file is silent.
+        state.mode = /color-scheme:\s*light/.test(PRESET_CSS[state.preset] ?? '') ? 'light' : 'dark';
+        state.colorsTouched = false;
+        syncControls();
+        apply();
+      });
+    }
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+      b.addEventListener('click', () => {
+        state.mode = b.dataset.mode ?? 'dark';
+        syncControls();
+        apply();
+      });
+    }
+    for (const id of ['accent', 'bg', 'surface'] as const) {
+      $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => {
+        state[id] = (e.target as HTMLInputElement).value;
+        state.colorsTouched = true;
+        apply();
+      });
+    }
+    for (const [id, key] of DIALS) {
+      $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => {
+        state[key] = Number((e.target as HTMLInputElement).value);
+        state.touched.add(key);
+        $(`#${id}-out`).textContent = `${state[key]}px`;
+        apply();
+      });
+    }
+    $<HTMLSelectElement>('#font').addEventListener('change', (e) => {
+      state.font = (e.target as HTMLSelectElement).value;
+      if (state.font) state.touched.add('font');
+      else state.touched.delete('font');
+      apply();
+    });
+    $<HTMLSelectElement>('#motion').addEventListener('change', (e) => {
+      state.motion = (e.target as HTMLSelectElement).value;
+      apply();
+    });
+    $<HTMLSelectElement>('#locale').addEventListener('change', (e) => {
+      state.locale = (e.target as HTMLSelectElement).value;
+      apply();
+    });
+    for (const [id, key] of [['export-label', 'exportLabel'], ['download-label', 'downloadLabel']] as const) {
+      $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => {
+        state[key] = (e.target as HTMLInputElement).value.trim();
+        apply();
+      });
+    }
+    for (const [id, key] of [['show-history', 'history'], ['show-export', 'showExport'], ['show-download', 'showDownload']] as const) {
+      $<HTMLSelectElement>(`#${id}`).addEventListener('change', (e) => {
+        state[key] = (e.target as HTMLSelectElement).value;
+        apply();
+      });
+    }
+    $('#tools').addEventListener('change', () => {
+      state.tools = [...document.querySelectorAll<HTMLInputElement>('[data-tool]:checked')].map((c) => c.dataset.tool ?? '');
+      apply();
+    });
+    for (const [id, key] of [['part-pill', 'pill'], ['part-no-export', 'noExport'], ['part-hide-dims', 'hideDims']] as const) {
+      $<HTMLInputElement>(`#${id}`).addEventListener('change', (e) => {
+        state[key] = (e.target as HTMLInputElement).checked;
+        apply();
+      });
+    }
+    $('#reset').addEventListener('click', () => {
+      Object.assign(state, defaults, { tools: [...defaults.tools], colorsTouched: false, pluginOptions: {} });
+      state.touched.clear();
+      $('#plugin-options-error').textContent = '';
+      syncControls();
+      apply();
+    });
+
+    /**
+     * Writes `text` to the clipboard. Where the page may not (no permission,
+     * no secure context), the text is selected instead, so one keystroke
+     * copies it.
+     */
+    async function copy(pre: HTMLElement, what: string): Promise<void> {
+      const status = $('#copied');
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        status.textContent = `${what} copied`;
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = `Copy was refused — the ${what} is selected, press ⌘C or Ctrl+C`;
+      }
+      setTimeout(() => {
+        status.textContent = '';
+      }, 4000);
+    }
+    $('#copy').addEventListener('click', () => void copy($('#css-output'), 'CSS'));
+    $('#copy-html').addEventListener('click', () => void copy($('#html-snippet'), 'HTML'));
+
+    editor.addEventListener('sealpixel:process', (e) => {
+      const r = (e as CustomEvent<{ width: number; height: number; hash: string; mimeType: string; bytes: Uint8Array }>).detail;
+      $('#processed').textContent = `Export handed ${r.mimeType} ${r.width}×${r.height} (${Math.round(r.bytes.byteLength / 1024)} KB) to the page, sha256 ${r.hash.slice(0, 12)}…`;
+    });
+
+    syncControls();
+    apply();
+    editor.src = SOURCE;
+  </script>
+</Base>

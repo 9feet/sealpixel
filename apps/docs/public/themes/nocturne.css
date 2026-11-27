@@ -1,0 +1,19 @@
+/* Nocturne: indigo surfaces with a violet accent and rounder shapes. */
+sealpixel-editor {
+  --sealpixel-color-bg: #0b0a1a;
+  --sealpixel-color-surface: #14122b;
+  --sealpixel-color-surface-2: #1d1a3a;
+  --sealpixel-color-surface-3: #27234b;
+  --sealpixel-color-border: #2f2b57;
+  --sealpixel-color-fg: #f0edff;
+  --sealpixel-color-fg-muted: #a9a3d6;
+  --sealpixel-color-accent: #b48cff;
+  --sealpixel-color-accent-fg: #14092b;
+  --sealpixel-color-accent-soft: rgba(180, 140, 255, 0.18);
+  --sealpixel-color-focus: #d2bcff;
+  --sealpixel-radius: 16px;
+  --sealpixel-radius-sm: 10px;
+  --sealpixel-stage-checker-a: #171533;
+  --sealpixel-stage-checker-b: #100f26;
+  color-scheme: dark;
+}

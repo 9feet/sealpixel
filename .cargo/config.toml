@@ -1,0 +1,9 @@
+# WebAssembly SIMD (simd128) for every wasm32 build in the workspace: the
+# shipped core, `wasm-pack test` and the example kernels. simd128 is exact:
+# its lanes round like scalar wasm code, and tiny-skia's simd128 paths use the
+# same semantics as its scalar fallback (exact division, round half to even,
+# `pmin`/`pmax`). Never add `relaxed-simd` here: it is not bit-reproducible
+# across engines. A `RUSTFLAGS` variable replaces these flags, so do not set it
+# for wasm builds.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

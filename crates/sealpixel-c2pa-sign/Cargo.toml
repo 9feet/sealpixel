@@ -1,0 +1,31 @@
+[package]
+name = "sealpixel-c2pa-sign"
+version.workspace = true
+edition.workspace = true
+license = "BUSL-1.1"
+repository.workspace = true
+description = "Signs a C2PA manifest into a rendered file with a key the host holds: the wasm module behind @sealpixel/c2pa-sign."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# The code is compiled for wasm32 only (see src/lib.rs), so a native build of
+# the workspace sees an empty library and compiles none of c2pa-rs.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+c2pa = { version = "0.91.8", default-features = false, features = ["rust_native_crypto", "http_reqwest"] }
+async-trait = "0.1"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+js-sys = "0.3"
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+
+# wasm-pack must not run wasm-opt itself; scripts/build-c2pa-sign.sh does,
+# with the fixed flags that allow the SIMD the target enables.
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[package.metadata.wasm-pack.profile.dev]
+wasm-opt = false

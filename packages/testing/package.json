@@ -1,0 +1,54 @@
+{
+  "name": "@sealpixel/testing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fixtures, golden runner and parity helpers for Sealpixel and for plugin authors.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9feet/sealpixel.git",
+    "directory": "packages/testing"
+  },
+  "homepage": "https://docs.sealpixel.dev",
+  "bugs": "https://github.com/9feet/sealpixel/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node browser/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run && node --test test/*.node.test.mjs && deno test --no-check --allow-read --allow-env --quiet test/*.deno.test.ts && bun test test/*.bun.test.ts",
+    "goldens:update": "node dist/cli.js update",
+    "goldens:check": "node dist/cli.js check",
+    "fuzz": "FUZZ_RUNS=1000 vitest run test/fuzz.test.ts"
+  },
+  "dependencies": {
+    "@sealpixel-examples/invert": "workspace:*",
+    "@sealpixel-examples/spotlight": "workspace:*",
+    "@sealpixel/core": "workspace:*",
+    "@sealpixel/plugin-annotate": "workspace:*",
+    "@sealpixel/plugins": "workspace:*",
+    "@sealpixel/wasm": "workspace:*",
+    "fast-check": "^4.0.0"
+  },
+  "devDependencies": {
+    "@sealpixel/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "sealpixel-starter-astro",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Sealpixel starter: astro. Open on StackBlitz or run `npm install && npm run dev`.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@sealpixel/astro": "^1.0.0-rc.24",
+    "astro": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  }
+}

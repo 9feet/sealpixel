@@ -1,0 +1,549 @@
+{
+  "$comment": "Plan goldens on synthetic sources that the tests generate: crates/sealpixel-core/tests/support/synthetic.rs, and the same generator in scripts/check-cli-parity.mjs. sourceHash is the sha256 of the generated RGBA. Checked by the native core test (release), the wasm test and pnpm test:cli. Regenerate the hashes with SEALPIXEL_UPDATE_GOLDENS=1 cargo test -p sealpixel-core --release --test large_plan_goldens, then pnpm lint:fix.",
+  "version": 1,
+  "cases": [
+    {
+      "id": "large/crop-rotated",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "fill": [0.1, 0.2, 0.9, 1],
+            "flipX": false,
+            "flipY": false,
+            "kind": "crop",
+            "rect": {
+              "height": 1,
+              "width": 1,
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0.3
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "fe7e2a3cea73f2ca08b6b7b33ff0d6860664378fae09e22249d4079db37ee2c3",
+      "hash": "1ffd7499f68bd967a8ee08faa9f2bb9a9012f5792df9938a8184566d46824985"
+    },
+    {
+      "id": "large/crop-rotated-alpha",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "alpha"
+      },
+      "sourceHash": "94fa0ac40f97a35dc1b08e8a7cffb5d070e900508db0c9a29ce4970989527c2c",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "flipX": true,
+            "flipY": false,
+            "kind": "crop",
+            "rect": {
+              "height": 0.75,
+              "width": 0.8,
+              "x": 0.08,
+              "y": 0.1
+            },
+            "rotation": -0.45
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "234386f6116072a8916f6caf601b8ed0933bec04b1c2137437052bd18ef1d173",
+      "hash": "9550f0065deef983b277f7c5b547cd3218085256fac39d7fc0b0a05c890fbf48"
+    },
+    {
+      "id": "large/text-rotated",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "background": [0, 0, 0, 0.6],
+                "color": [1, 1, 1, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "padding": 24,
+                "rect": {
+                  "height": 0.3,
+                  "width": 0.8,
+                  "x": 0.1,
+                  "y": 0.3
+                },
+                "rotation": 0.35,
+                "size": 200,
+                "text": "Sealpixel 1.0"
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "4706c02b7fdd46aec37c9a9a85a22acdf169ba54415d3d1bab3d1b79276769fb",
+      "hash": "c498bee8d6df93c995d1e8efb06fd700f3563ca4167514b3d9595b084a314f1f"
+    },
+    {
+      "id": "large/resize-strips",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "alpha"
+      },
+      "sourceHash": "94fa0ac40f97a35dc1b08e8a7cffb5d070e900508db0c9a29ce4970989527c2c",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "fit": "fill",
+            "height": 20,
+            "kind": "resize",
+            "upscale": false,
+            "width": 3000
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "1072fed89e8d7a0ca469e22534a641e8658fd08c5fb022508947d43d0f776f6f",
+      "hash": "efbdf03908755fe0a668cc9d1b6fa65167b0801be8777ac626e84fae59057438"
+    },
+    {
+      "id": "large/resize-down",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "fit": "contain",
+            "kind": "resize",
+            "upscale": false,
+            "width": 1024
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "png"
+      },
+      "rgbaHash": "aff5bbe41f197a57a4e967560cc8caad6e93a33380a4e472df7acc5fe92b0f09",
+      "hash": "a783e4cb056ac6cf339d0530fc950983fd6aa583dc6cb5cb964b12ef25d62550"
+    },
+    {
+      "id": "large/clarity",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "clarity": 0.6,
+            "kind": "color"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "f9e20adb31256a0e2a062c59b047dd325101909345cca9b3ef3491ae909280e6",
+      "hash": "a5e75cd5384323a640e6f4c800aa51013b3a116f57c7e1049db135400411825a"
+    },
+    {
+      "id": "large/redact-blur",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 24,
+                "mode": "blur",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.2, 0.2], [0.55, 0.28], [0.48, 0.7], [0.15, 0.6]]
+                }
+              },
+              {
+                "amount": 12,
+                "mode": "blur",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.2,
+                    "width": 0.3,
+                    "x": 0.6,
+                    "y": 0.4
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "cd980c38f7fde8b3de8a0794b3e09e77e52fb32fef5a30ebdfef672444db9b44",
+      "hash": "2032825ece805d9c6d68e201a7069e8a23c5a94c9cfe5316b87d051a06b8dfb0"
+    },
+    {
+      "id": "large/redact-feather",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 32,
+                "feather": 256,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "ellipse",
+                  "rect": {
+                    "height": 0.3,
+                    "width": 0.25,
+                    "x": 0.1,
+                    "y": 0.15
+                  },
+                  "rotation": 0.5
+                }
+              },
+              {
+                "amount": 24,
+                "feather": 512,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.5, 0.5], [0.95, 0.55], [0.7, 0.9]]
+                }
+              },
+              {
+                "amount": 16,
+                "feather": 64,
+                "mode": "blur",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.2,
+                    "width": 0.2,
+                    "x": 0.8,
+                    "y": 0.0
+                  },
+                  "rotation": 0.3
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "2e6d104a4cd186ed1929a31f724d034c217eb6c22a76e0c7dababd7e96edf4c6",
+      "hash": "c1054f81f8e0ef551335ea7e3b772452c80ba03d33e116cd926a3582b931f3d4"
+    },
+    {
+      "id": "large/sticker-alpha",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "alpha"
+      },
+      "sourceHash": "94fa0ac40f97a35dc1b08e8a7cffb5d070e900508db0c9a29ce4970989527c2c",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "items": [
+              {
+                "asset": "sticker.checker",
+                "flipX": true,
+                "flipY": false,
+                "opacity": 0.7,
+                "rect": {
+                  "height": 0.45,
+                  "width": 0.3,
+                  "x": 0.35,
+                  "y": 0.2
+                },
+                "rotation": 0.4
+              }
+            ],
+            "kind": "sticker"
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "f8cec3b40be6b3d83e344d7039e60e6fffd6ac3cd811b5109bf0c9a6405f752c",
+      "hash": "30e15605e826ccd97730e6a37c30f0e6223d0ca77407784d20c9a5424351315f"
+    },
+    {
+      "id": "large/full-demo",
+      "synthetic": {
+        "width": 3000,
+        "height": 2000,
+        "pattern": "opaque"
+      },
+      "sourceHash": "2f3e494d3a280de2bf299b307e6b13e89cc9e052b595bae124eb0d1f8dc9e6a3",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 2000,
+          "width": 3000
+        },
+        "stages": [
+          {
+            "clarity": 0.3,
+            "contrast": 0.15,
+            "exposure": 0.2,
+            "kind": "color",
+            "matrix": [
+              [0.62, 0.32, 0.06, 0, 0.03],
+              [0.22, 0.65, 0.13, 0, 0.02],
+              [0.16, 0.24, 0.5, 0, 0.05],
+              [0, 0, 0, 1, 0]
+            ],
+            "saturation": 0.1,
+            "strength": 0.7,
+            "vignette": 0.4
+          },
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 24,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.1,
+                    "width": 0.2,
+                    "x": 0.4,
+                    "y": 0.45
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "background": [0, 0, 0, 0.6],
+                "color": [1, 1, 1, 1],
+                "font": "font.roboto",
+                "kind": "text",
+                "padding": 24,
+                "rect": {
+                  "height": 0.2,
+                  "width": 0.9,
+                  "x": 0.05,
+                  "y": 0.75
+                },
+                "size": 200,
+                "text": "Sealpixel 1.0"
+              }
+            ]
+          },
+          {
+            "flipX": false,
+            "flipY": false,
+            "kind": "crop",
+            "rect": {
+              "height": 0.84,
+              "width": 0.84,
+              "x": 0.08,
+              "y": 0.08
+            },
+            "rotation": 0.12
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "6bdfc8bdd868a14fd73446183b1ee66247edd402a4d3afa6e3c4a7a251f5acb2",
+      "hash": "d4701bcc69f96c8e0a909410fcef0f95da266219a562193316bef552c12c0bba"
+    },
+    {
+      "id": "large/tiled-regions",
+      "synthetic": {
+        "width": 8400,
+        "height": 800,
+        "pattern": "opaque"
+      },
+      "sourceHash": "327bdfd3262d7d615ae3217d67d21cb9757586f25f10271fbb1005537e1b79a7",
+      "plan": {
+        "bufferScale": 1,
+        "source": {
+          "height": 800,
+          "width": 8400
+        },
+        "stages": [
+          {
+            "kind": "redact",
+            "regions": [
+              {
+                "amount": 16,
+                "mode": "blur",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.95, 0.1], [0.99, 0.3], [0.97, 0.9], [0.94, 0.6]]
+                }
+              },
+              {
+                "amount": 20,
+                "mode": "pixelate",
+                "region": {
+                  "kind": "rect",
+                  "rect": {
+                    "height": 0.5,
+                    "width": 0.03,
+                    "x": 0.96,
+                    "y": 0.2
+                  }
+                }
+              },
+              {
+                "amount": 16,
+                "mode": "mosaic",
+                "region": {
+                  "kind": "path",
+                  "points": [[0.985, 0.4], [0.998, 0.5], [0.99, 0.95]]
+                }
+              }
+            ]
+          },
+          {
+            "kind": "annotate",
+            "shapes": [
+              {
+                "fill": [1, 1, 0, 0.5],
+                "kind": "ellipse",
+                "rect": {
+                  "height": 0.5,
+                  "width": 0.04,
+                  "x": 0.955,
+                  "y": 0.05
+                },
+                "rotation": -0.6,
+                "stroke": {
+                  "color": [1, 0, 0, 1],
+                  "width": 12
+                }
+              }
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "output": {
+        "format": "jpeg",
+        "quality": 0.9
+      },
+      "rgbaHash": "d9459758a8e7b525ea75a19ef344184381a60ff6779448bef79404fd7bd71f42",
+      "hash": "7c43c1d10efec43d2ce8f498f9af721074578d7a8e6cfdd28d120014340c754e"
+    }
+  ]
+}

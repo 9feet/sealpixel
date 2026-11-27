@@ -1,0 +1,12 @@
+---
+import ResumeDemo from '../components/ResumeDemo.tsx';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Resume">
+  <div>
+    <h1>Resume editing from a saved state</h1>
+    <p>Store the original once and the edit log as JSON. Reopen both, at any index, on any device. Exports can carry the log inside the file.</p>
+  </div>
+  <ResumeDemo client:only="react" />
+</Base>

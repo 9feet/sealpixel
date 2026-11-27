@@ -1,0 +1,64 @@
+# Dependabot opens the routine update pull requests. Nothing here merges one.
+#
+# npm covers the pnpm workspace. `lockfile-only` keeps every `package.json`
+# range as it is, so an update changes no published package and needs no
+# changeset. A version outside a declared range is a deliberate change, made
+# by hand.
+#
+# `cooldown` holds a new release back for three days. pnpm refuses a release
+# that is younger than one day, also on `pnpm install --frozen-lockfile`, and
+# this repository makes no exception to that rule. Dependabot applies the
+# cooldown to version updates only, not to security updates.
+#
+# Security updates need "Dependabot alerts" and "Dependabot security updates"
+# in the repository settings. The `npm-security` group puts them into one pull
+# request.
+#
+# No cargo entry. Dependabot cannot load this cargo workspace: it does not
+# resolve the member glob `examples/plugins/*/kernel`, and every update of `/`
+# fails with `dependency_file_not_resolvable`. For `/fuzz`, which has no
+# lockfile, it proposes a new version requirement in the root `Cargo.toml`.
+# The `Dependency audit` job of the nightly workflow reports the Rust
+# advisories; a crate update stays a manual change.
+#
+# When the CI of one of these pull requests fails, the workflow
+# `dependency-repair.yml` makes one attempt to repair it.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Europe/Berlin
+    versioning-strategy: lockfile-only
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: deps
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".vitepress/dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "goldens:update": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "sealpixel-demo#build": {
+      "dependsOn": ["^build"],
+      "env": ["SEALPIXEL_STATIC", "PUBLIC_SEALPIXEL_ENDPOINT"],
+      "outputs": ["dist/**"]
+    },
+    "@sealpixel/wasm#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "src/generated/**"],
+      "outputs": ["dist/**"]
+    },
+    "@sealpixel/wasm#typecheck": {
+      "dependsOn": ["@sealpixel/wasm#build"]
+    },
+    "sealpixel-docs#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/README.md", "$TURBO_ROOT$/packages/**/*.md"]
+    },
+    "@sealpixel/c2pa-sign#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "src/generated/**"],
+      "outputs": ["dist/**"]
+    },
+    "@sealpixel/c2pa-sign#typecheck": {
+      "dependsOn": ["@sealpixel/c2pa-sign#build"]
+    },
+    "sealpixel-starter-astro#build": {
+      "dependsOn": ["^build", "@sealpixel/astro#build"]
+    },
+    "sealpixel-starter-configuration#build": {
+      "dependsOn": ["^build", "@sealpixel/element#build"]
+    },
+    "sealpixel-starter-react#build": {
+      "dependsOn": ["^build", "@sealpixel/react#build"]
+    },
+    "sealpixel-starter-render-node#build": {
+      "dependsOn": ["^build", "@sealpixel/render#build", "@sealpixel/plugins#build"],
+      "outputs": []
+    },
+    "sealpixel-starter-svelte#build": {
+      "dependsOn": ["^build", "@sealpixel/svelte#build"]
+    },
+    "sealpixel-starter-vanilla#build": {
+      "dependsOn": ["^build", "@sealpixel/element#build"]
+    },
+    "sealpixel-starter-vue#build": {
+      "dependsOn": ["^build", "@sealpixel/vue#build"]
+    },
+    "@sealpixel-examples/invert#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "kernel/**", "$TURBO_ROOT$/crates/sealpixel-kernel/**"],
+      "outputs": ["dist/**"]
+    }
+  }
+}

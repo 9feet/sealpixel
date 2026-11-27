@@ -1,0 +1,32 @@
+[package]
+name = "sealpixel-wasm"
+description = "wasm-bindgen surface over sealpixel-core. The only binary that ships; identical in browser and server runtimes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sealpixel-core = { path = "../sealpixel-core" }
+wasm-bindgen = "0.2.128"
+js-sys = "0.3"
+serde_json = { workspace = true }
+console_error_panic_hook = { version = "0.1.7", optional = true }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3.78"
+
+[features]
+default = []
+debug = ["dep:console_error_panic_hook"]
+
+# wasm-pack must not run wasm-opt itself; scripts/build-wasm.sh does, with fixed flags.
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[package.metadata.wasm-pack.profile.dev]
+wasm-opt = false

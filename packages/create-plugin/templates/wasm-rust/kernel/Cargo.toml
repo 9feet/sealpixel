@@ -1,0 +1,17 @@
+[package]
+name = "__PLUGIN_ID_SNAKE___kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sealpixel-kernel = { git = "__SEALPIXEL_KERNEL_GIT__", tag = "__SEALPIXEL_KERNEL_TAG__" }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

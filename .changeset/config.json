@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
+  "changelog": "./changelog.mjs",
+  "commit": false,
+  "fixed": [],
+  "linked": [
+    [
+      "@sealpixel/*",
+      "sealpixel"
+    ]
+  ],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "sealpixel-docs",
+    "sealpixel-demo",
+    "sealpixel-playground",
+    "@sealpixel/testing"
+  ],
+  "privatePackages": {
+    "version": false,
+    "tag": false
+  }
+}
