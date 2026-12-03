@@ -21,7 +21,7 @@ npm install @sealpixel/element
   import '@sealpixel/element';
 
   const editor = document.getElementById('editor');
-  // src takes a File, a Blob, a Uint8Array or a URL.
+  // src takes a File, a Blob, a Uint8Array or a URL string.
   document.getElementById('file').addEventListener('change', (e) => {
     editor.src = e.target.files[0];
   });

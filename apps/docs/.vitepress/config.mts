@@ -61,6 +61,7 @@ export default defineConfig({
         { text: 'Customize the look', link: '/guide/customize' },
         { text: 'Download and export', link: '/guide/export' },
         { text: 'Assisted redaction', link: '/guide/assisted-redaction' },
+        { text: 'Use with an AI assistant', link: '/guide/ai-assistants' },
         { text: 'License and pricing', link: '/guide/license' },
       ],
       '/concepts/': [
