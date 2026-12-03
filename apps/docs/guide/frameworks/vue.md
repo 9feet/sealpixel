@@ -16,7 +16,7 @@ npm install @sealpixel/vue
 
 :::
 
-`vue` 3.4 or later is a peer dependency. Optionally, `app.use(Sealpixel)` registers `<SealpixelEditor>` globally.
+`vue` 3.4 or later is a peer dependency. Optionally, `app.use(Sealpixel)` registers `<SealpixelEditor>` globally. To import types from `@sealpixel/core`, as the starter does, add `@sealpixel/core` to your dependencies too. A strict package manager such as pnpm does not resolve a package that your `package.json` does not list.
 
 ## The starter
 
@@ -24,7 +24,7 @@ npm install @sealpixel/vue
 
 <<< @/../../examples/starters/vue/src/App.vue
 
-`v-model:editLog` is controlled use: the ref holds `{ log, index }` after the first change and the editor follows it. Without the model, pass `defaultEditLog` once and listen to `@change` when you want to save. `@process` gives the `ExportResult` of a Download.
+`v-model:editLog` is controlled use: the ref holds `{ log, index }`, the shape that `getEditLog()` returns, and the editor follows it. Without the model, pass `defaultEditLog` once and listen to `@change` when you want to save. `@process` gives the `ExportResult` of a Download.
 
 ## Build setup
 

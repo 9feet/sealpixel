@@ -16,7 +16,7 @@ npm install @sealpixel/element
 
 :::
 
-No peer dependencies. `@sealpixel/core`, `@sealpixel/ui`, the plugins and the wasm come with the package.
+No peer dependencies. `@sealpixel/core`, `@sealpixel/ui`, the plugins and the wasm come with the package. To import types from `@sealpixel/core`, as the starter does, add `@sealpixel/core` to your dependencies too. A strict package manager such as pnpm does not resolve a package that your `package.json` does not list.
 
 ## The starter
 

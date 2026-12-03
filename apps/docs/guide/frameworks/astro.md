@@ -12,7 +12,7 @@ That adds the package and the integration to `astro.config`. By hand, it is:
 
 <<< @/../../examples/starters/astro/astro.config.mjs
 
-The integration keeps the Sealpixel packages out of Vite's dependency pre-bundling, so `new URL(…, import.meta.url)` for the wasm and the worker keeps working, and sets `worker.format` to `es`.
+The integration keeps the Sealpixel packages out of Vite's dependency pre-bundling, so `new URL(…, import.meta.url)` for the wasm and the worker keeps working, and sets `worker.format` to `es`. To import types from `@sealpixel/core`, as the starter does, add `@sealpixel/core` to your dependencies too. A strict package manager such as pnpm does not resolve a package that your `package.json` does not list.
 
 ## The starter
 

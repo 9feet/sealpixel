@@ -16,7 +16,7 @@ npm install @sealpixel/svelte
 
 :::
 
-`svelte` 5 is a peer dependency.
+`svelte` 5 is a peer dependency. To import types from `@sealpixel/core`, as the starter does, add `@sealpixel/core` to your dependencies too. A strict package manager such as pnpm does not resolve a package that your `package.json` does not list.
 
 ## The starter
 
