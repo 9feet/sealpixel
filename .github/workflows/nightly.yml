@@ -73,9 +73,22 @@ jobs:
         run: pnpm audit || true
       # cargo-audit reads the advisories to ignore from .cargo/audit.toml. It
       # writes no check run and no issue, so the job needs read access only.
+      # The Rust steps also run when the npm audit failed.
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !cancelled() }}
         with:
           toolchain: 1.98.1
-      - run: cargo install cargo-audit --locked --version 0.23.0
+      - if: ${{ !cancelled() }}
+        run: cargo install cargo-audit --locked --version 0.23.0
       - name: Rust advisories
-        run: cargo audit
+        if: ${{ !cancelled() }}
+        run: cargo audit --deny unsound --deny yanked
+      # audit.toml ignores RUSTSEC-2026-0620 for the 4.x copy, which has no fix.
+      # The ignore applies to every version, so keep the 5.x copy on the fix.
+      - name: curve25519-dalek 5 is on 5.1.0 or later
+        if: ${{ !cancelled() }}
+        run: |
+          if grep -A1 '^name = "curve25519-dalek"$' Cargo.lock | grep -q '^version = "5\.0\.'; then
+            echo "curve25519-dalek 5.0.0 is in Cargo.lock. RUSTSEC-2026-0620 is fixed in 5.1.0."
+            exit 1
+          fi
