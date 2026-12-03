@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import type { ExportResult } from '@sealpixel/core';
-import { SealpixelEditor } from '@sealpixel/vue';
+import { type EditLogState, SealpixelEditor } from '@sealpixel/vue';
 import { ref } from 'vue';
 
-const editLog = ref<unknown>({
-  version: 1,
-  source: { id: 'landscape', width: 120, height: 80 },
-  plugins: { finetune: 1, filter: 1 },
-  ops: [
-    { type: 'finetune.set', id: 'shared-1', params: { contrast: 0.2, saturation: 0.3 } },
-    { type: 'filter.set', id: 'shared-2', preset: 'warm', strength: 0.6 },
-  ],
+// { log, index }: the shape that getEditLog() returns and v-model:editLog emits.
+const editLog = ref<EditLogState>({
+  log: {
+    version: 1,
+    source: { id: 'landscape', width: 120, height: 80 },
+    plugins: { finetune: 1, filter: 1 },
+    ops: [
+      { type: 'finetune.set', id: 'shared-1', params: { contrast: 0.2, saturation: 0.3 } },
+      { type: 'filter.set', id: 'shared-2', preset: 'warm', strength: 0.6 },
+    ],
+  },
+  index: 2,
 });
 const processed = ref('Press Download: the file name carries the SHA-256 of the result.');
 function onProcess(r: ExportResult) {

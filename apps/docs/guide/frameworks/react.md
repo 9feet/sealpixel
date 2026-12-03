@@ -16,7 +16,7 @@ npm install @sealpixel/react
 
 :::
 
-`react` 18 or 19 is a peer dependency. The wrapper does not import `react-dom`. `@sealpixel/element` and `@sealpixel/core` come with the package.
+`react` 18 or 19 is a peer dependency. The wrapper does not import `react-dom`. `@sealpixel/element` and `@sealpixel/core` come with the package. To import types from `@sealpixel/core`, as the starter does, add `@sealpixel/core` to your dependencies too. A strict package manager such as pnpm does not resolve a package that your `package.json` does not list.
 
 ## The starter
 
