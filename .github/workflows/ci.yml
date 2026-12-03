@@ -15,6 +15,9 @@ env:
   DO_NOT_TRACK: 1
   TURBO_TELEMETRY_DISABLED: 1
 
+permissions:
+  contents: read
+
 jobs:
   rust:
     name: Rust (native + wasm)

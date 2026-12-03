@@ -11,6 +11,9 @@ env:
   DO_NOT_TRACK: 1
   TURBO_TELEMETRY_DISABLED: 1
 
+permissions:
+  contents: read
+
 jobs:
   fuzz-ts:
     name: Edit log fuzzing (1000 runs)
@@ -52,7 +55,7 @@ jobs:
           path: fuzz/artifacts
 
   audit:
-    name: Dependency audit
+    name: npm dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -68,6 +71,35 @@ jobs:
         run: pnpm audit --prod
       - name: npm advisories in dev dependencies (report only)
         run: pnpm audit || true
-      - uses: rustsec/audit-check@v2
+
+  audit-rust:
+    name: Rust dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          toolchain: 1.98.1
+      - name: Cache cargo-audit
+        id: cargo-audit
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-0.23.0-${{ runner.os }}
+      - name: Install cargo-audit
+        if: steps.cargo-audit.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --locked --version 0.23.0
+      # cargo-audit reads the advisories to ignore from .cargo/audit.toml. It
+      # writes no check run and no issue, so the job needs read access only.
+      - name: Rust advisories
+        run: cargo audit --deny unsound --deny yanked
+      # audit.toml ignores RUSTSEC-2026-0620 for the 4.x copy, which has no fix.
+      # The ignore applies to every version, so keep the 5.x copy on the fix:
+      # 5.1.0 or later, and no prerelease of 5.1.0.
+      - name: curve25519-dalek 5 is on 5.1.0 or later
+        if: ${{ !cancelled() }}
+        run: |
+          if grep -A1 '^name = "curve25519-dalek"$' Cargo.lock | grep -qE '^version = "5\.(0\.|1\.0-)'; then
+            echo "curve25519-dalek 5 is below 5.1.0 in Cargo.lock. RUSTSEC-2026-0620 is fixed in 5.1.0."
+            exit 1
+          fi
