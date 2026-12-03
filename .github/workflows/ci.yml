@@ -29,7 +29,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: node scripts/check-crate-version.mjs
       - run: node scripts/check-workspace-ranges.mjs
-      - run: node --test scripts/check-export.test.mjs scripts/check-starters.test.mjs
+      - run: node --test scripts/check-export.test.mjs scripts/check-starters.test.mjs scripts/check-npm-licences.test.mjs
       - run: cargo fmt --all --check
       # The licences of the crates compiled into the WebAssembly binaries.
       # A crate under a licence that about.toml does not accept fails here.
