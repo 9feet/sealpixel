@@ -41,6 +41,15 @@ for (const name of readdirSync(join(root, 'examples', 'starters'))) {
         `${name}: ${dep} is at ${current}, a prerelease, but the range is ${range}; use ^${current} or npm will not resolve it`,
       );
     }
+    // A range above the workspace version matches nothing on npm yet: the
+    // linked versions share a number only for the packages a release changes.
+    const floor = /^\^(\d+\.\d+\.\d+(?:-[\w.]+)?)$/.exec(range)?.[1];
+    if (current && floor && compareVersions(floor, current) > 0) {
+      failures++;
+      console.error(
+        `${name}: ${dep} is at ${current}, but the range is ${range}; npm has no matching version`,
+      );
+    }
     if (range.startsWith('workspace:')) {
       failures++;
       console.error(
@@ -51,3 +60,24 @@ for (const name of readdirSync(join(root, 'examples', 'starters'))) {
 }
 if (failures) process.exit(1);
 console.log('starters: dependencies resolve to published packages');
+
+/** Compares two versions of the form 1.2.3 or 1.2.3-rc.4. */
+function compareVersions(a, b) {
+  const parse = (v) => {
+    const [core, pre] = v.split('-');
+    return { core: core.split('.').map(Number), pre: pre?.split('.') };
+  };
+  const x = parse(a);
+  const y = parse(b);
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
+  if (!x.pre || !y.pre) return (x.pre ? -1 : 0) + (y.pre ? 1 : 0);
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const [p, q] = [x.pre[i], y.pre[i]];
+    if (p === undefined || q === undefined) return p === undefined ? -1 : 1;
+    if (p === q) continue;
+    const [m, n] = [Number(p), Number(q)];
+    if (!Number.isNaN(m) && !Number.isNaN(n)) return m - n;
+    return p < q ? -1 : 1;
+  }
+  return 0;
+}

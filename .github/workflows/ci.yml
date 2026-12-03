@@ -100,6 +100,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm check:starters
       - run: pnpm test
       - name: Goldens are current
         run: pnpm --filter @sealpixel/testing goldens:check

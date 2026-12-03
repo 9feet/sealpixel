@@ -7,10 +7,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --strictPort"
+    "preview": "vite preview --strictPort",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@sealpixel/core": "^1.0.0-rc.24",
+    "@sealpixel/core": "^1.0.0-rc.23",
     "@sealpixel/vue": "^1.0.0-rc.24",
     "vue": "^3.5.0"
   },

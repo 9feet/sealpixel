@@ -24,7 +24,8 @@
     "release": "turbo run build --filter='./packages/*' --filter='./packages/plugins/*' && node scripts/publish.mjs",
     "test:cli": "node scripts/check-cli-parity.mjs",
     "test:c2pa": "node scripts/check-c2pa-goldens.mjs",
-    "check:export": "node scripts/check-export.mjs"
+    "check:export": "node scripts/check-export.mjs",
+    "check:starters": "node scripts/check-starters.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
