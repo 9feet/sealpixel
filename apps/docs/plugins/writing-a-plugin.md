@@ -1,3 +1,7 @@
+---
+description: "Write your own operations, a JavaScript or WebAssembly kernel and a UI tool with @sealpixel/plugin-sdk, and test them with @sealpixel/plugin-testing."
+---
+
 # Writing a plugin
 
 ```sh

@@ -1,3 +1,7 @@
+---
+description: "Set the theme, override the design tokens, pick a locale or add your own strings, and what the editor does for keyboard and screen reader users."
+---
+
 # Theming, i18n, accessibility
 
 ## Theme

@@ -1,3 +1,7 @@
+---
+description: "Which space each value of an edit log is in: image space for redact and annotate, crop space for sticker, frame and watermark, source pixels for sizes."
+---
+
 # Coordinate spaces
 
 | Space | Range | Used by |
