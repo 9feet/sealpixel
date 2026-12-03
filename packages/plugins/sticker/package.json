@@ -2,6 +2,14 @@
   "name": "@sealpixel/plugin-sticker",
   "version": "1.0.0-rc.22",
   "description": "Place image assets (stickers, logos) in crop space with rotation, flips and opacity.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "sticker",
+    "logo",
+    "overlay"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +23,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

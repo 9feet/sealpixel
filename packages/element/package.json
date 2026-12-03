@@ -2,6 +2,18 @@
   "name": "@sealpixel/element",
   "version": "1.0.0-rc.24",
   "description": "Drop-in <sealpixel-editor> with the default first-party plugins and a bundled render worker. Import once, use the tag.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "web-components",
+    "custom-element"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

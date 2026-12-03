@@ -2,6 +2,14 @@
   "name": "@sealpixel/plugin-frame",
   "version": "1.0.0-rc.22",
   "description": "Solid, inset and polaroid frames drawn inside the image bounds.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "frame",
+    "border",
+    "polaroid"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +23,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

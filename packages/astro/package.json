@@ -2,6 +2,19 @@
   "name": "@sealpixel/astro",
   "version": "1.0.0-rc.24",
   "description": "Astro integration for the Sealpixel image editor: Vite config for the wasm and worker, and a <SealpixelEditor /> component.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "astro",
+    "astro-integration",
+    "astro-component"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

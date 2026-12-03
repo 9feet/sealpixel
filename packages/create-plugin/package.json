@@ -2,6 +2,13 @@
   "name": "@sealpixel/create-plugin",
   "version": "1.0.0-rc.22",
   "description": "Scaffold a Sealpixel plugin: operations, schema, kernel (JavaScript or Rust WebAssembly), tool and parity test. Run with `npm create @sealpixel/plugin`.",
+  "keywords": [
+    "sealpixel",
+    "plugin",
+    "scaffold",
+    "create",
+    "image-editor"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

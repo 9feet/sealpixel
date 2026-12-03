@@ -2,6 +2,13 @@
   "name": "@sealpixel/plugin-resize",
   "version": "1.0.0-rc.22",
   "description": "Resize to a target size with contain, cover and fill modes.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "resize",
+    "scale"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +22,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

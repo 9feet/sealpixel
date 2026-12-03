@@ -2,6 +2,12 @@
   "name": "@sealpixel/plugin-watermark",
   "version": "1.0.0-rc.22",
   "description": "Image or text watermark at an anchor or tiled across the image.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "watermark"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +21,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {
