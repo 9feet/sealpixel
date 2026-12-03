@@ -7,6 +7,12 @@ export default defineConfig({
   // Written to dist/sitemap.xml at build time. public/robots.txt points to it.
   sitemap: { hostname: 'https://docs.sealpixel.dev' },
   ignoreDeadLinks: false,
+  // scripts/gen-llms.mjs writes the Markdown of every page beside it.
+  transformHead({ pageData }) {
+    if (pageData.frontmatter.layout === 'home' || pageData.isNotFound) return [];
+    const path = pageData.relativePath.replace(/\.md$/, '');
+    return [['link', { rel: 'alternate', type: 'text/markdown', href: `/${path}.md` }]];
+  },
   vue: {
     template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('sealpixel-') } },
   },

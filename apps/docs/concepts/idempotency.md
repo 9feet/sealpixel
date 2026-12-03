@@ -1,3 +1,7 @@
+---
+description: "A render is a pure function of the original and the edit log, so a retry costs nothing and returns the same bytes."
+---
+
 # Idempotency
 
 - **Render** is a pure function: same inputs, same bytes. Ids and timestamps never enter the pixel path.

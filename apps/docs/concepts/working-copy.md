@@ -1,3 +1,7 @@
+---
+description: "The browser edits a downscaled working copy of a large image. Your server renders the original with the same edit log."
+---
+
 # The working copy for large images
 
 1. The browser decodes the original once, in WebAssembly, and downscales it to a deterministic working copy. Its longest side is `workingCopy.maxSide` (2048 by default). Up to `limits.maxClientMegapixels` (16 by default) the browser also keeps the full image; above it, the browser keeps only the working copy. An original above `limits.maxClientBytes` (50e6 by default) does not load.
