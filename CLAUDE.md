@@ -56,6 +56,7 @@ idempotent. A second run changes nothing.
 | `pnpm test:parity` | Runs the Playwright suite                      |
 | `pnpm test:cli`    | Compares the native CLI hashes against Node    |
 | `pnpm test:c2pa`   | Checks the C2PA definitions across runtimes and signs them with c2patool |
+| `pnpm check:licences` | Checks the licences of the npm run-time dependencies of the published packages against `about.toml` |
 | `pnpm check:export --ref <ref>` | Checks the tree of a ref for secrets and private terms. CI runs it on every pull request |
 
 Four commands need a preparation step:

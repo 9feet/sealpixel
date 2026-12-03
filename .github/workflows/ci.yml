@@ -98,6 +98,8 @@ jobs:
           bun-version: latest
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      # The licences of the npm packages the published packages depend on.
+      - run: pnpm check:licences
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm check:starters

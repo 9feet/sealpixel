@@ -2,6 +2,8 @@
 # WebAssembly binaries of @sealpixel/wasm and @sealpixel/c2pa-sign.
 # scripts/third-party-licences.mjs writes one THIRD_PARTY_LICENSES.txt per
 # package. A crate under a licence that is not in this list stops the build.
+# scripts/check-npm-licences.mjs reads the same list for the npm packages that
+# the published packages depend on at run time.
 accepted = [
   "0BSD",
   "Apache-2.0",

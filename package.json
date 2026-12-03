@@ -25,6 +25,7 @@
     "test:cli": "node scripts/check-cli-parity.mjs",
     "test:c2pa": "node scripts/check-c2pa-goldens.mjs",
     "check:export": "node scripts/check-export.mjs",
+    "check:licences": "node scripts/check-npm-licences.mjs",
     "check:starters": "node scripts/check-starters.mjs"
   },
   "devDependencies": {
