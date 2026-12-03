@@ -2,6 +2,18 @@
   "name": "@sealpixel/react",
   "version": "1.0.0-rc.24",
   "description": "React bindings for the Sealpixel image editor: <SealpixelEditor> with controlled and uncontrolled edit logs, and useSealpixelSession for headless use.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "react",
+    "react-component"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

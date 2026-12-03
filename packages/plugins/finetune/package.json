@@ -2,6 +2,15 @@
   "name": "@sealpixel/plugin-finetune",
   "version": "1.0.0-rc.22",
   "description": "Brightness, contrast, saturation, exposure, gamma, clarity and vignette adjustments.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "brightness",
+    "contrast",
+    "saturation",
+    "exposure"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +24,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

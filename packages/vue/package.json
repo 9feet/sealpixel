@@ -2,6 +2,19 @@
   "name": "@sealpixel/vue",
   "version": "1.0.0-rc.24",
   "description": "Vue 3 bindings for the Sealpixel image editor: <SealpixelEditor> with v-model:editLog and the useSealpixel composable.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "vue",
+    "vue3",
+    "vue-component"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

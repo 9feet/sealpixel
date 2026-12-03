@@ -2,6 +2,14 @@
   "name": "@sealpixel/wasm",
   "version": "1.0.0-rc.23",
   "description": "The Sealpixel core compiled to WebAssembly, with loaders for browsers, Node, Deno and Bun. No logic lives here.",
+  "keywords": [
+    "webassembly",
+    "wasm",
+    "rust",
+    "image-processing",
+    "image-codec",
+    "deterministic"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

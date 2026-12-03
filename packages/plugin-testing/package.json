@@ -2,6 +2,13 @@
   "name": "@sealpixel/plugin-testing",
   "version": "1.0.0-rc.22",
   "description": "Test helpers for Sealpixel plugin authors: pinned render goldens (checkPluginParity) and property-based fuzzing (fuzzPlugin).",
+  "keywords": [
+    "sealpixel",
+    "plugin",
+    "testing",
+    "golden-tests",
+    "fuzzing"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

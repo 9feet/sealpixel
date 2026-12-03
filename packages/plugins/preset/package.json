@@ -2,6 +2,15 @@
   "name": "@sealpixel/plugins",
   "version": "1.0.0-rc.22",
   "description": "All first-party Sealpixel plugins, with `defaultPlugins` and `allPlugins`.",
+  "keywords": [
+    "sealpixel",
+    "image-editor",
+    "crop",
+    "filter",
+    "redaction",
+    "annotation",
+    "watermark"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

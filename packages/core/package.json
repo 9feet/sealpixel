@@ -2,6 +2,18 @@
   "name": "@sealpixel/core",
   "version": "1.0.0-rc.23",
   "description": "Sealpixel headless core: edit log types, compile(), render(), editor session. Runtime-agnostic.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "headless",
+    "image-processing"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

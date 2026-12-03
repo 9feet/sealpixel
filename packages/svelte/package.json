@@ -2,6 +2,19 @@
   "name": "@sealpixel/svelte",
   "version": "1.0.0-rc.24",
   "description": "Svelte 5 bindings for the Sealpixel image editor: <SealpixelEditor> with a bindable editLog and createSealpixelStore for headless use.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "svelte",
+    "svelte5",
+    "svelte-component"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

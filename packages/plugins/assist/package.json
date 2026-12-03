@@ -2,6 +2,16 @@
   "name": "@sealpixel/plugin-assist",
   "version": "1.0.0-rc.22",
   "description": "Assisted redaction: a detector proposes regions on the working copy, the user accepts or rejects, acceptance dispatches a plain redact.add. No operations, no kernel work; the ML runtime loads only from the /plates entry, and only on demand.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "redaction",
+    "licence-plate",
+    "license-plate",
+    "onnx",
+    "object-detection"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +25,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

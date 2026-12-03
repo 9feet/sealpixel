@@ -2,6 +2,13 @@
   "name": "@sealpixel/plugin-fill",
   "version": "1.0.0-rc.22",
   "description": "Background fill colour for areas exposed by crop or rotation.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "background",
+    "fill"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +22,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {

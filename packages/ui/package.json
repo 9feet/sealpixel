@@ -2,6 +2,19 @@
   "name": "@sealpixel/ui",
   "version": "1.0.0-rc.24",
   "description": "Default, themeable Sealpixel editor UI as Web Components (Lit). Optional: the core is headless.",
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "image-editing",
+    "crop",
+    "redaction",
+    "webassembly",
+    "deterministic",
+    "edit-log",
+    "web-components",
+    "lit",
+    "themeable"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",

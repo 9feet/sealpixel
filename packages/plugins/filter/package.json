@@ -2,6 +2,15 @@
   "name": "@sealpixel/plugin-filter",
   "version": "1.0.0-rc.22",
   "description": "Colour filter presets (grayscale, sepia, vintage, cool, warm) and custom colour matrices.",
+  "keywords": [
+    "sealpixel",
+    "sealpixel-plugin",
+    "image-editor",
+    "filter",
+    "color-matrix",
+    "grayscale",
+    "sepia"
+  ],
   "license": "BUSL-1.1",
   "repository": {
     "type": "git",
@@ -15,9 +24,6 @@
   "files": [
     "dist",
     "README.md"
-  ],
-  "keywords": [
-    "sealpixel-plugin"
   ],
   "exports": {
     ".": {
