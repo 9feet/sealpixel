@@ -11,6 +11,9 @@ env:
   DO_NOT_TRACK: 1
   TURBO_TELEMETRY_DISABLED: 1
 
+permissions:
+  contents: read
+
 jobs:
   fuzz-ts:
     name: Edit log fuzzing (1000 runs)
@@ -54,6 +57,10 @@ jobs:
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
+    # rustsec/audit-check reports the advisories as a check run.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
