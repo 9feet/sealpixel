@@ -125,6 +125,11 @@ change the lockfile only. `dependency-repair.yml` runs Claude to repair a failed
 a failed Dependabot pull request. It opens or updates a pull request and never
 merges one.
 
+The audit job in `nightly.yml` runs `pnpm audit --prod` and `cargo audit`. The
+repair covers npm advisories only. Fix a Rust advisory by hand: update
+`Cargo.lock`, or, when no compatible release has the fix, list the advisory in
+`.cargo/audit.toml` with its reason.
+
 The job `export` in `ci.yml` runs `scripts/check-export.mjs` on every pull
 request and every push to `main`. It takes the private terms from the secret
 `EXPORT_FORBIDDEN_TERMS`. A finding prints the file, the line and the rule, not
