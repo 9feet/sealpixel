@@ -18,7 +18,7 @@
 # resolve the member glob `examples/plugins/*/kernel`, and every update of `/`
 # fails with `dependency_file_not_resolvable`. For `/fuzz`, which has no
 # lockfile, it proposes a new version requirement in the root `Cargo.toml`.
-# The `Dependency audit` job of the nightly workflow reports the Rust
+# The `Rust dependency audit` job of the nightly workflow reports the Rust
 # advisories; a crate update stays a manual change.
 #
 # When the CI of one of these pull requests fails, the workflow
