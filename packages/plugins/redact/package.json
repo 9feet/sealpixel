@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-redact",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Pixelate, blur or mosaic rectangular and freeform regions. Mosaic never reads the pixels it covers. Cells snap to the source grid so working copy and full renders match.",
   "keywords": [
     "sealpixel",

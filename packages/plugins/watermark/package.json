@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-watermark",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Image or text watermark at an anchor or tiled across the image.",
   "keywords": [
     "sealpixel",

@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-finetune",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Brightness, contrast, saturation, exposure, gamma, clarity and vignette adjustments.",
   "keywords": [
     "sealpixel",

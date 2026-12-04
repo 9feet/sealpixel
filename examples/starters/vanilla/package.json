@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sealpixel/core": "^1.0.0-rc.23",
-    "@sealpixel/element": "^1.0.0-rc.24"
+    "@sealpixel/core": "^1.0.0-rc.25",
+    "@sealpixel/element": "^1.0.0-rc.25"
   },
   "devDependencies": {
     "typescript": "^6.0.0",

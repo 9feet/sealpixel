@@ -1,5 +1,24 @@
 # @sealpixel/plugins
 
+## 1.0.0-rc.25
+
+### Patch Changes
+
+- Every package now has npm keywords. The READMEs of `@sealpixel/core`, `@sealpixel/element`, `@sealpixel/astro`, `@sealpixel/vue`, `@sealpixel/svelte`, `@sealpixel/plugin-sdk` and `@sealpixel/plugin-testing` now show the install command, a short example and a link to the documentation. No API changes.
+- Updated dependencies
+  - @sealpixel/core@1.0.0-rc.25
+  - @sealpixel/plugin-annotate@1.0.0-rc.25
+  - @sealpixel/plugin-assist@1.0.0-rc.25
+  - @sealpixel/plugin-crop@1.0.0-rc.25
+  - @sealpixel/plugin-fill@1.0.0-rc.25
+  - @sealpixel/plugin-filter@1.0.0-rc.25
+  - @sealpixel/plugin-finetune@1.0.0-rc.25
+  - @sealpixel/plugin-frame@1.0.0-rc.25
+  - @sealpixel/plugin-redact@1.0.0-rc.25
+  - @sealpixel/plugin-resize@1.0.0-rc.25
+  - @sealpixel/plugin-sticker@1.0.0-rc.25
+  - @sealpixel/plugin-watermark@1.0.0-rc.25
+
 ## 1.0.0-rc.22
 
 ### Major Changes

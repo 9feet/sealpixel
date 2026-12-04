@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/c2pa-sign",
-  "version": "1.0.0-rc.24",
+  "version": "1.0.0-rc.25",
   "description": "Signs a C2PA manifest into a rendered file with a key you hold: the definition from @sealpixel/c2pa, the original as the parent, your signer function, out comes the signed file. c2pa-rs as a WebAssembly module for Node, Deno, Bun and AWS Lambda. Licensed under the Sealpixel Provenance License.",
   "keywords": [
     "c2pa",

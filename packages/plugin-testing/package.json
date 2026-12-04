@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-testing",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Test helpers for Sealpixel plugin authors: pinned render goldens (checkPluginParity) and property-based fuzzing (fuzzPlugin).",
   "keywords": [
     "sealpixel",
