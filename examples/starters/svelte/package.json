@@ -10,8 +10,8 @@
     "preview": "vite preview --strictPort"
   },
   "dependencies": {
-    "@sealpixel/core": "^1.0.0-rc.23",
-    "@sealpixel/svelte": "^1.0.0-rc.24",
+    "@sealpixel/core": "^1.0.0-rc.25",
+    "@sealpixel/svelte": "^1.0.0-rc.25",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

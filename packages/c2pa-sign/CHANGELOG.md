@@ -1,5 +1,12 @@
 # @sealpixel/c2pa-sign
 
+## 1.0.0-rc.25
+
+### Patch Changes
+
+- Every package now has npm keywords. The READMEs of `@sealpixel/core`, `@sealpixel/element`, `@sealpixel/astro`, `@sealpixel/vue`, `@sealpixel/svelte`, `@sealpixel/plugin-sdk` and `@sealpixel/plugin-testing` now show the install command, a short example and a link to the documentation. No API changes.
+- Update the Rust dependencies `url` to 2.5.9 and `curve25519-dalek` 5 to 5.1.0. Both versions fix a published advisory (RUSTSEC-2026-0592 and RUSTSEC-2026-0620).
+
 ## 1.0.0-rc.24
 
 ### Patch Changes

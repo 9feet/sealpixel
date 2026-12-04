@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-sdk",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Build Sealpixel plugins: definePlugin, defineOperation, and deterministic math helpers for JS kernels.",
   "keywords": [
     "sealpixel",

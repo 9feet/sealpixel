@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-frame",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Solid, inset and polaroid frames drawn inside the image bounds.",
   "keywords": [
     "sealpixel",

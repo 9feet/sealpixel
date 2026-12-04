@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-resize",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Resize to a target size with contain, cover and fill modes.",
   "keywords": [
     "sealpixel",

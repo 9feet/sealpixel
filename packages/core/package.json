@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/core",
-  "version": "1.0.0-rc.23",
+  "version": "1.0.0-rc.25",
   "description": "Sealpixel headless core: edit log types, compile(), render(), editor session. Runtime-agnostic.",
   "keywords": [
     "image-editor",

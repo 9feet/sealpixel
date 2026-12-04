@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/create-plugin",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Scaffold a Sealpixel plugin: operations, schema, kernel (JavaScript or Rust WebAssembly), tool and parity test. Run with `npm create @sealpixel/plugin`.",
   "keywords": [
     "sealpixel",

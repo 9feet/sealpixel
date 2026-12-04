@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugin-annotate",
-  "version": "1.0.0-rc.22",
+  "version": "1.0.0-rc.25",
   "description": "Rectangles, ellipses, lines, arrows, freehand paths and text over the image. Fonts are hashed assets so client and server rasterise identical glyphs.",
   "keywords": [
     "sealpixel",

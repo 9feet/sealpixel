@@ -1,6 +1,6 @@
 {
   "name": "sealpixel",
-  "version": "1.0.0-rc.24",
+  "version": "1.0.0-rc.25",
   "description": "The Sealpixel image editor in one install: re-exports @sealpixel/element, so `import 'sealpixel'` registers <sealpixel-editor> with the default first-party plugins; set `plugins` to `allPlugins` for sticker, watermark and assist.",
   "keywords": [
     "image-editor",
