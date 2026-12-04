@@ -12,8 +12,12 @@ allowBuilds:
   workerd: false
   protobufjs: false
 
-# Starters declare published semver ranges for StackBlitz; inside the repo they resolve to the workspace.
 overrides:
+  # A floor, not a pin: vitest installs happy-dom as an optional peer in every
+  # package, and those copies stayed on 20, which has open advisories. Fixed in
+  # 21.0.4. A later major in a package.json still applies.
+  "happy-dom@<21.0.4": ^21.0.4
+  # Starters declare published semver ranges for StackBlitz; inside the repo they resolve to the workspace.
   "@sealpixel/core": workspace:*
   "@sealpixel/element": workspace:*
   "@sealpixel/ui": workspace:*
