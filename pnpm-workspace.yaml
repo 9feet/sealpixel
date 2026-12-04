@@ -27,3 +27,6 @@ overrides:
   "@sealpixel/c2pa-sign": workspace:*
   "@sealpixel/wasm": workspace:*
   "@sealpixel/plugin-sdk": workspace:*
+  # vitest installs happy-dom as an optional peer in every package. Without this
+  # entry those copies stay on 20, which has open advisories. Fixed in 21.0.4.
+  "happy-dom": ^21.0.4

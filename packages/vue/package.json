@@ -52,7 +52,7 @@
   "devDependencies": {
     "@sealpixel/config": "workspace:*",
     "@types/node": "^24.0.0",
-    "happy-dom": "^20.0.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.0",
     "vitest": "^5.0.0",
     "vue": "^3.5.0"
