@@ -163,6 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  happy-dom@<21.0.4: ^21.0.4
   '@sealpixel/core': workspace:*
   '@sealpixel/element': workspace:*
   '@sealpixel/ui': workspace:*
@@ -176,7 +177,6 @@ overrides:
   '@sealpixel/c2pa-sign': workspace:*
   '@sealpixel/wasm': workspace:*
   '@sealpixel/plugin-sdk': workspace:*
-  happy-dom: ^21.0.4
 
 importers:
 
