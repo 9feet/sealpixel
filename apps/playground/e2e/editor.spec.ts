@@ -3,9 +3,6 @@ import { expect, type Page, test } from '@playwright/test';
 
 const editor = (page: Page) => page.locator('sealpixel-editor');
 
-/** What the crop clip computes to while the whole image is shown. */
-const FULL_CLIP = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
-
 /** Waits for the pending preview render, then for the panel it feeds. */
 async function settle(page: Page) {
   await editor(page).evaluate((el) =>
@@ -642,21 +639,10 @@ test.describe('editor', () => {
     await loadFixture(page);
     const ed = editor(page);
     await ed.locator('sealpixel-toolbar [data-tool="crop"]').click();
-    const scrim = ed.locator('sealpixel-stage [data-crop-scrim]');
     const corner = ed.locator('sealpixel-stage [data-handle="se"]');
-    const clip = () =>
-      ed.locator('sealpixel-stage canvas').evaluate((e) => getComputedStyle(e).clipPath);
-    const cropRect = () =>
-      ed.evaluate(
-        (el) =>
-          (
-            el as unknown as {
-              getSession: () => { getDocument: () => { crop: { rect: { width: number } } } };
-            }
-          )
-            .getSession()
-            .getDocument().crop.rect.width,
-      );
+    const frame = ed.locator('sealpixel-stage [data-handle="move"]');
+    const frameWidth = async () => ((await frame.boundingBox()) as { width: number }).width;
+    const full = await frameWidth();
 
     const box = (await corner.boundingBox()) as {
       x: number;
@@ -668,35 +654,29 @@ test.describe('editor', () => {
     await page.mouse.down();
     await page.mouse.move(box.x - 90, box.y - 70, { steps: 8 });
     await page.mouse.up();
+    await expect.poll(frameWidth).toBeLessThan(full - 50);
 
-    // Settled: the stage is clipped to the crop and the gizmo has faded out.
-    await expect.poll(clip).not.toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0', { timeout: 3000 });
-    expect(await cropRect()).toBeLessThan(1);
-
-    // The settled view is a clip on the stage and a hidden gizmo, neither of
-    // which the log knows about. Undo restores the document either way; what
-    // this guards is that the stage follows, because it did not, and an undo
-    // that changes nothing on screen reads as an undo that did not work.
     await ed.evaluate((el) => (el as unknown as { undo: () => void }).undo());
-    expect(await cropRect()).toBe(1);
-    await expect.poll(clip).toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
+    await expect.poll(frameWidth).toBeCloseTo(full, 0);
 
-    // Redo brings the crop back, and the frame shows where it is.
     await ed.evaluate((el) => (el as unknown as { redo: () => void }).redo());
-    await expect.poll(cropRect).toBeLessThan(1);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
+    await expect.poll(frameWidth).toBeLessThan(full - 50);
   });
 
-  test('a crop settles into the result and closing it is animated', async ({ page }) => {
+  test('a crop keeps the whole image under the mask, and leaving the tool is animated', async ({
+    page,
+  }) => {
     await loadFixture(page);
     const ed = editor(page);
     await ed.locator('sealpixel-toolbar [data-tool="crop"]').click();
     const scrim = ed.locator('sealpixel-stage [data-crop-scrim]');
     const corner = ed.locator('sealpixel-stage [data-handle="se"]');
-    // Adjusting: the scrim is a dim, so the user can see what they are cutting off.
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
+    const maskOpacity = () => scrim.evaluate((e) => getComputedStyle(e).fillOpacity);
+    const clip = () =>
+      ed.locator('sealpixel-stage canvas').evaluate((e) => getComputedStyle(e).clipPath);
+    const canvasWidth = () =>
+      ed.locator('sealpixel-stage canvas').evaluate((c) => (c as HTMLCanvasElement).width);
+    expect(await maskOpacity()).toBe('0.5');
 
     const box = (await corner.boundingBox()) as {
       x: number;
@@ -708,42 +688,16 @@ test.describe('editor', () => {
     await page.mouse.down();
     await page.mouse.move(box.x - 90, box.y - 70, { steps: 8 });
     await page.mouse.up();
-    // Releasing writes the crop but must not close the scrim at once: a second
-    // drag has to find the surroundings still there.
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
+    await expect(ed.locator('sealpixel-nav [part="dimensions"]')).not.toHaveText(/120 by 80/);
 
-    // After the pointer rests the preview is clipped to the crop, so the stage's
-    // own backdrop runs around the result instead of a painted stand-in, and
-    // the scrim and gizmo fade out.
-    const clip = () =>
-      ed.locator('sealpixel-stage canvas').evaluate((e) => getComputedStyle(e).clipPath);
-    await expect.poll(clip).not.toBe(FULL_CLIP);
-    expect(await clip()).toMatch(/^polygon\(/);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0', { timeout: 3000 });
-    await expect
-      .poll(() => corner.evaluate((e) => Number(getComputedStyle(e).opacity)))
-      .toBeLessThan(0.05);
-
-    // Touching the frame is adjusting again.
-    const move = ed.locator('sealpixel-stage [data-handle="move"]');
-    const mb = (await move.boundingBox()) as {
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-    };
-    await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
-    await page.mouse.down();
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
-    // The clip opens back to the whole image, over the same 320 ms. Asserted
-    // with the pointer still down, because releasing schedules the 500 ms
-    // settle that puts the crop clip back. getComputedStyle reports the
-    // interpolated value, so after a release the clip reads exactly FULL_CLIP
-    // only between the end of the transition and that settle — about 180 ms,
-    // which expect.poll gets one sample at. Held down, no settle is pending
-    // and the poll can wait as long as it needs.
-    await expect.poll(clip).toBe(FULL_CLIP);
-    await page.mouse.up();
+    // The crop is in the log, but the stage does not change while the tool is
+    // active: the whole image stays, with the mask over the part that goes.
+    // 800 ms is longer than any transition of the editor.
+    await page.waitForTimeout(800);
+    expect(await maskOpacity()).toBe('0.5');
+    expect(await clip()).toBe('none');
+    expect(await canvasWidth()).toBe(120);
+    await expect(ed.locator('sealpixel-stage [data-crop-handles]')).toBeVisible();
 
     // Leaving crop is the moment the image becomes the crop, so it is a move
     // and not a cut. Every other tool switch stays instant.
@@ -755,18 +709,14 @@ test.describe('editor', () => {
           .evaluate((e) => getComputedStyle(e).transitionDuration),
       )
       .toBe('0.32s');
+    await expect.poll(canvasWidth).toBeLessThan(120);
   });
 
-  test('rotating a settled crop opens the surround from the first movement and settles again', async ({
-    page,
-  }) => {
+  test('a rotation from the slider lands where the slide showed it', async ({ page }) => {
     await loadFixture(page);
     const ed = editor(page);
     await ed.locator('sealpixel-toolbar [data-tool="crop"]').click();
-    const scrim = ed.locator('sealpixel-stage [data-crop-scrim]');
     const corner = ed.locator('sealpixel-stage [data-handle="se"]');
-    const clip = () =>
-      ed.locator('sealpixel-stage canvas').evaluate((e) => getComputedStyle(e).clipPath);
 
     const box = (await corner.boundingBox()) as {
       x: number;
@@ -778,13 +728,8 @@ test.describe('editor', () => {
     await page.mouse.down();
     await page.mouse.move(box.x - 90, box.y - 70, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(clip).not.toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0', { timeout: 3000 });
+    await settle(page);
 
-    // Rotating is adjusting: the whole image comes back under the dim from the
-    // first movement of the slider, because aiming is what needs the surround.
-    // Asserted with the pointer held down: a slide sets a hint and schedules
-    // nothing, so no settle is pending and the poll can take its time.
     const slider = ed.locator('sealpixel-slider[data-param="rotation"] input');
     const sb = (await slider.boundingBox()) as {
       x: number;
@@ -795,8 +740,6 @@ test.describe('editor', () => {
     await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
     await page.mouse.down();
     await page.mouse.move(sb.x + sb.width / 2 + 30, sb.y + sb.height / 2, { steps: 6 });
-    await expect.poll(clip).toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
 
     // Landing does not jump: the stage keeps its zoom for a turned preview, so
     // the picture and the crop frame are where the hint showed them. Measured
@@ -824,7 +767,6 @@ test.describe('editor', () => {
     await canvasStill(page);
     const held = await boxes();
     expect(held.px).toBe(120);
-    // Releasing commits the rotation, and the view settles onto the result.
     await page.mouse.up();
     await expect.poll(async () => (await boxes()).px).not.toBe(120);
     const landed = await boxes();
@@ -835,31 +777,6 @@ test.describe('editor', () => {
     expect(landed.fw).toBeLessThanOrEqual(held.fw + 0.5);
     expect(Math.abs(landed.fx + landed.fw / 2 - (held.fx + held.fw / 2))).toBeLessThan(1.5);
     expect(Math.abs(landed.fy + landed.fh / 2 - (held.fy + held.fh / 2))).toBeLessThan(1.5);
-    await expect.poll(clip).not.toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0', { timeout: 3000 });
-
-    // A key press slides at once and commits once the keys rest, so it opens
-    // the surround all the same. Each press restarts the rest and the commit
-    // restarts the 500 ms settle, so the poll presses again on every sample
-    // and the view cannot settle while it is being asserted — a single press
-    // would leave the clip at FULL_CLIP for only a short while, between the
-    // end of the 320 ms transition and the settle.
-    await slider.focus();
-    await expect
-      .poll(
-        async () => {
-          await slider.press('ArrowRight');
-          return clip();
-        },
-        { intervals: [100] },
-      )
-      .toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0.5');
-
-    // Once the slider rests, the view settles onto the rotated result as it
-    // does after a handle drag.
-    await expect.poll(clip).not.toBe(FULL_CLIP);
-    await expect(scrim).toHaveAttribute('fill-opacity', '0', { timeout: 3000 });
   });
 
   test('a rotation keeps the crop where it is and inside the image; a quarter turn turns it', async ({
@@ -1222,26 +1139,90 @@ test.describe('phone layout', () => {
 });
 
 test.describe('crop gizmo and crop context', () => {
-  const handlePx = (page: Page) =>
-    editor(page).evaluate((el) => {
-      const stage = el.shadowRoot?.querySelector('sealpixel-stage') as HTMLElement & {
-        zoom: number;
-      };
-      const circle = stage.shadowRoot?.querySelector('circle[data-handle]') as SVGCircleElement;
-      return Number(circle.getAttribute('r')) * stage.zoom;
-    });
+  const stageSvg = (page: Page) => editor(page).locator('sealpixel-stage svg');
+  const box = async (page: Page, selector: string) =>
+    (await stageSvg(page).locator(selector).boundingBox()) as {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
 
-  test('crop handles are 7 screen pixels from the first frame and after a resize', async ({
+  test('the crop handles keep their size on screen from the first frame and after a resize', async ({
     page,
   }) => {
     await loadFixture(page);
     await editor(page).locator('sealpixel-toolbar [data-tool="crop"]').click();
-    await expect(
-      editor(page).locator('sealpixel-stage svg circle[data-handle]').first(),
-    ).toBeVisible();
-    await expect.poll(() => handlePx(page)).toBeCloseTo(7, 1);
+    const corner = '[data-crop-handle="se"]';
+    await expect(stageSvg(page).locator(corner)).toBeVisible();
+    // An arm of 27 px and the 4 px of the other arm.
+    await expect.poll(async () => (await box(page, corner)).width).toBeCloseTo(31, 0);
+    await expect
+      .poll(async () => (await box(page, '[data-crop-handle="n"]')).height)
+      .toBeCloseTo(4, 0);
     await page.setViewportSize({ width: 900, height: 700 });
-    await expect.poll(() => handlePx(page)).toBeCloseTo(7, 1);
+    await expect.poll(async () => (await box(page, corner)).width).toBeCloseTo(31, 0);
+    await expect.poll(async () => (await box(page, corner)).height).toBeCloseTo(31, 0);
+  });
+
+  test('a drag shows the thirds and hides the handles; the labels give the size', async ({
+    page,
+  }) => {
+    await loadFixture(page);
+    await editor(page).locator('sealpixel-toolbar [data-tool="crop"]').click();
+    const svg = stageSvg(page);
+    await expect(svg.locator('[data-crop-handles]')).toBeVisible();
+    // The whole image needs no size.
+    await expect(svg.locator('[data-crop-label]')).toHaveCount(0);
+    await expect(svg.locator('[data-crop-grid]')).toHaveCount(0);
+
+    const se = await box(page, '[data-handle="se"]');
+    await page.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se.x - 90, se.y - 70, { steps: 8 });
+    await expect(svg.locator('[data-crop-grid]')).toHaveCount(1);
+    await expect(svg.locator('[data-crop-handles]')).toHaveCount(0);
+    await expect(svg.locator('[data-crop-label]')).toHaveCount(2);
+    await page.mouse.up();
+    await expect(svg.locator('[data-crop-grid]')).toHaveCount(0);
+    await expect(svg.locator('[data-crop-handles]')).toBeVisible();
+
+    const rect = await editor(page).evaluate(
+      (el) =>
+        (
+          el as unknown as {
+            getSession: () => {
+              getDocument: () => { crop: { rect: { width: number; height: number } } };
+            };
+          }
+        )
+          .getSession()
+          .getDocument().crop.rect,
+    );
+    await expect(svg.locator('[data-crop-label="width"] text')).toHaveText(
+      `${Math.round(rect.width * 120)} px`,
+    );
+    await expect(svg.locator('[data-crop-label="height"] text')).toHaveText(
+      `${Math.round(rect.height * 80)} px`,
+    );
+  });
+
+  test('an edge takes a drag along its whole length', async ({ page }) => {
+    await loadFixture(page);
+    await editor(page).locator('sealpixel-toolbar [data-tool="crop"]').click();
+    const frame = () => box(page, '[data-handle="move"]');
+    const before = await frame();
+    // A quarter of the way along the right edge, far from its bar.
+    const px = before.x + before.width;
+    const py = before.y + before.height / 4;
+    await page.mouse.move(px, py);
+    await page.mouse.down();
+    await page.mouse.move(px - 80, py + 30, { steps: 6 });
+    await page.mouse.up();
+    const after = await frame();
+    expect(after.width).toBeCloseTo(before.width - 80, 0);
+    expect(after.height).toBeCloseTo(before.height, 0);
+    expect(after.x).toBeCloseTo(before.x, 0);
   });
 
   test('a redaction can be resized by a handle and turned, and the turn is a rect with a rotation', async ({
@@ -2584,9 +2565,6 @@ test.describe('stage keyboard', () => {
     const moved = await rect();
     expect(moved.x).toBeGreaterThan(0);
     expect(moved.width).toBeCloseTo(shrunk.width, 9);
-    // The gizmo stays in view while it has focus.
-    await page.waitForTimeout(700);
-    await expect(se).toHaveCSS('opacity', '1');
 
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter(
@@ -2595,5 +2573,44 @@ test.describe('stage keyboard', () => {
     expect(
       serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
     ).toEqual([]);
+  });
+
+  test('Enter on a handle writes the crop of a held arrow key before it leaves the tool', async ({
+    page,
+  }) => {
+    await loadFixture(page);
+    await openByKeyboard(page, 'crop');
+    const se = editor(page).locator('sealpixel-stage svg [data-handle="se"]');
+    await se.focus();
+    await page.keyboard.down('ArrowLeft');
+    await page.keyboard.down('ArrowLeft');
+    await page.keyboard.down('ArrowLeft');
+    await page.keyboard.press('Enter');
+    await page.keyboard.up('ArrowLeft');
+    await expect
+      .poll(() =>
+        editor(page).evaluate((el) => (el as unknown as { activeTool: string }).activeTool),
+      )
+      .not.toBe('crop');
+    const width = await docOf(page, (doc) => (doc.crop as { rect: { width: number } }).rect.width);
+    expect(width).toBeLessThan(1);
+  });
+
+  test('a right-click on the crop frame starts no drag', async ({ page }) => {
+    await loadFixture(page);
+    await openByKeyboard(page, 'crop');
+    const frame = editor(page).locator('sealpixel-stage svg [data-handle="move"]');
+    const box = (await frame.boundingBox()) as {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    // Asserted with the button down: the release can stay away behind a menu.
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down({ button: 'right' });
+    await expect(editor(page).locator('sealpixel-stage svg [data-crop-handles]')).toBeVisible();
+    await expect(editor(page).locator('sealpixel-stage svg [data-crop-grid]')).toHaveCount(0);
+    await page.mouse.up({ button: 'right' });
   });
 });

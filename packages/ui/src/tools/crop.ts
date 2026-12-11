@@ -42,12 +42,12 @@ function showFullRect(log: EditLog): EditLog {
   };
 }
 
-/**
- * How long the pointer has to be still after a change before the stage shows
- * the result. Long enough never to fire between two drags, short enough that
- * nobody waits for it.
- */
-const SETTLE_MS = 500;
+/** Sizes of the gizmo in screen pixels. */
+const HANDLE_LENGTH = 27;
+const EDGE_HANDLE_LENGTH = 25;
+const HANDLE_THICKNESS = 4;
+/** How far outside the frame a corner or an edge still takes the pointer. */
+const EDGE_REACH = 6;
 
 /** Transient tool state, one per editor. */
 interface CropState {
@@ -59,27 +59,10 @@ interface CropState {
    * quarter turns and straightening is not unique (see `splitDegrees`).
    */
   shownFine: number;
-  /**
-   * The crop is written to the log the moment a handle is released, but the
-   * stage keeps showing the whole image, because a corner cannot be pulled
-   * outwards through an edge that is off screen. Letting go therefore looks
-   * exactly like doing nothing. After the pointer rests, the scrim closes over
-   * what the crop removes and the gizmo fades, so what is left on the stage is
-   * the picture that will come out. Touching the gizmo brings it all back.
-   */
-  settle: {
-    at: number | null;
-    timer: ReturnType<typeof setTimeout> | null;
-    /** Whether this visit to the tool actually changed the crop. */
-    touched: boolean;
-    /**
-     * The crop this tool last wrote to the log, or read on activation. The
-     * settled view — a clip on the stage and a gizmo faded out — lives here and
-     * not in the log, so a crop that changes without passing through this tool
-     * has to be noticed. Null while the tool is not active.
-     */
-    rect: Rect | null;
-  };
+  /** A pointer drag is in progress: the handles go and the grid shows. */
+  gesture: boolean;
+  /** Whether this visit to the tool changed the crop. */
+  touched: boolean;
   /**
    * Between a change of angle and the preview that shows it, the gizmo keeps
    * drawing the rect it drew on the preview still on the stage. The new rect is
@@ -99,66 +82,19 @@ const createCropState = (): CropState => ({
     live: null,
   },
   shownFine: 0,
-  settle: {
-    at: null,
-    timer: null,
-    touched: false,
-    rect: null,
-  },
+  gesture: false,
+  touched: false,
   drawn: null,
 });
 
-/** Records the crop now in the log as the one this tool is showing. */
-function markRect(ctx: UiToolContext): void {
-  toolState(ctx, createCropState).settle.rect = (
-    ctx.session.getDocument() as unknown as { crop: CropDoc }
-  ).crop.rect;
+/** Writes a crop change of this tool to the log. */
+function write(ctx: UiToolContext, op: Parameters<UiToolContext['dispatch']>[0]): void {
+  toolState(ctx, createCropState).touched = true;
+  ctx.dispatch(op);
 }
 
-/** The preview clipped to the crop, in percentages of the canvas box. */
-function clipFor(rect: Rect, circle: boolean): string {
-  const l = rect.x * 100;
-  const t = rect.y * 100;
-  const r = (rect.x + rect.width) * 100;
-  const b = (rect.y + rect.height) * 100;
-  if (circle) {
-    return `ellipse(${(rect.width / 2) * 100}% ${(rect.height / 2) * 100}% at ${(rect.x + rect.width / 2) * 100}% ${(rect.y + rect.height / 2) * 100}%)`;
-  }
-  // A polygon at both ends, so the clip animates; `inset(0)` would not
-  // interpolate with it and the reveal would snap.
-  return `polygon(${l}% ${t}%, ${r}% ${t}%, ${r}% ${b}%, ${l}% ${b}%)`;
-}
-
-const FULL_CLIP = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
-
-function unsettle(ctx: UiToolContext): void {
-  const { settle } = toolState(ctx, createCropState);
-  if (settle.timer !== null) clearTimeout(settle.timer);
-  settle.timer = null;
-  if (settle.at !== null) {
-    settle.at = null;
-    ctx.clipPreview(FULL_CLIP);
-    ctx.refresh();
-  }
-}
-
-function scheduleSettle(ctx: UiToolContext): void {
-  const { settle } = toolState(ctx, createCropState);
-  if (settle.timer !== null) clearTimeout(settle.timer);
-  settle.at = null;
-  settle.touched = true;
-  settle.timer = setTimeout(() => {
-    settle.timer = null;
-    settle.at = Date.now();
-    // Fresh from the session: `ctx.document` is the snapshot from the render
-    // that scheduled this, which is the state from before the commit.
-    const doc = (ctx.session.getDocument() as unknown as { crop: CropDoc }).crop;
-    const circle =
-      (ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS).shape === 'circle' ||
-      doc.mask === 'circle';
-    ctx.clipPreview(clipFor(doc.rect, circle));
-    ctx.refresh();
-  }, SETTLE_MS);
+function isFull(r: Rect): boolean {
+  return r.x < 1e-9 && r.y < 1e-9 && r.width > 1 - 1e-9 && r.height > 1 - 1e-9;
 }
 
 export const cropTool: UiTool = {
@@ -167,28 +103,23 @@ export const cropTool: UiTool = {
   label: 'tool.crop',
   hotkey: 'KeyC',
   shortcuts: { Enter: (ctx) => ctx.leave() },
+  // The whole image stays on the stage for as long as the tool is active, with
+  // the mask over what the crop removes. Leaving the tool shows the result.
   activate: (ctx) => {
-    const { settle } = toolState(ctx, createCropState);
-    unsettle(ctx);
-    markRect(ctx);
-    settle.touched = false;
-    ctx.clipPreview(FULL_CLIP);
+    toolState(ctx, createCropState).touched = false;
+    ctx.clipPreview(null);
     ctx.session.setPreviewTransform(showFullRect);
   },
   deactivate: (ctx) => {
     const state = toolState(ctx, createCropState);
-    const { drag, settle } = state;
-    drag.live = null;
+    state.drag.live = null;
     state.drawn = null;
-    settle.rect = null;
-    unsettle(ctx);
-    // The next preview is the real crop; nothing left to clip.
-    ctx.clipPreview(null);
+    state.gesture = false;
     // The image becomes the crop now, so ask for it to be seen happening — but
     // only if this visit changed it. Crop is often the tool an editor opens on,
     // and leaving one the user never touched should move nothing.
-    if (settle.touched) ctx.animateNextView();
-    settle.touched = false;
+    if (state.touched) ctx.animateNextView();
+    state.touched = false;
     ctx.session.setPreviewTransform(null);
   },
   panel: (ctx: UiToolContext) => {
@@ -198,30 +129,18 @@ export const cropTool: UiTool = {
     // ±90° buttons, so the dial's whole width is one quarter of a turn.
     const { quarters, fine } = splitDegrees((doc.rotation * 180) / Math.PI, state.shownFine);
     state.shownFine = fine;
-    // A rotation, a flip or an aspect ratio is a change like a drag is: it
-    // leaves the settled view first, so the surroundings are there to see what
-    // swings into the frame, and settles into the result the same way after.
-    // Nothing else opens the view for a panel change — the render-time guard
-    // compares rectangles, and markRect below keeps this change from ever
-    // looking like one; a rotation moves the content inside an unchanged
-    // rectangle regardless.
     const set = (patch: Record<string, unknown>) => {
-      unsettle(ctx);
       if ('rotation' in patch) state.drawn = { rect: doc.rect, geometry: ctx.stage.geometry };
-      ctx.dispatch({ type: 'crop.set', id: opId(), ...patch });
-      markRect(ctx);
-      scheduleSettle(ctx);
+      write(ctx, { type: 'crop.set', id: opId(), ...patch });
     };
     const src = ctx.state.source;
     const original = src ? src.width / src.height : 1;
     const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
     const circle = options.shape === 'circle';
     // In circle mode a reset restores a full round crop instead of dropping the mask.
-    const reset = () => {
-      unsettle(ctx);
-      // Marked after the dispatch below, so the identity crop this writes is
-      // not mistaken for one that arrived from an undo.
-      const dispatched = ctx.dispatch(
+    const reset = () =>
+      write(
+        ctx,
         circle
           ? {
               type: 'crop.set',
@@ -235,9 +154,6 @@ export const cropTool: UiTool = {
             }
           : { type: 'crop.reset', id: opId() },
       );
-      markRect(ctx);
-      return dispatched;
-    };
     const aspects: { key: string; value: number | null }[] = options.aspects.map((a) => ({
       key: a.label,
       value: a.value === ORIGINAL_ASPECT ? original : a.value,
@@ -270,9 +186,6 @@ export const cropTool: UiTool = {
         .step=${options.rotationStep}
         .format=${(v: number) => `${v.toFixed(1)}°`}
         @slide=${(e: CustomEvent<number>) => {
-          // The first movement opens the surround; set() only runs on commit,
-          // which is after the gesture, and the aiming is what needs the view.
-          unsettle(ctx);
           ctx.hint({ rotate: ((e.detail - fine) * Math.PI) / 180 });
         }}
         @commit=${(e: CustomEvent<number>) => {
@@ -323,41 +236,35 @@ export const cropTool: UiTool = {
   },
   overlay: (ctx: UiToolContext) => {
     const state = toolState(ctx, createCropState);
-    const { drag, settle } = state;
+    const { drag } = state;
     const doc = (ctx.document as unknown as { crop: CropDoc }).crop;
-    // An undo, a redo or a time travel changes the crop without passing through
-    // this tool, and the settled view does not follow on its own: the stage
-    // would keep the clip of the crop that was just undone, with the gizmo
-    // still faded out, so undo would look like it had done nothing at all.
-    // Back to adjusting, which is what the user is doing after an undo.
-    if (settle.rect && !drag.live && !sameRect(settle.rect, doc.rect)) {
-      settle.rect = doc.rect;
-      unsettle(ctx);
-    }
     const { width: W, height: H, zoom } = ctx.stage;
     if (state.drawn && state.drawn.geometry !== ctx.stage.geometry) state.drawn = null;
     if (!W || !H) return svg``;
+    /** One screen pixel in the units of the overlay. */
+    const u = 1 / zoom;
     const r = drag.live ?? state.drawn?.rect ?? doc.rect;
     const x = r.x * W;
     const y = r.y * H;
     const w = r.width * W;
     const h = r.height * H;
-    const hr = 7 / zoom;
-    const sw = 1.5 / zoom;
-    const handles: { id: Handle; cx: number; cy: number }[] = [
-      { id: 'nw', cx: x, cy: y },
-      { id: 'n', cx: x + w / 2, cy: y },
-      { id: 'ne', cx: x + w, cy: y },
-      { id: 'e', cx: x + w, cy: y + h / 2 },
-      { id: 'se', cx: x + w, cy: y + h },
-      { id: 's', cx: x + w / 2, cy: y + h },
-      { id: 'sw', cx: x, cy: y + h },
-      { id: 'w', cx: x, cy: y + h / 2 },
-    ];
+    const X = x + w;
+    const Y = y + h;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
+    const src = ctx.state.source;
+    const constrained = (apply: (dx: number, dy: number) => Rect, dx: number, dy: number) =>
+      // At an angle the box is larger than the image; `forbid` keeps the
+      // frame on the picture.
+      options.outside === 'forbid' && doc.rotation !== 0 && src
+        ? constrainDrag(apply, dx, dy, doc.rotation, src)
+        : apply(dx, dy);
     const start = (handle: Handle) => (e: PointerEvent) => {
+      // A press of another mouse button opens a menu, and its release can stay away.
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.stopPropagation();
       e.preventDefault();
-      unsettle(ctx);
       state.drawn = null;
       const p = ctx.stage.toImage(e.clientX, e.clientY);
       drag.handle = handle;
@@ -366,20 +273,15 @@ export const cropTool: UiTool = {
       drag.sy = p.y / H;
       drag.live = doc.rect;
       drag.keys = false;
-      const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
-      const src = ctx.state.source;
+      state.gesture = true;
+      ctx.refresh();
       const move = (ev: PointerEvent) => {
         const q = ctx.stage.toImage(ev.clientX, ev.clientY);
-        const apply = (dx: number, dy: number) =>
-          applyDrag(drag.start, handle, dx, dy, doc.aspect, W / H);
-        const dx = q.x / W - drag.sx;
-        const dy = q.y / H - drag.sy;
-        // At an angle the box is larger than the image; `forbid` keeps the
-        // frame on the picture.
-        drag.live =
-          options.outside === 'forbid' && doc.rotation !== 0 && src
-            ? constrainDrag(apply, dx, dy, doc.rotation, src)
-            : apply(dx, dy);
+        drag.live = constrained(
+          (dx, dy) => applyDrag(drag.start, handle, dx, dy, doc.aspect, W / H),
+          q.x / W - drag.sx,
+          q.y / H - drag.sy,
+        );
         ctx.refresh();
       };
       const up = () => {
@@ -388,10 +290,9 @@ export const cropTool: UiTool = {
         window.removeEventListener('pointercancel', up);
         const final = drag.live;
         drag.live = null;
+        state.gesture = false;
         if (final && !sameRect(final, doc.rect))
-          ctx.dispatch({ type: 'crop.set', id: opId(), rect: final });
-        markRect(ctx);
-        scheduleSettle(ctx);
+          write(ctx, { type: 'crop.set', id: opId(), rect: final });
         ctx.refresh();
       };
       window.addEventListener('pointermove', move);
@@ -399,41 +300,35 @@ export const cropTool: UiTool = {
       window.addEventListener('pointercancel', up);
     };
     // The keys on a focused handle or on the frame drive the same live rect as
-    // a pointer drag, and the release writes one crop.set. The view does not
-    // settle afterwards: the focused handle would fade out under the focus.
+    // a pointer drag, and the release writes one crop.set.
+    const commitKeys = (target: Element) => {
+      if (!drag.keys) return;
+      const final = drag.live;
+      drag.live = null;
+      drag.keys = false;
+      if (final && !sameRect(final, doc.rect)) {
+        write(ctx, { type: 'crop.set', id: opId(), rect: final });
+        const size = cropSize(final, doc.rotation, ctx.state.source);
+        if (size) announce(target, ctx.t('stage.size', size));
+      }
+      ctx.refresh();
+    };
     const elementKeysFor = (handle: Handle) =>
       elementKeys(ctx.stage, {
-        select: () => unsettle(ctx),
+        select: () => {},
         move: (dx, dy) => {
           if (drag.live && !drag.keys) return;
-          unsettle(ctx);
           state.drawn = null;
           const base = drag.live ?? doc.rect;
-          const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
-          const src = ctx.state.source;
-          const apply = (ddx: number, ddy: number) =>
-            applyDrag(base, handle, ddx, ddy, doc.aspect, W / H);
           drag.keys = true;
-          drag.live =
-            options.outside === 'forbid' && doc.rotation !== 0 && src
-              ? constrainDrag(apply, dx, dy, doc.rotation, src)
-              : apply(dx, dy);
+          drag.live = constrained(
+            (ddx, ddy) => applyDrag(base, handle, ddx, ddy, doc.aspect, W / H),
+            dx,
+            dy,
+          );
           ctx.refresh();
         },
-        commit: (e) => {
-          if (!drag.keys) return;
-          const final = drag.live;
-          drag.live = null;
-          drag.keys = false;
-          if (final && !sameRect(final, doc.rect)) {
-            ctx.dispatch({ type: 'crop.set', id: opId(), rect: final });
-            settle.touched = true;
-            const size = cropSize(final, doc.rotation, ctx.state.source);
-            if (size) announce(e.target as Element, ctx.t('stage.size', size));
-          }
-          markRect(ctx);
-          ctx.refresh();
-        },
+        commit: (e) => commitKeys(e.target as Element),
         remove: () => {},
         escape: () => {
           if (!drag.keys) return false;
@@ -443,55 +338,141 @@ export const cropTool: UiTool = {
           return true;
         },
       });
-    // Enter can be a shortcut of the tool. The handle acts on it but does not
-    // take it, so the editor still gets the key.
+    // Enter can be a shortcut of the tool. The handle does not take the key,
+    // so the editor still gets it. A held arrow key has not written its crop
+    // yet, and the shortcut can leave the tool, so Enter writes it first.
     const keysFor = (handle: Handle) => {
       const keys = elementKeysFor(handle);
       return {
         ...keys,
         keydown: (e: KeyboardEvent) => {
-          if (e.key === 'Enter') keys.focus();
+          if (e.key === 'Enter') commitKeys(e.target as Element);
           else keys.keydown(e);
         },
       };
     };
     const frameKeys = keysFor('move');
-    const circleShape =
-      (ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS).shape === 'circle' ||
-      doc.mask === 'circle';
-    const cx = x + w / 2;
-    const cy = y + h / 2;
+    const circleShape = options.shape === 'circle' || doc.mask === 'circle';
     // Ellipse hole as two arcs so the evenodd path can carve it out.
     const hole = circleShape
-      ? `M${cx - w / 2} ${cy}A${w / 2} ${h / 2} 0 1 0 ${cx + w / 2} ${cy}A${w / 2} ${h / 2} 0 1 0 ${cx - w / 2} ${cy}Z`
-      : `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
-    // Settled: the preview is clipped to the crop and the gizmo goes, so what is
-    // left on the stage is the picture that comes out, with the stage's own
-    // backdrop around it rather than a painted stand-in. The scrim is only the
-    // dim for adjusting and fades out with the rest.
-    //
-    // The transitions are inline, and the reduced-motion rule in the shared
-    // base still overrides them, which leaves the same state change unanimated.
-    const shown = settle.at !== null;
-    const ease = 'var(--sealpixel-duration-slow, 320ms) var(--sealpixel-ease-out, ease-out)';
-    const gizmo = `transition:opacity ${ease};opacity:${shown ? 0 : 1}`;
+      ? `M${x} ${cy}A${w / 2} ${h / 2} 0 1 0 ${X} ${cy}A${w / 2} ${h / 2} 0 1 0 ${x} ${cy}Z`
+      : `M${x} ${y}H${X}V${Y}H${x}Z`;
+    // The mask runs over the backdrop around the image too, further than any
+    // stage is wide.
+    const far = 8192 * u;
+    const t = HANDLE_THICKNESS * u;
+    const reach = EDGE_REACH * u;
+    // A handle sits outside the frame, flush with it. Where the frame is at
+    // the edge of the image there is nothing outside, and the handle goes in.
+    const flush = 0.5 * u;
+    const leftX = x > flush ? x - t : x;
+    const rightX = W - X > flush ? X : X - t;
+    const topY = y > flush ? y - t : y;
+    const bottomY = H - Y > flush ? Y : Y - t;
+    const arm = Math.min(HANDLE_LENGTH * u, w / 2, h / 2) + t;
+    const bar = EDGE_HANDLE_LENGTH * u;
+    // What takes the pointer: a square at each corner and a strip along each
+    // edge between them. The corners leave the middle third of a small frame
+    // to the edges and to the move.
+    const grab = Math.min(HANDLE_LENGTH * u, w / 3, h / 3);
+    const corner = (id: Handle, sx: -1 | 1, sy: -1 | 1) => {
+      const vx = sx < 0 ? leftX : rightX;
+      const hy = sy < 0 ? topY : bottomY;
+      const hx = sx < 0 ? vx : vx + t - arm;
+      const vy = sy < 0 ? hy : hy + t - arm;
+      const gx = sx < 0 ? x - reach : X - grab;
+      const gy = sy < 0 ? y - reach : Y - grab;
+      const side = grab + reach;
+      return {
+        id,
+        hit: `M${gx} ${gy}h${side}v${side}h${-side}Z`,
+        shape: `M${hx} ${hy}h${arm}v${t}h${-arm}ZM${vx} ${vy}h${t}v${arm}h${-t}Z`,
+      };
+    };
+    const along = w - 2 * grab;
+    const down = h - 2 * grab;
+    // In the order of a turn round the frame, which is the order of the Tab key.
+    const handles: { id: Handle; hit: string; shape: string; edge?: boolean }[] = [
+      corner('nw', -1, -1),
+      {
+        id: 'n',
+        edge: true,
+        hit: `M${x + grab} ${y - reach}h${along}v${2 * reach}h${-along}Z`,
+        shape: `M${cx - bar / 2} ${topY}h${bar}v${t}h${-bar}Z`,
+      },
+      corner('ne', 1, -1),
+      {
+        id: 'e',
+        edge: true,
+        hit: `M${X - reach} ${y + grab}h${2 * reach}v${down}h${-2 * reach}Z`,
+        shape: `M${rightX} ${cy - bar / 2}h${t}v${bar}h${-t}Z`,
+      },
+      corner('se', 1, 1),
+      {
+        id: 's',
+        edge: true,
+        hit: `M${x + grab} ${Y - reach}h${along}v${2 * reach}h${-along}Z`,
+        shape: `M${cx - bar / 2} ${bottomY}h${bar}v${t}h${-bar}Z`,
+      },
+      corner('sw', -1, 1),
+      {
+        id: 'w',
+        edge: true,
+        hit: `M${x - reach} ${y + grab}h${2 * reach}v${down}h${-2 * reach}Z`,
+        shape: `M${leftX} ${cy - bar / 2}h${t}v${bar}h${-t}Z`,
+      },
+    ];
+    // A short edge has no room for a bar between two corners.
+    const hasBar = (id: Handle) => (id === 'n' || id === 's' ? w : h) > 3 * bar;
+
+    // The size of the frame in source pixels: the width above it, the height
+    // to its left. A label with no room outside goes inside. The whole image
+    // needs none.
+    const size = cropSize(r, doc.rotation, src);
+    const labels = () => {
+      if (!size || (isFull(r) && !state.gesture)) return nothing;
+      const boxWidth = (text: string) => Math.max(49, text.length * 6.6 + 14) * u;
+      const boxHeight = 19.5 * u;
+      const label = (axis: 'width' | 'height', text: string, lx: number, ly: number) => {
+        const bw = boxWidth(text);
+        return svg`<g data-crop-label=${axis} pointer-events="none">
+          <rect x=${lx - bw / 2} y=${ly - boxHeight / 2} width=${bw} height=${boxHeight} rx=${1.5 * u} stroke-width=${u} style="fill:var(--sealpixel-crop-label-bg, #2d2d2d);stroke:var(--sealpixel-crop-label-border, #9ea2a3)" />
+          <text x=${lx} y=${ly} text-anchor="middle" dominant-baseline="central" font-size=${11 * u} style="fill:var(--sealpixel-crop-label-fg, #e0924a);font-variant-numeric:tabular-nums">${text}</text>
+        </g>`;
+      };
+      const widthText = `${size.width} px`;
+      const heightText = `${size.height} px`;
+      const halfW = boxWidth(heightText) / 2;
+      const top = y >= 34 * u ? y - 12 * u - boxHeight / 2 : y + 8 * u + boxHeight / 2;
+      const left = x >= 2 * halfW + 14 * u ? x - 10 * u - halfW : x + 8 * u + halfW;
+      return svg`${label('width', widthText, cx, top)}${label('height', heightText, left, cy)}`;
+    };
+    const thirds = `M${x + w / 3} ${y}V${Y}M${x + (2 * w) / 3} ${y}V${Y}M${x} ${y + h / 3}H${X}M${x} ${y + (2 * h) / 3}H${X}`;
+    // The frame and the handles have no outline of their own: a transparent
+    // stroke that the focus style of the stage colours.
     return svg`
       <path
         data-crop-scrim
-        d=${`M0 0H${W}V${H}H0Z ${hole}`}
-        fill="var(--sealpixel-color-bg, #000)"
-        fill-opacity=${shown ? 0 : 0.5}
+        d=${`M${-far} ${-far}H${W + far}V${H + far}H${-far}Z ${hole}`}
         fill-rule="evenodd"
-        style=${`transition:fill-opacity ${ease}`}
+        style="fill:var(--sealpixel-crop-mask, #000);fill-opacity:var(--sealpixel-crop-mask-opacity, 0.5)"
         pointer-events="none"
       />
-      ${circleShape ? svg`<ellipse data-crop-shape="circle" cx=${cx} cy=${cy} rx=${w / 2} ry=${h / 2} fill="none" stroke="white" stroke-width=${sw} style=${gizmo} pointer-events="none" />` : nothing}
-      <rect data-interactive data-handle="move" tabindex="0" role="button" aria-label=${ctx.t('crop.area')} @focus=${frameKeys.focus} @keydown=${frameKeys.keydown} @keyup=${frameKeys.keyup} @blur=${frameKeys.blur} x=${x} y=${y} width=${w} height=${h} fill="transparent" stroke="white" stroke-width=${sw} style=${`cursor:move;transition:stroke-opacity ${ease};stroke-opacity:${shown ? 0 : 1}`} @pointerdown=${start('move')} />
-      <path d=${`M${x + w / 3} ${y}V${y + h}M${x + (2 * w) / 3} ${y}V${y + h}M${x} ${y + h / 3}H${x + w}M${x} ${y + (2 * h) / 3}H${x + w}`} stroke="rgba(255,255,255,0.35)" stroke-width=${sw / 1.5} fill="none" style=${gizmo} pointer-events="none" />
+      ${circleShape ? svg`<ellipse data-crop-shape="circle" cx=${cx} cy=${cy} rx=${w / 2} ry=${h / 2} fill="none" stroke="white" stroke-width=${1.5 * u} pointer-events="none" />` : nothing}
+      <rect data-interactive data-handle="move" tabindex="0" role="button" aria-label=${ctx.t('crop.area')} @focus=${frameKeys.focus} @keydown=${frameKeys.keydown} @keyup=${frameKeys.keyup} @blur=${frameKeys.blur} x=${x} y=${y} width=${w} height=${h} fill="transparent" stroke="transparent" stroke-width=${1.5 * u} style="cursor:move" @pointerdown=${start('move')} />
+      ${state.gesture ? svg`<path data-crop-grid d=${thirds} stroke-width=${u} fill="none" style="stroke:var(--sealpixel-crop-grid, #fff);stroke-opacity:0.9" pointer-events="none" />` : nothing}
       ${handles.map((hd) => {
         const k = keysFor(hd.id);
-        return svg`<circle data-interactive data-handle=${hd.id} tabindex="0" role="button" aria-label=${ctx.t(`handle.${hd.id}`)} @focus=${k.focus} @keydown=${k.keydown} @keyup=${k.keyup} @blur=${k.blur} cx=${hd.cx} cy=${hd.cy} r=${hr} fill="white" stroke="var(--sealpixel-color-accent)" stroke-width=${sw} style=${`cursor:${cursorFor(hd.id)};transition:opacity ${ease};opacity:${shown ? 0 : 1}`} @pointerdown=${start(hd.id)} />`;
+        return svg`<path data-interactive data-handle=${hd.id} tabindex="0" role="button" aria-label=${ctx.t(`handle.${hd.id}`)} @focus=${k.focus} @keydown=${k.keydown} @keyup=${k.keyup} @blur=${k.blur} d=${hd.hit} fill="transparent" stroke="transparent" stroke-width=${1.5 * u} style=${`cursor:${cursorFor(hd.id)}`} @pointerdown=${start(hd.id)} />`;
       })}
+      ${
+        state.gesture
+          ? nothing
+          : svg`<g data-crop-handles pointer-events="none" style="fill:var(--sealpixel-crop-handle, rgba(255, 255, 255, 0.78))">
+              ${handles.map((hd) => (hd.edge && !hasBar(hd.id) ? nothing : svg`<path data-crop-handle=${hd.id} d=${hd.shape} />`))}
+            </g>`
+      }
+      ${labels()}
     `;
   },
 };
