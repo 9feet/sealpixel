@@ -57,6 +57,11 @@ export interface UiToolContext {
   layout: 'wide' | 'narrow';
   /** The resolved options of a registered plugin; undefined when it has none. */
   options: <T>(pluginId: string) => T | undefined;
+  /**
+   * Makes the tool that was active before this one the active tool. When there
+   * was none, the first other tool becomes active.
+   */
+  leave: () => void;
 }
 
 export interface UiTool {
@@ -79,7 +84,19 @@ export interface UiTool {
   onSource?: (ctx: UiToolContext) => void;
   /** Count shown as a bubble on the toolbar button; null or 0 hides it. */
   badge?: (ctx: UiToolContext) => number | null;
+  /**
+   * Keys that act while the tool is active and the focus is in the editor,
+   * outside a text field. A key is the `code` of the key, with `Mod+`, `Alt+`
+   * and `Shift+` in front, in that order: `Enter`, `Shift+KeyX`,
+   * `Mod+Alt+KeyL`. `Mod` is Cmd or Ctrl.
+   */
   shortcuts?: Record<string, (ctx: UiToolContext) => void>;
+  /**
+   * A key that makes this tool the active one, written like a key of
+   * `shortcuts`: `KeyC`. It acts while the focus is in the editor, outside a
+   * text field and a menu.
+   */
+  hotkey?: string;
 }
 
 export type ToolFactory = (plugin: AnyPlugin) => UiTool;

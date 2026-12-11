@@ -19,6 +19,7 @@ import { defaultPlugins } from '@sealpixel/plugins';
 import { html, LitElement, nothing } from 'lit';
 import { HistoryShortcutsController } from '../controllers/history-shortcuts-controller.js';
 import { SessionController } from '../controllers/session-controller.js';
+import { ToolShortcutsController } from '../controllers/tool-shortcuts-controller.js';
 import { createI18n, type Dictionary, type I18n } from '../i18n.js';
 import { resolveLocale } from '../locales/index.js';
 import { base, tokens } from '../theme.js';
@@ -139,6 +140,8 @@ export class SealpixelEditor extends LitElement {
   private lastAppliedControlled = '';
   private hint: { filter?: string; transform?: string; rotate?: number } | null = null;
   private previousTool: UiTool | null = null;
+  /** The id of the tool that was active before the current one. */
+  private lastToolId: string | null = null;
   /** The source the tools last heard about; `load` replaces the object, so identity is the guard. */
   private lastSource: SourceDescriptor | null = null;
   private loadedSrc: EditorSource | null = null;
@@ -153,6 +156,18 @@ export class SealpixelEditor extends LitElement {
     new HistoryShortcutsController(this, {
       session: () => this.ctl.session,
       showHistory: () => this.showHistory,
+    });
+    new ToolShortcutsController(this, {
+      ready: () => this.ctl.state?.status === 'ready',
+      tools: () => this.currentTools(),
+      active: () => this.activeTool,
+      run: (action) => {
+        const state = this.ctl.state;
+        if (state) action(this.toolContext(state));
+      },
+      activate: (id) => {
+        this.activeTool = id;
+      },
     });
     this.plugins = null;
     this.pluginOptions = null;
@@ -349,6 +364,10 @@ export class SealpixelEditor extends LitElement {
   }
 
   override willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has('activeTool')) {
+      const before = changed.get('activeTool') as string | null | undefined;
+      if (before) this.lastToolId = before;
+    }
     if (changed.has('locale') || changed.has('dictionary')) {
       // A dictionary changes the strings it names; every other string stays
       // in the shipped locale.
@@ -577,6 +596,11 @@ export class SealpixelEditor extends LitElement {
       layout: this._wide ? 'wide' : 'narrow',
       options: <T>(pluginId: string) =>
         session.registry.byId.get(pluginId)?.options as T | undefined,
+      leave: () => {
+        const others = this.currentTools().filter((t) => t.id !== this.activeTool);
+        const next = others.find((t) => t.id === this.lastToolId) ?? others[0];
+        if (next) this.activeTool = next.id;
+      },
     });
   }
 

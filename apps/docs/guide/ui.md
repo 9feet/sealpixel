@@ -89,3 +89,40 @@ The handles of the selected element and the crop gizmo take focus too. Tab moves
 | Escape | Cancel a held key. Nothing reaches the edit log. |
 
 As with a move, a held key changes the preview, and the release writes one update to the edit log. A step that puts the element outside the image is skipped. The keys do not snap a turn to a quarter turn, so every one-degree step counts. The turn knob shows the angle that the keys set last for the selected element. The edit log does not always keep that angle: a freeform shape has no angle, and a redaction at a quarter turn is stored unturned with its sides swapped. The knob therefore keeps its value through a quarter turn, and Home and End always go to the same angle. When the element changes in another way, for example by a move, the knob shows the angle of the stored element again. For a freeform shape, that angle is 0°. The turn knob is an ARIA slider with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext` in degrees. After a resize or a crop from the keyboard, the `aria-live` region of the editor gives the new size in source pixels. A crop from the keyboard does not settle the view, because the focused handle would fade out.
+
+### Tool keys
+
+A tool can have a key that makes it the active tool, and keys that act while it is active. The built-in crop tool has both.
+
+| Key | Effect |
+| --- | --- |
+| C | Makes crop the active tool. The editor reads the position of the key, not the letter: on a keyboard layout that is not QWERTY, it is the key at the position of C on a US keyboard. |
+| Enter | In the crop tool: goes back to the tool that was active before. When no tool was active before, the first other tool becomes active. |
+
+These keys work while the focus is inside the editor. The editor does not listen on the page, so a key that the user presses elsewhere on your page does nothing in the editor. A press with a pointer anywhere in the editor moves the focus into it.
+
+The element that has the focus keeps its own keys:
+
+- A text field of one line keeps every key. Enter commits the value and moves the focus to the editor, so a second Enter reaches the tool.
+- A text area keeps every key, Enter too.
+- A focused button keeps Enter and Space. So does a checkbox, a radio button, a colour input and a file input.
+- A menu keeps every key but Enter, because a letter moves its selection.
+
+A click with a pointer does not leave the focus on a button. The focus goes to the editor instead. A focused button therefore means that the keyboard put the focus there, and Enter after work with the pointer reaches the tool, not the button that the user clicked last. This includes the buttons of the toolbar: after a click on a tool, Tab starts from the editor.
+
+A key does nothing while a pointer is down in the editor, so it does not cut a drag off. When a key changes the tool and the focused element goes away with the old tool, the focus moves to the editor.
+
+A tool of your own declares its keys with `hotkey` and `shortcuts`. A key is the [`code`](https://developer.mozilla.org/docs/Web/API/KeyboardEvent/code) of the key, with `Mod+`, `Alt+` and `Shift+` in front, in that order. `Mod` is Cmd or Ctrl. `ctx.leave()` goes back to the tool that was active before.
+
+```ts
+import { cropTool, type UiTool } from '@sealpixel/ui';
+
+const crop: UiTool = {
+  ...cropTool,
+  hotkey: 'KeyK',
+  shortcuts: {
+    ...cropTool.shortcuts,
+    Escape: (ctx) => ctx.leave(),
+  },
+};
+```

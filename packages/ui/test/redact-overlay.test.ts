@@ -58,6 +58,7 @@ function context(regions: unknown[], options: Partial<RedactOptions> = {}) {
     hint: () => {},
     clipPreview: () => {},
     animateNextView: () => {},
+    leave: () => {},
     stage: {
       width: 200,
       height: 100,

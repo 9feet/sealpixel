@@ -20,15 +20,16 @@ export class HistoryShortcutsController implements ReactiveController {
   hostConnected(): void {
     const host = this.host;
     // Keyboard shortcuts need focus inside the editor. WebKit does not focus
-    // buttons on click, so pull focus in on any pointer interaction.
+    // buttons on click, so pull focus in on any pointer interaction. The
+    // capture phase: an overlay that stops the event does not hide it.
     if (!host.hasAttribute('tabindex')) host.tabIndex = -1;
     host.addEventListener('keydown', this.onKeydown);
-    host.addEventListener('pointerdown', this.onPointerDown);
+    host.addEventListener('pointerdown', this.onPointerDown, true);
   }
 
   hostDisconnected(): void {
     this.host.removeEventListener('keydown', this.onKeydown);
-    this.host.removeEventListener('pointerdown', this.onPointerDown);
+    this.host.removeEventListener('pointerdown', this.onPointerDown, true);
   }
 
   private onPointerDown = () => {
@@ -67,7 +68,8 @@ const NON_TEXT_INPUTS = new Set([
   'submit',
 ]);
 
-function isTextEntry(target: EventTarget | undefined): boolean {
+/** True for an element that takes typed text: a text field, a text area or editable content. */
+export function isTextEntry(target: EventTarget | undefined): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
   return target instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(target.type);

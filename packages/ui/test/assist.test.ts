@@ -96,6 +96,7 @@ function fakeContext(
     stage: { width: 4, height: 2, zoom: 1, geometry: null, toImage: () => ({ x: 0, y: 0 }) },
     hint: vi.fn(),
     animateNextView: vi.fn(),
+    leave: () => {},
     clipPreview: vi.fn(),
     layout: 'wide' as const,
     options: <T>(id: string) =>

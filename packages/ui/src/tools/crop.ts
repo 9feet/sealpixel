@@ -165,6 +165,8 @@ export const cropTool: UiTool = {
   id: 'crop',
   icon: icons.crop,
   label: 'tool.crop',
+  hotkey: 'KeyC',
+  shortcuts: { Enter: (ctx) => ctx.leave() },
   activate: (ctx) => {
     const { settle } = toolState(ctx, createCropState);
     unsettle(ctx);
@@ -399,7 +401,7 @@ export const cropTool: UiTool = {
     // The keys on a focused handle or on the frame drive the same live rect as
     // a pointer drag, and the release writes one crop.set. The view does not
     // settle afterwards: the focused handle would fade out under the focus.
-    const keysFor = (handle: Handle) =>
+    const elementKeysFor = (handle: Handle) =>
       elementKeys(ctx.stage, {
         select: () => unsettle(ctx),
         move: (dx, dy) => {
@@ -441,6 +443,18 @@ export const cropTool: UiTool = {
           return true;
         },
       });
+    // Enter can be a shortcut of the tool. The handle acts on it but does not
+    // take it, so the editor still gets the key.
+    const keysFor = (handle: Handle) => {
+      const keys = elementKeysFor(handle);
+      return {
+        ...keys,
+        keydown: (e: KeyboardEvent) => {
+          if (e.key === 'Enter') keys.focus();
+          else keys.keydown(e);
+        },
+      };
+    };
     const frameKeys = keysFor('move');
     const circleShape =
       (ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS).shape === 'circle' ||
