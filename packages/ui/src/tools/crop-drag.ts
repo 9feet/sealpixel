@@ -244,6 +244,39 @@ export function newFrame(
 }
 
 /**
+ * A new size about the same centre. A size larger than the stage is cut to
+ * it: each axis on its own, or with `keepRatio` both by the same factor.
+ * The frame then moves in.
+ */
+export function resizeCentred(rect: Rect, width: number, height: number, keepRatio = false): Rect {
+  let w = width;
+  let h = height;
+  if (keepRatio) {
+    const k = Math.min(1, 1 / w, 1 / h);
+    w *= k;
+    h *= k;
+  } else {
+    w = Math.min(1, w);
+    h = Math.min(1, h);
+  }
+  const cx = rect.x + rect.width / 2;
+  const cy = rect.y + rect.height / 2;
+  return { x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h), width: w, height: h };
+}
+
+/** A new ratio for a frame: the same centre and the same area, then cut to the stage. */
+export function refitAspect(rect: Rect, aspect: number, stageAspect: number): Rect {
+  const ratio = aspect / stageAspect;
+  const w = Math.sqrt(rect.width * rect.height * ratio);
+  return resizeCentred(rect, w, w / ratio, true);
+}
+
+/** Portrait to landscape and back: width and height in pixels change places. */
+export function swapOrientation(rect: Rect, stageAspect: number): Rect {
+  return resizeCentred(rect, rect.height / stageAspect, rect.width * stageAspect, true);
+}
+
+/**
  * A key step on a handle, as a delta for `dragRect`. A key moves along one
  * axis. With a ratio, a corner then needs the step on the other axis too, or
  * the longer side would keep the frame as it is.

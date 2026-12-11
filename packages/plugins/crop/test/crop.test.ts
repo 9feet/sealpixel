@@ -64,6 +64,85 @@ describe('crop plugin', () => {
     expect(() => CropOptionsSchema.parse({ ...CROP_DEFAULT_OPTIONS, outside: 'maybe' })).toThrow();
   });
 
+  describe('aspects', () => {
+    const log = (reg: ReturnType<typeof createRegistry>, aspect: number) =>
+      reg.parseEditLog({
+        ...createEditLog(source, reg),
+        ops: [{ type: 'crop.set', id: 'a', aspect }],
+      });
+
+    it('has one entry for each ratio in the default list, landscape, after free and original', () => {
+      expect(CROP_DEFAULT_OPTIONS.aspects.map((a) => a.value)).toEqual([
+        null,
+        -1,
+        1,
+        3 / 2,
+        4 / 3,
+        5 / 4,
+        7 / 5,
+        16 / 9,
+        2,
+        3,
+      ]);
+    });
+
+    it('with enforce and a free entry, permits every ratio', () => {
+      const reg = createRegistry([cropPlugin.configure({ enforce: true })]);
+      expect(log(reg, 2 / 3).ops).toHaveLength(1);
+      expect(log(reg, 1.2345).ops).toHaveLength(1);
+    });
+
+    it('with enforce and no free entry, permits the listed ratios only, as they are given', () => {
+      const reg = createRegistry([
+        cropPlugin.configure({
+          enforce: true,
+          aspects: [
+            { label: '3:2', value: 3 / 2 },
+            { label: 'Original', value: -1 },
+          ],
+        }),
+      ]);
+      expect(log(reg, 3 / 2).ops).toHaveLength(1);
+      // The source is 100 by 50.
+      expect(log(reg, 2).ops).toHaveLength(1);
+      expect(() => log(reg, 2 / 3)).toThrow(/not offered/);
+      expect(() => log(reg, 1.2345)).toThrow(/not offered/);
+    });
+
+    it('takes the ratio of the source as the default aspect', () => {
+      const reg = createRegistry([cropPlugin.configure({ defaultAspect: -1 })]);
+      expect(reg.initialOps(source)).toEqual([{ type: 'crop.set', aspect: 2 }]);
+      expect(reg.initialOps({ id: 'p', width: 30, height: 120 })).toEqual([
+        { type: 'crop.set', aspect: 0.25 },
+      ]);
+    });
+
+    it('starts with the largest centred frame of the default aspect', () => {
+      const reg = createRegistry([cropPlugin.configure({ defaultAspect: 1 })]);
+      // 100 by 50: the 50 by 50 square in the middle.
+      expect(reg.initialOps(source)).toEqual([
+        { type: 'crop.set', aspect: 1, rect: { x: 0.25, y: 0, width: 0.5, height: 1 } },
+      ]);
+      // A ratio that the source has needs no rect, for each source size.
+      const odd = { id: 'o', width: 1999, height: 1333 };
+      const original = createRegistry([cropPlugin.configure({ defaultAspect: -1 })]);
+      expect(original.initialOps(odd)).toEqual([{ type: 'crop.set', aspect: 1999 / 1333 }]);
+    });
+
+    it('takes a default aspect that is in the list, and no other', () => {
+      expect(
+        CropOptionsSchema.safeParse({ ...CROP_DEFAULT_OPTIONS, defaultAspect: 16 / 9 }).success,
+      ).toBe(true);
+      expect(
+        CropOptionsSchema.safeParse({
+          ...CROP_DEFAULT_OPTIONS,
+          aspects: [{ label: 'crop.aspect.square', value: 1 }],
+          defaultAspect: -1,
+        }).success,
+      ).toBe(false);
+    });
+  });
+
   describe('circle shape with enforce', () => {
     const circle = createRegistry([cropPlugin.configure({ shape: 'circle', enforce: true })]);
     const violations = (reg: typeof circle, ops: Record<string, unknown>[]) => {

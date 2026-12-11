@@ -135,7 +135,8 @@ test.describe('crop drag', () => {
   });
 
   test('an edge with a ratio set grows the frame equally on both sides', async ({ page }) => {
-    const image = await open(page, { x: 0.25, y: 0.25, width: 0.25, height: 0.5 });
+    // A landscape frame: the menu keeps the orientation that the frame has.
+    const image = await open(page, { x: 0.25, y: 0.25, width: 0.5, height: 0.25 });
     await editor(page).locator('[data-field="aspect"]').selectOption({ label: '3:2' });
     const before = (await crop(page)).rect;
     await pull(page, 'e', image, 0.1, 0);
@@ -173,13 +174,29 @@ test.describe('crop drag', () => {
   test('a corner keeps the orientation when the menu has one orientation only', async ({
     page,
   }) => {
-    const image = await open(page, start);
-    await editor(page).locator('[data-field="aspect"]').selectOption({ label: '3:2' });
+    const image = await open(page, start, {
+      aspects: [{ label: '3:2', value: 3 / 2 }],
+      defaultAspect: 3 / 2,
+      enforce: true,
+    });
     await pull(page, 'se', image, -0.3, 0.05);
     await page.mouse.up();
     const { rect, aspect } = await crop(page);
     expect(aspect).toBeCloseTo(1.5, 9);
     expect((rect.width * 120) / (rect.height * 80)).toBeCloseTo(1.5, 6);
+  });
+
+  test('a corner turns a ratio to portrait when the menu has a free entry', async ({ page }) => {
+    // The default list has each ratio once, and a free entry.
+    const image = await open(page, start);
+    await editor(page).locator('[data-field="aspect"]').selectOption({ label: '3:2' });
+    await pull(page, 'se', image, -0.3, 0.05);
+    await page.mouse.up();
+    const { rect, aspect } = await crop(page);
+    expect(aspect).toBeCloseTo(2 / 3, 9);
+    expect((rect.width * 120) / (rect.height * 80)).toBeCloseTo(2 / 3, 6);
+    // The menu shows the entry of the ratio.
+    await expect(editor(page).locator('[data-field="aspect"] option:checked')).toHaveText('3:2');
   });
 
   test('a held arrow key stops at the smallest frame and does not move it', async ({ page }) => {
