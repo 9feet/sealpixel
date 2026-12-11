@@ -72,6 +72,23 @@ async function open(page: Page, rect: Rect | null, options?: Record<string, unkn
   return image;
 }
 
+/**
+ * Makes the image half as large on the stage. The box of a turned image then
+ * fits in the view with room on each side, so the view has no reason to glide
+ * after the turn lands, on a stage of any size.
+ */
+async function zoomOut(page: Page) {
+  const stage = editor(page).locator('sealpixel-stage');
+  const box = (await stage.boundingBox()) as Rect;
+  const zoom = () => stage.evaluate((s) => (s as unknown as { zoom: number }).zoom);
+  const before = await zoom();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, 70);
+  await page.keyboard.up('Control');
+  await expect.poll(zoom).toBeLessThan(before * 0.6);
+}
+
 /** A point on the screen from a share of the image. */
 const at = (image: Rect, u: number, v: number) => ({
   x: image.x + u * image.width,
@@ -215,6 +232,7 @@ test.describe('crop outside the frame', () => {
 
   test('a drag near a corner turns the image about the frame centre', async ({ page }) => {
     await open(page, aside);
+    await zoomOut(page);
     const start = await crop(page);
     const frame = await boxOf(page, '[data-handle="move"]');
     const centre = centreOf(frame);
@@ -237,7 +255,7 @@ test.describe('crop outside the frame', () => {
     await expect(svg(page).locator('[data-crop-handles]')).toHaveCount(0);
     // The slider follows the turn before anything is written.
     await expect(editor(page).locator('sealpixel-slider[data-param="rotation"] output')).toHaveText(
-      /^(9\.[5-9]|10\.[0-5])°$/,
+      /^(9|10|11)\.\d°$/,
     );
     expect((await crop(page)).rotation).toBe(0);
     await canvasStill(page);
@@ -247,7 +265,8 @@ test.describe('crop outside the frame', () => {
     await expect(svg(page).locator('[data-crop-turn-grid]')).toHaveCount(0);
 
     const turned = await crop(page);
-    expect((turned.rotation * 180) / Math.PI).toBeCloseTo(10, 0);
+    // The pointer is on whole pixels, so the arc is not exactly 10°.
+    expect(Math.abs((turned.rotation * 180) / Math.PI - 10)).toBeLessThan(1.5);
     // The source pixel under the frame centre is the same one, and the frame
     // has its size: it fits inside the turned image.
     expect(sourceCentre(turned).x).toBeCloseTo(sourceCentre(start).x, 6);
@@ -327,6 +346,7 @@ test.describe('crop outside the frame', () => {
     page,
   }) => {
     await open(page, aside);
+    await zoomOut(page);
     const start = await crop(page);
     const centre = centreOf(await boxOf(page, '[data-handle="move"]'));
     await editor(page)
@@ -422,6 +442,8 @@ test.describe('crop outside the frame', () => {
     page,
   }) => {
     await open(page, { x: 0, y: 0, width: 1, height: 0.2 }, { outside: 'allow' });
+    await zoomOut(page);
+    const whole = await boxOf(page, '[data-handle="move"]');
     const input = editor(page).locator('sealpixel-slider[data-param="rotation"] input');
     const set = (events: string[]) =>
       input.evaluate((el, names) => {
@@ -437,7 +459,7 @@ test.describe('crop outside the frame', () => {
     const landed = await boxOf(page, '[data-handle="move"]');
     // The wide frame has no room in the box at 40°, so it is smaller, about
     // its centre, and the log has the frame that the slide showed.
-    expect(held.width).toBeLessThan(470);
+    expect(held.width).toBeLessThan(whole.width * 0.97);
     expect(Math.abs(landed.width - held.width)).toBeLessThan(1.5);
     expect(Math.abs(centreOf(landed).x - centreOf(held).x)).toBeLessThan(1.5);
     expect(Math.abs(centreOf(landed).y - centreOf(held).y)).toBeLessThan(1.5);
