@@ -3,6 +3,7 @@ import { CROP_DEFAULT_OPTIONS, type CropOptions, ORIGINAL_ASPECT } from '@sealpi
 import { html, nothing, svg } from 'lit';
 import { icons } from '../icons.js';
 import type { UiTool, UiToolContext } from '../tool.js';
+import { dragRect, keyDelta, moveRect, orientedAspect, type ResizeHandle } from './crop-drag.js';
 import { constrainDrag, quarterTurn, splitDegrees, straighten } from './crop-rotation.js';
 import { opId } from './finetune.js';
 import { toolState } from './instance-state.js';
@@ -17,7 +18,7 @@ interface CropDoc {
   aspect: number | null;
 }
 
-type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'move';
+type Handle = ResizeHandle | 'move';
 
 /**
  * While the crop tool is active the preview shows the whole rotated image
@@ -52,7 +53,16 @@ const EDGE_REACH = 6;
 /** Transient tool state, one per editor. */
 interface CropState {
   /** A handle drag; `keys` when the keys on a focused handle drive it. */
-  drag: { handle: Handle; start: Rect; sx: number; sy: number; live: Rect | null; keys?: boolean };
+  drag: {
+    handle: Handle;
+    start: Rect;
+    sx: number;
+    sy: number;
+    live: Rect | null;
+    keys?: boolean;
+    /** The ratio of the live rect: a corner drag can turn it from landscape to portrait. */
+    aspect: number | null;
+  };
   /**
    * The straightening the rotation slider showed last, in degrees. It breaks
    * the tie at exactly ±45°, where the split of the document's rotation into
@@ -80,6 +90,7 @@ const createCropState = (): CropState => ({
     sx: 0,
     sy: 0,
     live: null,
+    aspect: null,
   },
   shownFine: 0,
   gesture: false,
@@ -89,12 +100,90 @@ const createCropState = (): CropState => ({
 
 /** Writes a crop change of this tool to the log. */
 function write(ctx: UiToolContext, op: Parameters<UiToolContext['dispatch']>[0]): void {
-  toolState(ctx, createCropState).touched = true;
+  const crop = () =>
+    JSON.stringify((ctx.session.getDocument() as unknown as { crop: CropDoc }).crop);
+  const before = crop();
   ctx.dispatch(op);
+  // The plugin can refuse an op, and a visit that changed nothing moves nothing.
+  if (crop() !== before) toolState(ctx, createCropState).touched = true;
 }
 
 function isFull(r: Rect): boolean {
   return r.x < 1e-9 && r.y < 1e-9 && r.width > 1 - 1e-9 && r.height > 1 - 1e-9;
+}
+
+interface Mods {
+  shift: boolean;
+  alt: boolean;
+}
+
+/**
+ * Follows one pointer until it is released. Shift and Alt act the moment
+ * they change, without a pointer move. Escape ends the gesture as cancelled.
+ */
+function track(
+  e: PointerEvent,
+  on: { move: (x: number, y: number, mods: Mods) => void; end: (cancelled: boolean) => void },
+): void {
+  let x = e.clientX;
+  let y = e.clientY;
+  const mods: Mods = { shift: e.shiftKey, alt: e.altKey };
+  // A second finger on the stage is not this drag.
+  const own = (ev: PointerEvent) => ev.pointerId === e.pointerId;
+  const move = (ev: PointerEvent) => {
+    if (!own(ev)) return;
+    x = ev.clientX;
+    y = ev.clientY;
+    mods.shift = ev.shiftKey;
+    mods.alt = ev.altKey;
+    on.move(x, y, mods);
+  };
+  const key = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape') {
+      // The key ends the drag and nothing else, so no other listener gets it.
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.type === 'keydown') stop(true);
+    } else if (ev.key === 'Shift' || ev.key === 'Alt') {
+      // Alt alone opens the menu of the browser on some systems.
+      if (ev.key === 'Alt') ev.preventDefault();
+      mods.shift = ev.shiftKey;
+      mods.alt = ev.altKey;
+      on.move(x, y, mods);
+    }
+  };
+  const up = (ev: PointerEvent) => {
+    if (own(ev)) stop(false);
+  };
+  const cancel = (ev: PointerEvent) => {
+    if (own(ev)) stop(true);
+  };
+  // A release outside the window does not reach the page.
+  const blur = () => stop(true);
+  const stop = (cancelled: boolean) => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    window.removeEventListener('keydown', key, true);
+    window.removeEventListener('keyup', key, true);
+    window.removeEventListener('blur', blur);
+    on.end(cancelled);
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+  window.addEventListener('keydown', key, true);
+  window.addEventListener('keyup', key, true);
+  window.addEventListener('blur', blur);
+}
+
+/** True when the menu of this editor has the ratio in the other orientation too. */
+function offersTurned(aspect: number, options: CropOptions, original: number): boolean {
+  if (options.shape === 'circle') return false;
+  return options.aspects.some((a) => {
+    const value = a.value === ORIGINAL_ASPECT ? original : a.value;
+    return value !== null && Math.abs(value - 1 / aspect) < 1e-6;
+  });
 }
 
 export const cropTool: UiTool = {
@@ -254,6 +343,19 @@ export const cropTool: UiTool = {
     const cy = y + h / 2;
     const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
     const src = ctx.state.source;
+    const sa = W / H;
+    /** The smallest side of the frame: one screen pixel. */
+    const min = { x: u / W, y: u / H };
+    const point = (e: { clientX: number; clientY: number }) => {
+      const q = ctx.stage.toImage(e.clientX, e.clientY);
+      return { x: q.x / W, y: q.y / H };
+    };
+    /** The rect after a key step on a handle or on the frame. */
+    const keyRect = (base: Rect, handle: Handle, dx: number, dy: number) => {
+      if (handle === 'move') return moveRect(base, dx, dy);
+      const [kx, ky] = keyDelta(handle, dx, dy, doc.aspect, sa);
+      return dragRect(base, handle, kx, ky, doc.aspect, sa, { min, turn: false });
+    };
     const constrained = (apply: (dx: number, dy: number) => Rect, dx: number, dy: number) =>
       // At an angle the box is larger than the image; `forbid` keeps the
       // frame on the picture.
@@ -266,38 +368,58 @@ export const cropTool: UiTool = {
       e.stopPropagation();
       e.preventDefault();
       state.drawn = null;
-      const p = ctx.stage.toImage(e.clientX, e.clientY);
+      const p = point(e);
       drag.handle = handle;
       drag.start = doc.rect;
-      drag.sx = p.x / W;
-      drag.sy = p.y / H;
+      drag.sx = p.x;
+      drag.sy = p.y;
       drag.live = doc.rect;
       drag.keys = false;
+      drag.aspect = doc.aspect;
       state.gesture = true;
       ctx.refresh();
-      const move = (ev: PointerEvent) => {
-        const q = ctx.stage.toImage(ev.clientX, ev.clientY);
-        drag.live = constrained(
-          (dx, dy) => applyDrag(drag.start, handle, dx, dy, doc.aspect, W / H),
-          q.x / W - drag.sx,
-          q.y / H - drag.sy,
-        );
-        ctx.refresh();
-      };
-      const up = () => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-        window.removeEventListener('pointercancel', up);
-        const final = drag.live;
-        drag.live = null;
-        state.gesture = false;
-        if (final && !sameRect(final, doc.rect))
-          write(ctx, { type: 'crop.set', id: opId(), rect: final });
-        ctx.refresh();
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', up);
+      const startRatio = (doc.rect.width * W) / (doc.rect.height * H);
+      const mayTurn =
+        doc.aspect !== null && offersTurned(doc.aspect, options, src ? src.width / src.height : 1);
+      track(e, {
+        move: (px, py, mods) => {
+          const q = point({ clientX: px, clientY: py });
+          const dx = q.x - drag.sx;
+          const dy = q.y - drag.sy;
+          if (handle === 'move') {
+            drag.live = constrained((ddx, ddy) => moveRect(drag.start, ddx, ddy), dx, dy);
+          } else {
+            // With no ratio set, Shift holds the ratio that the frame has.
+            let aspect = doc.aspect ?? (mods.shift ? startRatio : null);
+            if (doc.aspect !== null && mayTurn) {
+              aspect = orientedAspect(drag.start, handle, dx, dy, doc.aspect, sa, mods.alt);
+              drag.aspect = aspect;
+            }
+            drag.live = constrained(
+              (ddx, ddy) =>
+                dragRect(drag.start, handle, ddx, ddy, aspect, sa, { centre: mods.alt, min }),
+              dx,
+              dy,
+            );
+          }
+          ctx.refresh();
+        },
+        end: (cancelled) => {
+          const final = drag.live;
+          const aspect = drag.aspect;
+          drag.live = null;
+          state.gesture = false;
+          if (!cancelled && final && !nearRect(final, doc.rect)) {
+            write(ctx, {
+              type: 'crop.set',
+              id: opId(),
+              rect: final,
+              ...(aspect === doc.aspect ? {} : { aspect }),
+            });
+          }
+          ctx.refresh();
+        },
+      });
     };
     // The keys on a focused handle or on the frame drive the same live rect as
     // a pointer drag, and the release writes one crop.set.
@@ -306,7 +428,7 @@ export const cropTool: UiTool = {
       const final = drag.live;
       drag.live = null;
       drag.keys = false;
-      if (final && !sameRect(final, doc.rect)) {
+      if (final && !nearRect(final, doc.rect)) {
         write(ctx, { type: 'crop.set', id: opId(), rect: final });
         const size = cropSize(final, doc.rotation, ctx.state.source);
         if (size) announce(target, ctx.t('stage.size', size));
@@ -321,11 +443,7 @@ export const cropTool: UiTool = {
           state.drawn = null;
           const base = drag.live ?? doc.rect;
           drag.keys = true;
-          drag.live = constrained(
-            (ddx, ddy) => applyDrag(base, handle, ddx, ddy, doc.aspect, W / H),
-            dx,
-            dy,
-          );
+          drag.live = constrained((ddx, ddy) => keyRect(base, handle, ddx, ddy), dx, dy);
           ctx.refresh();
         },
         commit: (e) => commitKeys(e.target as Element),
@@ -372,9 +490,13 @@ export const cropTool: UiTool = {
     const arm = Math.min(HANDLE_LENGTH * u, w / 2, h / 2) + t;
     const bar = EDGE_HANDLE_LENGTH * u;
     // What takes the pointer: a square at each corner and a strip along each
-    // edge between them. The corners leave the middle third of a small frame
+    // edge between them. The corners leave the middle half of a small frame
     // to the edges and to the move.
-    const grab = Math.min(HANDLE_LENGTH * u, w / 3, h / 3);
+    const grab = Math.min(HANDLE_LENGTH * u, w / 4, h / 4);
+    // How far an edge reaches into the frame. The middle of a small frame
+    // stays free, so the frame can still be moved.
+    const inX = Math.min(reach, w / 4);
+    const inY = Math.min(reach, h / 4);
     const corner = (id: Handle, sx: -1 | 1, sy: -1 | 1) => {
       const vx = sx < 0 ? leftX : rightX;
       const hy = sy < 0 ? topY : bottomY;
@@ -397,28 +519,28 @@ export const cropTool: UiTool = {
       {
         id: 'n',
         edge: true,
-        hit: `M${x + grab} ${y - reach}h${along}v${2 * reach}h${-along}Z`,
+        hit: `M${x + grab} ${y - reach}h${along}v${reach + inY}h${-along}Z`,
         shape: `M${cx - bar / 2} ${topY}h${bar}v${t}h${-bar}Z`,
       },
       corner('ne', 1, -1),
       {
         id: 'e',
         edge: true,
-        hit: `M${X - reach} ${y + grab}h${2 * reach}v${down}h${-2 * reach}Z`,
+        hit: `M${X - inX} ${y + grab}h${inX + reach}v${down}h${-inX - reach}Z`,
         shape: `M${rightX} ${cy - bar / 2}h${t}v${bar}h${-t}Z`,
       },
       corner('se', 1, 1),
       {
         id: 's',
         edge: true,
-        hit: `M${x + grab} ${Y - reach}h${along}v${2 * reach}h${-along}Z`,
+        hit: `M${x + grab} ${Y - inY}h${along}v${inY + reach}h${-along}Z`,
         shape: `M${cx - bar / 2} ${bottomY}h${bar}v${t}h${-bar}Z`,
       },
       corner('sw', -1, 1),
       {
         id: 'w',
         edge: true,
-        hit: `M${x - reach} ${y + grab}h${2 * reach}v${down}h${-2 * reach}Z`,
+        hit: `M${x - reach} ${y + grab}h${reach + inX}v${down}h${-reach - inX}Z`,
         shape: `M${leftX} ${cy - bar / 2}h${t}v${bar}h${-t}Z`,
       },
     ];
@@ -504,75 +626,32 @@ function cropSize(
   const sin = Math.abs(Math.sin(rotation));
   const cos = Math.abs(Math.cos(rotation));
   return {
-    width: Math.round(rect.width * (src.width * cos + src.height * sin)),
-    height: Math.round(rect.height * (src.width * sin + src.height * cos)),
+    // The render gives at least one pixel on a side.
+    width: Math.max(1, Math.round(rect.width * (src.width * cos + src.height * sin))),
+    height: Math.max(1, Math.round(rect.height * (src.width * sin + src.height * cos))),
   };
 }
 
-function sameRect(a: Rect, b: Rect): boolean {
-  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+/** The same rect but for rounding: a drag back to its start is no change. */
+function nearRect(a: Rect, b: Rect): boolean {
+  const near = (p: number, q: number) => Math.abs(p - q) < 1e-9;
+  return near(a.x, b.x) && near(a.y, b.y) && near(a.width, b.width) && near(a.height, b.height);
 }
-
-const MIN = 0.02;
 
 /**
- * Applies a normalised drag delta to `start`. `aspect` is width/height in
- * output pixels; `stageAspect` converts it into normalised units.
+ * The frame for a ratio picked in the menu: the top-left corner and the width
+ * stay, and a frame that no longer fits moves in or shrinks.
  */
-export function applyDrag(
-  start: Rect,
-  handle: Handle,
-  dx: number,
-  dy: number,
-  aspect: number | null,
-  stageAspect: number,
-): Rect {
-  if (handle === 'move') {
-    return {
-      ...start,
-      x: clamp(start.x + dx, 0, 1 - start.width),
-      y: clamp(start.y + dy, 0, 1 - start.height),
-    };
-  }
-  let x0 = start.x;
-  let y0 = start.y;
-  let x1 = start.x + start.width;
-  let y1 = start.y + start.height;
-  if (handle.includes('w')) x0 = clamp(x0 + dx, 0, x1 - MIN);
-  if (handle.includes('e')) x1 = clamp(x1 + dx, x0 + MIN, 1);
-  if (handle.includes('n')) y0 = clamp(y0 + dy, 0, y1 - MIN);
-  if (handle.includes('s')) y1 = clamp(y1 + dy, y0 + MIN, 1);
-  let rect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-  if (aspect !== null) {
-    // normalised height for a given normalised width under this aspect
-    const ratio = aspect / stageAspect; // width_n / height_n
-    const anchorRight = handle.includes('w');
-    const anchorBottom = handle.includes('n');
-    const horizontal = handle === 'e' || handle === 'w';
-    let w = rect.width;
-    let h = rect.height;
-    if (horizontal || (!['n', 's'].includes(handle) && Math.abs(dx) >= Math.abs(dy))) h = w / ratio;
-    else w = h * ratio;
-    // keep inside bounds
-    if (w > 1) {
-      w = 1;
-      h = w / ratio;
-    }
-    if (h > 1) {
-      h = 1;
-      w = h * ratio;
-    }
-    const nx = anchorRight ? x1 - w : x0;
-    const ny = anchorBottom ? y1 - h : y0;
-    rect = { x: clamp(nx, 0, 1 - w), y: clamp(ny, 0, 1 - h), width: w, height: h };
-  }
-  return rect;
-}
-
 function fitAspect(rect: Rect, aspect: number, ctx: UiToolContext): Rect {
   const { width: W, height: H } = ctx.stage;
-  const stageAspect = W && H ? W / H : 1;
-  return applyDrag({ ...rect }, 'se', 0, 0, aspect, stageAspect);
+  const ratio = aspect / (W && H ? W / H : 1);
+  let w = Math.min(rect.width, 1);
+  let h = w / ratio;
+  if (h > 1) {
+    h = 1;
+    w = h * ratio;
+  }
+  return { x: clamp(rect.x, 0, 1 - w), y: clamp(rect.y, 0, 1 - h), width: w, height: h };
 }
 
 /**

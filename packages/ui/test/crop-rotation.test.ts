@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrag } from '../src/tools/crop.js';
+import { dragRect, moveRect } from '../src/tools/crop-drag.js';
 import {
   constrainDrag,
   insideImage,
@@ -144,8 +144,8 @@ describe('constrainDrag', () => {
   const start = { x: 0.3, y: 0.3, width: 0.3, height: 0.3 };
   const angle = deg(30);
   const stageAspect = rotatedBox(image, angle).width / rotatedBox(image, angle).height;
-  const apply = (dx: number, dy: number) => applyDrag(start, 'se', dx, dy, null, stageAspect);
-  const moveBy = (dx: number, dy: number) => applyDrag(start, 'move', dx, dy, null, stageAspect);
+  const apply = (dx: number, dy: number) => dragRect(start, 'se', dx, dy, null, stageAspect);
+  const moveBy = (dx: number, dy: number) => moveRect(start, dx, dy);
 
   it('is the free drag while it stays inside', () => {
     expect(constrainDrag(apply, 0.05, 0.05, angle, image)).toEqual(apply(0.05, 0.05));
@@ -172,12 +172,12 @@ describe('constrainDrag', () => {
 
   it('does not hold back a frame that starts outside', () => {
     const out = { x: 0, y: 0, width: 0.2, height: 0.2 };
-    const applyOut = (dx: number, dy: number) => applyDrag(out, 'move', dx, dy, null, stageAspect);
+    const applyOut = (dx: number, dy: number) => moveRect(out, dx, dy);
     expect(constrainDrag(applyOut, 0.3, 0.3, angle, image)).toEqual(applyOut(0.3, 0.3));
   });
 
   it('changes nothing at 0°, where the box is the image', () => {
-    const flat = (dx: number, dy: number) => applyDrag(start, 'se', dx, dy, null, 1.5);
+    const flat = (dx: number, dy: number) => dragRect(start, 'se', dx, dy, null, 1.5);
     // Margin 0: the tool never calls this at 0°, where the box is the image.
     expect(constrainDrag(flat, 0.7, 0.7, 0, image, 0)).toEqual(flat(0.7, 0.7));
   });
