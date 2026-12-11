@@ -1,20 +1,22 @@
-import type { EditLog, Rect } from '@sealpixel/core';
+import type { Rect } from '@sealpixel/core';
 import { REDACT_DEFAULT_OPTIONS, type RedactMode, type RedactOptions } from '@sealpixel/plugins';
 import { html, nothing, svg } from 'lit';
 import { icons } from '../icons.js';
 import type { UiTool, UiToolContext } from '../tool.js';
-import { type CropLike, cropBox, cropClipPath } from './crop-mask.js';
+import { beforeCrop, type CropLike, cropBox, cropClipPath } from './crop-mask.js';
 import { deleteHandle, pointsBox, toPx } from './delete-handle.js';
 import { opId } from './finetune.js';
 import { toolState } from './instance-state.js';
 import {
   announce,
+  dragBox,
   elementKeys,
   focusEditor,
   focusWhen,
   type KeptAngle,
   newShapeBox,
   octagonIn,
+  screenCorners,
   sliderAngle,
   sliderKeys,
   viewOf,
@@ -48,18 +50,6 @@ interface RedactDoc {
  */
 export function newRegionMode(options: RedactOptions, picked: RedactMode | null): RedactMode {
   return picked !== null && options.modes.includes(picked) ? picked : options.defaultMode;
-}
-
-/** Redact coordinates live in image space: show the image before crop and resize. */
-function beforeCrop(log: EditLog): EditLog {
-  return {
-    ...log,
-    ops: [
-      ...log.ops,
-      { type: 'crop.reset', id: '__sealpixel_preview_crop__' },
-      { type: 'resize.clear', id: '__sealpixel_preview_resize__' },
-    ],
-  };
 }
 
 /** Transient tool state, one per editor: draw mode, defaults for new regions, in-progress shape. */
@@ -315,9 +305,15 @@ export const redactTool: UiTool = {
       add(
         state.shape === 'path'
           ? { kind: 'path', points: octagonIn(box) }
-          : { kind: state.shape, rect: box },
+          : drawn(state.shape, ...screenCorners(box, ctx.stage)),
       );
       ctx.refresh();
+    };
+    // A new rect or ellipse is straight on screen: on a stage that shows the
+    // image turned by the crop, it gets the rotation that makes it so.
+    const drawn = (kind: 'rect' | 'ellipse', a: [number, number], b: [number, number]) => {
+      const { rect, rotation } = dragBox(a, b, ctx.stage);
+      return { kind, rect, ...(rotation ? { rotation } : {}) };
     };
     const down = (e: PointerEvent) => {
       if ((e.target as Element).hasAttribute('data-region')) return;
@@ -353,12 +349,8 @@ export const redactTool: UiTool = {
         if (!d) return;
         let region: Region | null = null;
         if (state.shape === 'rect' || state.shape === 'ellipse') {
-          const x = Math.min(d.start[0], d.current[0]);
-          const y = Math.min(d.start[1], d.current[1]);
-          const width = Math.abs(d.current[0] - d.start[0]);
-          const height = Math.abs(d.current[1] - d.start[1]);
-          if (width > 0.01 && height > 0.01)
-            region = { kind: state.shape, rect: { x, y, width, height } };
+          const next = drawn(state.shape, d.start, d.current);
+          if (next.rect.width > 0.01 && next.rect.height > 0.01) region = next;
         } else if (d.points.length >= 3) {
           region = { kind: 'path', points: d.points };
         }
@@ -656,16 +648,14 @@ export const redactTool: UiTool = {
     const drawing = state.drawing;
     let live = svg``;
     if (drawing) {
-      if (state.shape === 'ellipse') {
-        const x = Math.min(drawing.start[0], drawing.current[0]) * W;
-        const y = Math.min(drawing.start[1], drawing.current[1]) * H;
-        const rx = (Math.abs(drawing.current[0] - drawing.start[0]) * W) / 2;
-        const ry = (Math.abs(drawing.current[1] - drawing.start[1]) * H) / 2;
-        live = svg`<ellipse cx=${x + rx} cy=${y + ry} rx=${rx} ry=${ry} fill="rgba(91,141,239,0.2)" stroke="var(--sealpixel-color-accent)" stroke-width=${sw} />`;
-      } else if (state.shape === 'rect') {
-        const x = Math.min(drawing.start[0], drawing.current[0]) * W;
-        const y = Math.min(drawing.start[1], drawing.current[1]) * H;
-        live = svg`<rect x=${x} y=${y} width=${Math.abs(drawing.current[0] - drawing.start[0]) * W} height=${Math.abs(drawing.current[1] - drawing.start[1]) * H} fill="rgba(91,141,239,0.2)" stroke="var(--sealpixel-color-accent)" stroke-width=${sw} />`;
+      if (state.shape === 'ellipse' || state.shape === 'rect') {
+        const region = drawn(state.shape, drawing.start, drawing.current);
+        const { x, y, width, height } = toPx(region.rect, W, H);
+        const turn = turnOf(region, W, H);
+        live =
+          state.shape === 'ellipse'
+            ? svg`<ellipse cx=${x + width / 2} cy=${y + height / 2} rx=${width / 2} ry=${height / 2} transform=${turn} fill="rgba(91,141,239,0.2)" stroke="var(--sealpixel-color-accent)" stroke-width=${sw} />`
+            : svg`<rect x=${x} y=${y} width=${width} height=${height} transform=${turn} fill="rgba(91,141,239,0.2)" stroke="var(--sealpixel-color-accent)" stroke-width=${sw} />`;
       } else {
         const d = drawing.points
           .map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0] * W} ${p[1] * H}`)

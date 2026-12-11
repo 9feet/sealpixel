@@ -17,6 +17,16 @@ export interface StageInfo {
   geometry: Geometry | null;
   /** Converts a client (viewport) point into preview image pixels. */
   toImage: (clientX: number, clientY: number) => { x: number; y: number };
+  /**
+   * The angle that the x axis of the screen has in the preview, in radians.
+   * It is not zero when a tool shows the image before the crop and the crop
+   * has a turn or a flip: the stage then turns the preview, so the picture
+   * has the orientation of the output. A box with this rotation has its
+   * sides along the screen axes.
+   */
+  axis: number;
+  /** A vector on the screen as the vector it is in the preview. The length stays. */
+  vector: (dx: number, dy: number) => [number, number];
 }
 
 export interface UiToolContext {

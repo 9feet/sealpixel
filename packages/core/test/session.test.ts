@@ -268,6 +268,18 @@ describe('EditorSession load failures', () => {
   });
 });
 
+describe('EditorSession preview transform', () => {
+  it('gives back the transform that was set', () => {
+    const { session } = make();
+    expect(session.getPreviewTransform()).toBeNull();
+    const transform = (log: EditLog) => log;
+    session.setPreviewTransform(transform);
+    expect(session.getPreviewTransform()).toBe(transform);
+    session.setPreviewTransform(null);
+    expect(session.getPreviewTransform()).toBeNull();
+  });
+});
+
 describe('EditorSession dispose', () => {
   it('settles a pending whenIdle', async () => {
     const { session } = make({ preview: { debounceMs: 50 } });

@@ -74,3 +74,53 @@ export function previewToSource(g: Geometry): Affine {
   const k = 1 / (g.scale || 1);
   return compose([k, 0, 0, k, 0, 0], m);
 }
+
+/** How the stage turns a preview so that it has the orientation of the output. */
+export interface ViewTurn {
+  /** Preview pixels to the pixels of the box around the turned preview. */
+  toBox: Affine;
+  /** The size of that box, in preview pixels. */
+  width: number;
+  height: number;
+  /** The angle that the x axis of the screen has in the preview, in radians. */
+  axis: number;
+  /** True when the turn has a flip. */
+  mirrored: boolean;
+}
+
+/**
+ * The turn and the flip between a preview that a tool shows in place of the
+ * output (for example the image before the crop) and the output itself. The
+ * stage applies it, so that the picture has the same orientation in every
+ * tool. Null when the two have the same orientation.
+ */
+export function viewTurn(output: Geometry, view: Geometry, w: number, h: number): ViewTurn | null {
+  if (output === view || !w || !h) return null;
+  const m = compose(invert(previewToSource(output)), previewToSource(view));
+  const mirrored = m[0] * m[3] - m[1] * m[2] < 0;
+  const angle = Math.atan2(m[1], m[0]);
+  if (!mirrored && Math.abs(angle) < 1e-6) return null;
+  // A quarter turn gives a box of whole pixels.
+  const round = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) : v);
+  const cos = round(Math.cos(angle));
+  const sin = round(Math.sin(angle));
+  const s = mirrored ? -1 : 1;
+  const xs = [0, cos * w, -s * sin * h, cos * w - s * sin * h];
+  const ys = [0, sin * w, s * cos * h, sin * w + s * cos * h];
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  return {
+    toBox: [cos, sin, -s * sin, s * cos, -x0, -y0],
+    width: Math.max(...xs) - x0,
+    height: Math.max(...ys) - y0,
+    axis: Math.atan2(-s * sin, cos),
+    mirrored,
+  };
+}
+
+/** A vector on the screen as the vector it is in the preview. The length stays. */
+export function screenVector(turn: ViewTurn | null, dx: number, dy: number): [number, number] {
+  if (!turn) return [dx, dy];
+  const [a, b, c, d] = invert([turn.toBox[0], turn.toBox[1], turn.toBox[2], turn.toBox[3], 0, 0]);
+  return [a * dx + c * dy, b * dx + d * dy];
+}

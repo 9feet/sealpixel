@@ -1,20 +1,22 @@
-import type { Color, EditLog, Rect } from '@sealpixel/core';
+import type { Color, Rect } from '@sealpixel/core';
 import { ANNOTATE_DEFAULT_OPTIONS, type AnnotateOptions, colorFromHex } from '@sealpixel/plugins';
 import { html, nothing, type SVGTemplateResult, svg } from 'lit';
 import { icons } from '../icons.js';
 import type { UiTool, UiToolContext } from '../tool.js';
-import { type CropLike, cropBox, cropClipPath } from './crop-mask.js';
+import { beforeCrop, type CropLike, cropBox, cropClipPath } from './crop-mask.js';
 import { deleteHandle, pointsBox, toPx } from './delete-handle.js';
 import { opId } from './finetune.js';
 import { toolState } from './instance-state.js';
 import {
   announce,
+  dragBox,
   elementKeys,
   focusEditor,
   focusWhen,
   type KeptAngle,
   newShapeBox,
   octagonIn,
+  screenCorners,
   sliderAngle,
   sliderKeys,
   viewOf,
@@ -82,18 +84,6 @@ interface AnnotateDoc {
 
 type Kind = Shape['kind'];
 const KINDS: Kind[] = ['rect', 'ellipse', 'line', 'arrow', 'path', 'text'];
-
-/** Annotate coordinates live in image space: show the image before crop and resize. */
-function beforeCrop(log: EditLog): EditLog {
-  return {
-    ...log,
-    ops: [
-      ...log.ops,
-      { type: 'crop.reset', id: '__sealpixel_preview_crop__' },
-      { type: 'resize.clear', id: '__sealpixel_preview_resize__' },
-    ],
-  };
-}
 
 interface AnnotateState {
   kind: Kind;
@@ -369,10 +359,11 @@ export const annotateTool: UiTool = {
         cropBox(crop, W, H),
       );
       const points = octagonIn(box);
+      const [start, current] = screenCorners(box, ctx.stage);
       const shape = shapeFromDrawing(
         {
-          start: [box.x, box.y],
-          current: [box.x + box.width, box.y + box.height],
+          start,
+          current,
           points: [...points, points[0] as Point],
         },
         state.kind,
@@ -889,18 +880,24 @@ function shapeFromDrawing(
 ): Shape | null {
   const state = toolState(ctx, createAnnotateState);
   const stroke = { color: state.stroke, width: state.width };
-  const x = Math.min(d.start[0], d.current[0]);
-  const y = Math.min(d.start[1], d.current[1]);
-  const width = Math.abs(d.current[0] - d.start[0]);
-  const height = Math.abs(d.current[1] - d.start[1]);
-  const tooSmall = width < 0.005 && height < 0.005;
+  // A new box is straight on screen: on a stage that shows the image turned
+  // by the crop, it gets the rotation that makes it so.
+  // Where the options permit no turned shape, the box is along the image axes.
+  const turns = (ctx.options<AnnotateOptions>('annotate') ?? ANNOTATE_DEFAULT_OPTIONS).transform;
+  const stage = turns ? ctx.stage : { width: ctx.stage.width, height: ctx.stage.height, zoom: 1 };
+  const box = (min?: { width: number; height: number }, upright = false) => {
+    const { rect, rotation } = dragBox(d.start, d.current, stage, min, upright);
+    return { rect, ...(rotation ? { rotation } : {}) };
+  };
+  const tooSmall =
+    Math.abs(d.current[0] - d.start[0]) < 0.005 && Math.abs(d.current[1] - d.start[1]) < 0.005;
   switch (kind) {
     case 'rect':
       return tooSmall
         ? null
         : {
             kind: 'rect',
-            rect: { x, y, width, height },
+            ...box(),
             stroke,
             ...(state.fill ? { fill: state.fill } : {}),
           };
@@ -909,7 +906,7 @@ function shapeFromDrawing(
         ? null
         : {
             kind: 'ellipse',
-            rect: { x, y, width, height },
+            ...box(),
             stroke,
             ...(state.fill ? { fill: state.fill } : {}),
           };
@@ -929,7 +926,8 @@ function shapeFromDrawing(
       );
       return {
         kind: 'text',
-        rect: { x, y, width: Math.max(width, 0.3), height: Math.max(height, 0.1) },
+        // Text has a top: it keeps the full angle, so it reads upright.
+        ...box({ width: 0.3, height: 0.1 }, true),
         text: options.defaultText || ctx.t('annotate.defaultText'),
         // The first font is the default, as the options document it.
         font: options.fonts[0]?.id ?? 'font.roboto',

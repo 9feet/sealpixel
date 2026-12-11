@@ -1,4 +1,4 @@
-import { type EditLog, type Rect, SealpixelError } from '@sealpixel/core';
+import { type Rect, SealpixelError } from '@sealpixel/core';
 import {
   ASSIST_DEFAULT_OPTIONS,
   type AssistOptions,
@@ -16,7 +16,7 @@ import {
 import { html, nothing, svg } from 'lit';
 import { icons } from '../icons.js';
 import type { UiTool, UiToolContext } from '../tool.js';
-import { type CropLike, cropClipPath } from './crop-mask.js';
+import { beforeCrop, type CropLike, cropClipPath } from './crop-mask.js';
 import { opId } from './finetune.js';
 import { CHECK_PATH, CROSS_PATH, handleRow } from './handles.js';
 
@@ -308,18 +308,6 @@ function raceAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
     signal.addEventListener('abort', onAbort, { once: true });
     promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
   });
-}
-
-/** Redact coordinates live in image space: show the image before crop and resize. */
-function beforeCrop(log: EditLog): EditLog {
-  return {
-    ...log,
-    ops: [
-      ...log.ops,
-      { type: 'crop.reset', id: '__sealpixel_preview_crop__' },
-      { type: 'resize.clear', id: '__sealpixel_preview_resize__' },
-    ],
-  };
 }
 
 function clipToCrop(ctx: UiToolContext): void {

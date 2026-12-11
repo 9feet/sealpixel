@@ -137,6 +137,12 @@ export interface EditorSession {
    */
   setPreviewTransform(transform: ((log: EditLog) => EditLog) | null): void;
   /**
+   * The transform that `setPreviewTransform` set, or null. Two tools that set
+   * the same function show the same view, so a host can tell whether a change
+   * of tool changes what the preview shows.
+   */
+  getPreviewTransform(): ((log: EditLog) => EditLog) | null;
+  /**
    * Renders a working-copy-sized image from the current log, transformed, and returns
    * it without touching the stage, the state or the history. Tools use it to
    * show what an edit the user has not made yet would look like: the filter
@@ -625,6 +631,10 @@ export function createEditorSession(options: SessionOptions): EditorSession {
     },
 
     renderDetached,
+    getPreviewTransform() {
+      return previewTransform;
+    },
+
     setPreviewTransform(transform) {
       previewTransform = transform;
       set({ version: state.version + 1 });
