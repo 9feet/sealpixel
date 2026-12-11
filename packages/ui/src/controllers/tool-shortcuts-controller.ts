@@ -109,6 +109,8 @@ export class ToolShortcutsController implements ReactiveController {
     this.host.addEventListener('pointerdown', this.onPointerDown, true);
     window.addEventListener('pointerup', this.onPointerEnd, true);
     window.addEventListener('pointercancel', this.onPointerEnd, true);
+    // A release outside the window does not reach the page.
+    window.addEventListener('blur', this.onPointerEnd);
   }
 
   hostDisconnected(): void {
@@ -117,10 +119,13 @@ export class ToolShortcutsController implements ReactiveController {
     this.host.removeEventListener('pointerdown', this.onPointerDown, true);
     window.removeEventListener('pointerup', this.onPointerEnd, true);
     window.removeEventListener('pointercancel', this.onPointerEnd, true);
+    window.removeEventListener('blur', this.onPointerEnd);
     this.pointerDown = false;
   }
 
-  private onPointerDown = () => {
+  private onPointerDown = (e: PointerEvent) => {
+    // Another mouse button opens a menu, and its release can stay away.
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     this.pointerDown = true;
   };
 

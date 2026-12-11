@@ -152,4 +152,19 @@ test.describe('tool shortcuts', () => {
     await page.keyboard.press('Enter');
     await expect.poll(() => activeTool(page)).toBe('filter');
   });
+
+  test('Enter leaves the tool after a right mouse button press with no release', async ({
+    page,
+  }) => {
+    await loadFixture(page);
+    await pick(page, 'filter');
+    await pick(page, 'crop');
+    const { x, y } = await handleCentre(page);
+    await page.mouse.move(x - 60, y - 60);
+    // A context menu can take the release, so the test sends none.
+    await page.mouse.down({ button: 'right' });
+    await page.keyboard.press('Enter');
+    await expect.poll(() => activeTool(page)).toBe('filter');
+    await page.mouse.up({ button: 'right' });
+  });
 });
