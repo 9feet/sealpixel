@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dragRect, keyDelta, moveRect, orientedAspect } from '../src/tools/crop-drag.js';
+import {
+  dragRect,
+  keyDelta,
+  moveRect,
+  newFrame,
+  orientedAspect,
+  pulledAspect,
+} from '../src/tools/crop-drag.js';
 
 const full = { x: 0, y: 0, width: 1, height: 1 };
 const mid = { x: 0.2, y: 0.2, width: 0.6, height: 0.6 };
@@ -214,5 +221,34 @@ describe('dragRect for a key step', () => {
     for (let i = 0; i < 4; i++)
       r = dragRect(r, 'nw', 0.04, 0.04, null, SA, { min: 0.01, turn: false });
     close(r, { x: 0.2, y: 0.2, width: 0.01, height: 0.01 });
+  });
+});
+
+describe('newFrame', () => {
+  it('runs from the press to the pointer, in each direction', () => {
+    close(newFrame(0.2, 0.3, 0.6, 0.8, null, SA), { x: 0.2, y: 0.3, width: 0.4, height: 0.5 });
+    close(newFrame(0.6, 0.8, 0.2, 0.3, null, SA), { x: 0.2, y: 0.3, width: 0.4, height: 0.5 });
+  });
+
+  it('puts a press outside the stage on its edge, and stops there', () => {
+    close(newFrame(-0.2, 0.5, 0.3, 1.4, null, SA), { x: 0, y: 0.5, width: 0.3, height: 0.5 });
+  });
+
+  it('holds a ratio, and the longer pull gives the size', () => {
+    // A square of 0.3 of the height is 0.2 of the width of this stage.
+    close(newFrame(0.1, 0.1, 0.15, 0.4, 1, SA), { x: 0.1, y: 0.1, width: 0.2, height: 0.3 });
+  });
+
+  it('is at least the smallest side', () => {
+    const r = newFrame(0.5, 0.5, 0.5, 0.5, null, SA, { x: 0.01, y: 0.02 });
+    expect(r.width).toBeCloseTo(0.01, 9);
+    expect(r.height).toBeCloseTo(0.02, 9);
+  });
+});
+
+describe('pulledAspect', () => {
+  it('gives landscape for a pull that is wider than tall in pixels, and portrait otherwise', () => {
+    expect(pulledAspect(0.3, 0.3, 2 / 3, SA)).toBeCloseTo(3 / 2, 9);
+    expect(pulledAspect(-0.1, 0.3, 3 / 2, SA)).toBeCloseTo(2 / 3, 9);
   });
 });

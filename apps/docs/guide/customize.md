@@ -52,6 +52,7 @@ sealpixel-editor {
   --sealpixel-crop-mask-opacity: 0.5;
   --sealpixel-crop-handle: rgba(255, 255, 255, 0.78); /* corner handles and edge bars */
   --sealpixel-crop-grid: #fff;            /* rule of thirds during a drag */
+  --sealpixel-crop-turn-grid: #5fbf55;    /* straight lines during a turn */
   --sealpixel-crop-label-bg: #2d2d2d;     /* size labels at the frame */
   --sealpixel-crop-label-border: #9ea2a3;
   --sealpixel-crop-label-fg: #e0924a;

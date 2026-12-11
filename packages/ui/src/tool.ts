@@ -33,7 +33,19 @@ export interface UiToolContext {
    * the current zoom, and keeps that zoom when the turned preview lands, so
    * the render lands where the hint already is instead of jumping.
    */
-  hint: (hint: { filter?: string; transform?: string; rotate?: number } | null) => void;
+  hint: (
+    hint: {
+      filter?: string;
+      transform?: string;
+      rotate?: number;
+      /**
+       * The point that a `rotate` turns about, in preview pixels. That point
+       * of the image stays where it is on the stage when the render lands.
+       * Without it, the turn is about the centre of the preview.
+       */
+      pivot?: { x: number; y: number };
+    } | null,
+  ) => void;
   /** Ask the host to re-render (for transient tool state). */
   refresh: () => void;
   /**

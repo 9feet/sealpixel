@@ -106,9 +106,14 @@ export function dragRect(
   stageAspect: number,
   options: DragOptions = {},
 ): Rect {
-  // A division by the ratio can leave a side a rounding error outside the
-  // stage, and the edit log takes no rect that starts below 0.
-  const r = resized(start, handle, dx, dy, aspect, stageAspect, options);
+  return onStage(resized(start, handle, dx, dy, aspect, stageAspect, options));
+}
+
+/**
+ * A division by the ratio can leave a side a rounding error outside the
+ * stage, and the edit log takes no rect that starts below 0.
+ */
+function onStage(r: Rect): Rect {
   const x = clamp(r.x, 0, 1);
   const y = clamp(r.y, 0, 1);
   return { x, y, width: Math.min(r.width, 1 - x), height: Math.min(r.height, 1 - y) };
@@ -203,8 +208,39 @@ export function orientedAspect(
   const fy = centre ? start.y + start.height / 2 : hy < 0 ? y1 : start.y;
   const mx = (hx < 0 ? start.x : x1) + dx;
   const my = (hy < 0 ? start.y : y1) + dy;
-  const landscape = Math.abs(mx - fx) * stageAspect >= Math.abs(my - fy);
+  return pulledAspect(mx - fx, my - fy, aspect, stageAspect);
+}
+
+/**
+ * The ratio in the orientation of a pull: wider than tall in pixels gives
+ * landscape.
+ */
+export function pulledAspect(dx: number, dy: number, aspect: number, stageAspect: number): number {
+  const landscape = Math.abs(dx) * stageAspect >= Math.abs(dy);
   return landscape ? Math.max(aspect, 1 / aspect) : Math.min(aspect, 1 / aspect);
+}
+
+/**
+ * A new frame from the point where the pointer went down to the point where
+ * it is. The first point is put on the stage. With a ratio, the longer pull
+ * gives the size.
+ */
+export function newFrame(
+  px: number,
+  py: number,
+  qx: number,
+  qy: number,
+  aspect: number | null,
+  stageAspect: number,
+  min: number | { x: number; y: number } = DEFAULT_MIN,
+): Rect {
+  const limits: Limits = {
+    minX: typeof min === 'number' ? min : min.x,
+    minY: typeof min === 'number' ? min : min.y,
+    turn: true,
+  };
+  const ratio = aspect === null ? null : aspect / stageAspect;
+  return onStage(fromAnchor(clamp(px, 0, 1), clamp(py, 0, 1), qx, qy, ratio, limits, 1, 1));
 }
 
 /**

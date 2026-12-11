@@ -5,12 +5,15 @@
  * to the image (the core sizes the output as rect × rotated box). Left alone,
  * a rect therefore covers more pixels the further the image is turned, and a
  * rect that touches the box's edge takes in area outside the turned image.
- * The two functions here decide the rect a change of angle should write, so
+ * The functions here decide the rect a change of angle should write, so
  * the log still gets a plain `crop.set` with `rect` and `rotation`:
  *
- * - `straighten`: the slider. The frame stays where it is on the stage and
- *   keeps its size in pixels while the image turns behind it; then it shrinks
- *   about its centre, aspect kept, until every corner is inside the image.
+ * - `turnAboutFrame`: the slider and a turn by a drag. The image turns about
+ *   the centre of the frame. The frame keeps its size in pixels; then it
+ *   shrinks about its centre, aspect kept, until every corner is inside the
+ *   image.
+ *   Where the frame may leave the image, it shrinks only when the box of the
+ *   turned image has no room for it.
  * - `quarterTurn`: the ±90° buttons. The crop turns with the image, so the
  *   output is the previous output turned by a quarter.
  *
@@ -30,14 +33,25 @@ export function rotatedBox(size: Size, angle: number): Size {
   return { width: size.width * c + size.height * s, height: size.width * s + size.height * c };
 }
 
+/** True for a whole number of quarter turns: the box is the image then. */
+export function isStraight(angle: number): boolean {
+  return Math.abs(Math.sin(2 * angle)) < 1e-9;
+}
+
 /**
- * The rect for a new angle: same frame on the stage, same size in pixels,
- * then — with `constrain` — fitted inside the turned image. `image` is the
- * source size in pixels; `margin` keeps the frame that far inside the image
- * edge, in pixels, so the anti-aliased border of the turned image never
- * enters the output.
+ * The rect for a new angle when the image turns about the centre of the
+ * frame: the source pixel under the frame centre stays there, and the frame
+ * keeps its size in pixels. With `constrain` the frame then shrinks about its
+ * centre until it lies inside the turned image, `margin` pixels in. An image
+ * that is not at an angle has no anti-aliased border, so it needs no margin
+ * and the frame can be the whole image again. Without `constrain` the frame
+ * shrinks about its centre only as far as the box of the turned image needs,
+ * because the edit log takes no rect outside the box.
+ *
+ * A caller that keeps the rect from before a run of turns, and starts each
+ * turn from it, gets the old size back when the angle returns.
  */
-export function straighten(
+export function turnAboutFrame(
   rect: Rect,
   from: number,
   to: number,
@@ -47,19 +61,64 @@ export function straighten(
 ): Rect {
   const b0 = rotatedBox(image, from);
   const b1 = rotatedBox(image, to);
-  // The frame in pixels: size, and centre offset from the box centre, which
-  // is the image centre in both boxes.
   const pw = rect.width * b0.width;
   const ph = rect.height * b0.height;
   const ox = (rect.x + rect.width / 2) * b0.width - b0.width / 2;
   const oy = (rect.y + rect.height / 2) * b0.height - b0.height / 2;
-  const frame = { x: ox, y: oy, width: pw, height: ph };
-  const fitted = constrain ? fitInside(frame, to, image, margin) : frame;
+  // The offset of the frame centre from the image centre turns with the image.
+  const cos = Math.cos(to - from);
+  const sin = Math.sin(to - from);
+  const frame = { x: ox * cos - oy * sin, y: ox * sin + oy * cos, width: pw, height: ph };
+  if (constrain) return boxRect(fitInside(frame, to, image, isStraight(to) ? 0 : margin), b1);
+  const scale = Math.max(
+    0,
+    Math.min(
+      1,
+      (b1.width / 2 - Math.abs(frame.x)) / (pw / 2),
+      (b1.height / 2 - Math.abs(frame.y)) / (ph / 2),
+    ),
+  );
+  return boxRect({ ...frame, width: pw * scale, height: ph * scale }, b1);
+}
+
+/**
+ * The largest centred rect with `aspect` (width / height in pixels),
+ * normalised to the box of the image turned by `angle`. With `constrain` it
+ * lies inside the turned image; without, inside the box. A null aspect gives
+ * the whole box where the box is allowed or is the image, and the ratio of
+ * the image otherwise.
+ */
+export function largestInside(
+  aspect: number | null,
+  angle: number,
+  image: Size,
+  constrain = true,
+): Rect {
+  const b = rotatedBox(image, angle);
+  const whole = !constrain || isStraight(angle);
+  if (aspect === null && whole) return { x: 0, y: 0, width: 1, height: 1 };
+  const upright = Math.abs(Math.cos(angle)) >= Math.abs(Math.sin(angle));
+  const a = aspect ?? (upright ? image.width / image.height : image.height / image.width);
+  if (whole) {
+    const width = Math.min(b.width, b.height * a);
+    return boxRect({ x: 0, y: 0, width, height: width / a }, b);
+  }
+  // Larger than any image, so `fitInside` has only to shrink it.
+  const big = 4 * (image.width + image.height);
+  return boxRect(fitInside({ x: 0, y: 0, width: big * a, height: big }, angle, image, 1), b);
+}
+
+/** A frame given by its centre offset and size in pixels, normalised to `box`. */
+function boxRect(frame: { x: number; y: number; width: number; height: number }, box: Size): Rect {
+  // The edit log takes no rect that starts below 0 or ends after 1, and a
+  // division can leave a rounding error.
+  const x = Math.max(0, (box.width / 2 + frame.x - frame.width / 2) / box.width);
+  const y = Math.max(0, (box.height / 2 + frame.y - frame.height / 2) / box.height);
   return {
-    x: (b1.width / 2 + fitted.x - fitted.width / 2) / b1.width,
-    y: (b1.height / 2 + fitted.y - fitted.height / 2) / b1.height,
-    width: fitted.width / b1.width,
-    height: fitted.height / b1.height,
+    x,
+    y,
+    width: Math.min(frame.width / box.width, 1 - x),
+    height: Math.min(frame.height / box.height, 1 - y),
   };
 }
 
