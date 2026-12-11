@@ -31,3 +31,16 @@ overrides:
   "@sealpixel/c2pa-sign": workspace:*
   "@sealpixel/wasm": workspace:*
   "@sealpixel/plugin-sdk": workspace:*
+
+# pnpm audit (nightly.yml) fails on every advisory not listed here. List an
+# advisory only when no compatible release fixes it. Give the reason, and remove
+# the entry when a fix arrives.
+auditConfig:
+  ignoreGhsas:
+    # css-what 7.0.0 through svgo 4.1.0 in astro: three advisories, fixed in
+    # css-what 8.1.0. svgo 4.1.0 is the latest release and needs css-what ^7.
+    # astro is a build tool here, and no published package ships css-what.
+    # Remove the three entries when svgo accepts css-what 8.1.0 or later.
+    - GHSA-4x64-245j-54h4
+    - GHSA-2xp8-p559-r942
+    - GHSA-9j36-46c5-8qff
