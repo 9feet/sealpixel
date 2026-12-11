@@ -138,7 +138,7 @@ export class SealpixelEditor extends LitElement {
   private ownsSession = false;
   private lastEmittedVersion = -1;
   private lastAppliedControlled = '';
-  private hint: { filter?: string; transform?: string; rotate?: number } | null = null;
+  private hint: Parameters<UiToolContext['hint']>[0] = null;
   private previousTool: UiTool | null = null;
   /** The id of the tool that was active before the current one. */
   private lastToolId: string | null = null;
@@ -585,6 +585,7 @@ export class SealpixelEditor extends LitElement {
           s.hintFilter = hint?.filter ?? '';
           s.hintTransform = hint?.transform ?? '';
           s.hintRotate = hint?.rotate ?? 0;
+          s.hintPivot = hint?.pivot ?? null;
         }
       },
       refresh: () => this.requestUpdate(),

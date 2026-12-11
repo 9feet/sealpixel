@@ -42,7 +42,7 @@ Dictionaries are flat `{ key: 'text with {placeholders}' }`. A dictionary is mer
 
 ## Phone layout
 
-The editor switches layouts on its own container width, not on the viewport. Below 768 px the toolbar moves to the bottom, the tool panel sits above it and the stage takes the rest. Nothing to configure: a narrow sidebar or a phone both get this layout. Pinch zooms, drag pans, and a single finger moves crop handles, redaction boxes and annotations. The image never leaves the view: panning stops at the edges, a plain scroll only pans while the image is larger than the stage, and a double tap or the zoom badge fits it again. Switching tools keeps the view steady: when a tool shows the uncropped image, the same source pixels stay where they were, at the same size. Tapping an element selects it and shows a trash handle above it, so nothing needs a list in the panel. Safe-area insets are respected, so the toolbar clears a home indicator.
+The editor switches layouts on its own container width, not on the viewport. Below 768 px the toolbar moves to the bottom, the tool panel sits above it and the stage takes the rest. Nothing to configure: a narrow sidebar or a phone both get this layout. Pinch zooms, drag pans, and a single finger moves crop handles, redaction boxes and annotations. The image never leaves the view: panning stops at the edges, a plain scroll only pans while the image is larger than the stage, and a double tap or the zoom badge fits it again. In the crop tool a tap outside the frame belongs to the crop, so only the zoom badge fits the image there. Switching tools keeps the view steady: when a tool shows the uncropped image, the same source pixels stay where they were, at the same size. Tapping an element selects it and shows a trash handle above it, so nothing needs a list in the panel. Safe-area insets are respected, so the toolbar clears a home indicator.
 
 On a small screen every control counts. `show-history="buttons"` keeps undo and redo but drops the timeline, `show-export="never"` hides Export (see [Download and export](./export#the-two-buttons)).
 
@@ -71,6 +71,22 @@ A drag of a handle follows these rules:
 Shift and Alt act when they change during a drag, without a pointer move. The smallest frame is one screen pixel on a side.
 
 A corner can also turn a ratio from landscape to portrait and back. The pull from the fixed corner sets the orientation: wider than tall gives landscape. This occurs only when `aspects` has the ratio in both orientations, for example `3:2` and `2:3`. The release then writes the new `aspect` together with the rectangle.
+
+A press outside the frame starts one of three actions:
+
+| Press outside the frame | What it does |
+| --- | --- |
+| A drag that starts within 100 screen pixels of a corner | The image turns about the centre of the frame. |
+| A drag that starts further away | A new frame runs from the press to the pointer. |
+| A click on the image, with no drag | The frame becomes the largest frame that the ratio permits. |
+
+A drag with Cmd held on an Apple system, or with Ctrl held on other systems, turns the image from any point, also from a point on the frame. When the crop is the whole image, a drag on the image draws a new frame. A round crop takes no new frame. A press is a click while the pointer moves less than 6 screen pixels, or 12 for a finger. With `rotation: false`, every drag outside the frame draws a frame. A drag outside the frame does not move the view. A wheel or two fingers move it.
+
+A turn keeps the source pixel under the frame centre where it is, and the frame keeps its size. With `outside: 'forbid'`, a frame that no longer fits in the image shrinks about its centre. With `outside: 'allow'`, it shrinks only when the box of the turned image has no room for it. When a turn leaves the image partly out of the view, the view glides back after the turn lands. A turn back gives the size from before the turns, and the whole image at 0°. The rotation slider turns the image in the same way. During a turn by a drag, a grid of straight lines shows and stays still, so a horizon can be put level against it. Escape stops the turn, and nothing reaches the edit log. A tool of your own gets the same pivot from `ctx.hint({ rotate, pivot })`: the stage turns the preview about `pivot`, a point in preview pixels, and keeps that point in place when the render lands.
+
+A new frame follows the ratio that is set. When `aspects` has the ratio in both orientations, the direction of the drag gives the orientation, and so does the largest frame from a click: it takes the orientation that gives more area.
+
+On a touch screen, one finger outside the frame does the same as the mouse. A second finger stops that action, and the two fingers zoom and move the view.
 
 Leaving the crop tool glides the result into place rather than cutting to it — the one tool switch that moves the image, and only when that visit changed the crop. A tool can ask for the same through `ctx.animateNextView()`.
 

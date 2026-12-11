@@ -3,8 +3,25 @@ import { CROP_DEFAULT_OPTIONS, type CropOptions, ORIGINAL_ASPECT } from '@sealpi
 import { html, nothing, svg } from 'lit';
 import { icons } from '../icons.js';
 import type { UiTool, UiToolContext } from '../tool.js';
-import { dragRect, keyDelta, moveRect, orientedAspect, type ResizeHandle } from './crop-drag.js';
-import { constrainDrag, quarterTurn, splitDegrees, straighten } from './crop-rotation.js';
+import {
+  dragRect,
+  keyDelta,
+  moveRect,
+  newFrame,
+  orientedAspect,
+  pulledAspect,
+  type ResizeHandle,
+} from './crop-drag.js';
+import {
+  constrainDrag,
+  insideImage,
+  isStraight,
+  largestInside,
+  quarterTurn,
+  rotatedBox,
+  splitDegrees,
+  turnAboutFrame,
+} from './crop-rotation.js';
 import { opId } from './finetune.js';
 import { toolState } from './instance-state.js';
 import { announce, elementKeys } from './keys.js';
@@ -49,6 +66,22 @@ const EDGE_HANDLE_LENGTH = 25;
 const HANDLE_THICKNESS = 4;
 /** How far outside the frame a corner or an edge still takes the pointer. */
 const EDGE_REACH = 6;
+/** A drag that starts outside the frame, this near to a corner, turns the image. */
+const ROTATE_REACH = 100;
+/** The distance between the lines of the grid that shows during a turn. */
+const TURN_GRID = 50;
+/** A press that moves less than this is a click: for a mouse or a pen, and for a finger. */
+const CLICK_SLOP = 6;
+const TAP_SLOP = 12;
+/** Cmd on an Apple system, where Ctrl with a press opens the context menu. Ctrl elsewhere. */
+const APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+const modKey = (e: PointerEvent): boolean => (APPLE ? e.metaKey : e.ctrlKey);
+
+/** Two arrows on an arc, white with a dark edge. */
+const ROTATE_CURSOR =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M5 16a8 8 0 0 1 14 0M2 11l3 5 5-2M22 11l-3 5-5-2' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M5 16a8 8 0 0 1 14 0M2 11l3 5 5-2M22 11l-3 5-5-2' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E\") 12 12, grab";
+
+type Gesture = 'move' | 'resize' | 'new' | 'rotate';
 
 /** Transient tool state, one per editor. */
 interface CropState {
@@ -69,8 +102,23 @@ interface CropState {
    * quarter turns and straightening is not unique (see `splitDegrees`).
    */
   shownFine: number;
-  /** A pointer drag is in progress: the handles go and the grid shows. */
-  gesture: boolean;
+  /** The pointer gesture in progress: the handles go and a grid shows. */
+  gesture: Gesture | null;
+  /**
+   * A turn in progress, from the slider or from a drag. `frame` is the frame
+   * on the preview still on the stage; `rect` is the rect that the turn
+   * writes, normalised to the box of the new angle.
+   */
+  turning: { angle: number; frame: Rect; rect: Rect } | null;
+  /**
+   * The crop from before a run of turns. A turn shrinks a frame that no
+   * longer fits. The next turn starts from this crop again, so a turn back
+   * gives the old size back. It holds only while the document still has the
+   * crop that the last turn wrote.
+   */
+  turnBase: { rect: Rect; rotation: number; after: Rect; afterRotation: number } | null;
+  /** What a drag from the point under the pointer, outside the frame, does. */
+  zone: 'rotate' | 'new';
   /** Whether this visit to the tool changed the crop. */
   touched: boolean;
   /**
@@ -93,15 +141,25 @@ const createCropState = (): CropState => ({
     aspect: null,
   },
   shownFine: 0,
-  gesture: false,
+  gesture: null,
+  turning: null,
+  turnBase: null,
+  zone: 'new',
   touched: false,
   drawn: null,
 });
 
+const cropDoc = (ctx: UiToolContext): CropDoc =>
+  (ctx.document as unknown as { crop: CropDoc }).crop;
+/** From the session: `ctx.document` is the snapshot of the render that made `ctx`. */
+const sessionDoc = (ctx: UiToolContext): CropDoc =>
+  (ctx.session.getDocument() as unknown as { crop: CropDoc }).crop;
+const cropOptions = (ctx: UiToolContext): CropOptions =>
+  ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
+
 /** Writes a crop change of this tool to the log. */
 function write(ctx: UiToolContext, op: Parameters<UiToolContext['dispatch']>[0]): void {
-  const crop = () =>
-    JSON.stringify((ctx.session.getDocument() as unknown as { crop: CropDoc }).crop);
+  const crop = () => JSON.stringify(sessionDoc(ctx));
   const before = crop();
   ctx.dispatch(op);
   // The plugin can refuse an op, and a visit that changed nothing moves nothing.
@@ -123,7 +181,12 @@ interface Mods {
  */
 function track(
   e: PointerEvent,
-  on: { move: (x: number, y: number, mods: Mods) => void; end: (cancelled: boolean) => void },
+  on: {
+    move: (x: number, y: number, mods: Mods) => void;
+    end: (cancelled: boolean) => void;
+    /** A second finger cancels the gesture, so two fingers can zoom the stage. */
+    yieldToSecondTouch?: boolean;
+  },
 ): void {
   let x = e.clientX;
   let y = e.clientY;
@@ -158,23 +221,31 @@ function track(
   const cancel = (ev: PointerEvent) => {
     if (own(ev)) stop(true);
   };
-  // A release outside the window does not reach the page.
+  // A release outside the window does not reach the page, and neither does
+  // one that a context menu takes.
   const blur = () => stop(true);
+  const second = (ev: PointerEvent) => {
+    if (on.yieldToSecondTouch && ev.pointerType === 'touch' && !own(ev)) stop(true);
+  };
   const stop = (cancelled: boolean) => {
+    window.removeEventListener('pointerdown', second, true);
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', cancel);
     window.removeEventListener('keydown', key, true);
     window.removeEventListener('keyup', key, true);
     window.removeEventListener('blur', blur);
+    window.removeEventListener('contextmenu', blur);
     on.end(cancelled);
   };
+  if (e.pointerType === 'touch') window.addEventListener('pointerdown', second, true);
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', cancel);
   window.addEventListener('keydown', key, true);
   window.addEventListener('keyup', key, true);
   window.addEventListener('blur', blur);
+  window.addEventListener('contextmenu', blur);
 }
 
 /** True when the menu of this editor has the ratio in the other orientation too. */
@@ -184,6 +255,99 @@ function offersTurned(aspect: number, options: CropOptions, original: number): b
     const value = a.value === ORIGINAL_ASPECT ? original : a.value;
     return value !== null && Math.abs(value - 1 / aspect) < 1e-6;
   });
+}
+
+/** The crop that a turn starts from: see `turnBase`. */
+function turnStart(state: CropState, doc: CropDoc): { rect: Rect; rotation: number } {
+  const kept = state.turnBase;
+  return kept && nearRect(kept.after, doc.rect) && kept.afterRotation === doc.rotation
+    ? { rect: kept.rect, rotation: kept.rotation }
+    : { rect: doc.rect, rotation: doc.rotation };
+}
+
+/**
+ * Shows the image turned to `angle` about the centre of the frame. Nothing
+ * reaches the log until `endTurn`.
+ */
+function turnTo(ctx: UiToolContext, angle: number): void {
+  const state = toolState(ctx, createCropState);
+  const doc = cropDoc(ctx);
+  const src = ctx.state.source;
+  const { width: W, height: H } = ctx.stage;
+  if (!src || !W || !H) return;
+  const base = turnStart(state, doc);
+  const rect = turnAboutFrame(
+    base.rect,
+    base.rotation,
+    angle,
+    src,
+    cropOptions(ctx).outside === 'forbid',
+  );
+  // The size of the new frame on the preview that is still on the stage.
+  const b0 = rotatedBox(src, doc.rotation);
+  const b1 = rotatedBox(src, angle);
+  const width = (rect.width * b1.width) / b0.width;
+  const height = (rect.height * b1.height) / b0.height;
+  const cx = doc.rect.x + doc.rect.width / 2;
+  const cy = doc.rect.y + doc.rect.height / 2;
+  state.turning = {
+    angle,
+    rect,
+    frame: { x: cx - width / 2, y: cy - height / 2, width, height },
+  };
+  ctx.hint({ rotate: angle - doc.rotation, pivot: { x: cx * W, y: cy * H } });
+  ctx.refresh();
+}
+
+/** Writes the turn that `turnTo` showed last, or drops it. */
+function endTurn(ctx: UiToolContext, cancelled = false): void {
+  const state = toolState(ctx, createCropState);
+  const doc = cropDoc(ctx);
+  const turning = state.turning;
+  state.turning = null;
+  if (cancelled || !turning || Math.abs(turning.angle - doc.rotation) < 1e-9) {
+    ctx.hint(null);
+    ctx.refresh();
+    return;
+  }
+  const base = turnStart(state, doc);
+  write(ctx, { type: 'crop.set', id: opId(), rotation: turning.angle, rect: turning.rect });
+  const now = sessionDoc(ctx);
+  // The hint stays until the render with this rotation lands and the stage
+  // drops it; clearing it here shows the old picture for the frames in
+  // between. A refused turn renders nothing, so it clears.
+  if (Math.abs(now.rotation - turning.angle) > 1e-9) ctx.hint(null);
+  else {
+    // The frame keeps its place on the old preview until the turned one lands.
+    state.drawn = { rect: turning.frame, geometry: ctx.stage.geometry };
+    state.turnBase = { ...base, after: now.rect, afterRotation: now.rotation };
+  }
+  ctx.refresh();
+}
+
+/**
+ * The largest frame in the current ratio. The other orientation of the ratio
+ * wins when it gives more and the menu has it.
+ */
+function maximise(ctx: UiToolContext): void {
+  const doc = cropDoc(ctx);
+  const src = ctx.state.source;
+  if (!src) return;
+  const options = cropOptions(ctx);
+  const constrain = options.outside === 'forbid';
+  const box = rotatedBox(src, doc.rotation);
+  const area = (r: Rect) => r.width * box.width * r.height * box.height;
+  let aspect = doc.aspect;
+  let rect = largestInside(aspect, doc.rotation, src, constrain);
+  if (aspect !== null && offersTurned(aspect, options, src.width / src.height)) {
+    const turned = largestInside(1 / aspect, doc.rotation, src, constrain);
+    if (area(turned) > area(rect) * (1 + 1e-9)) {
+      rect = turned;
+      aspect = 1 / aspect;
+    }
+  }
+  if (nearRect(rect, doc.rect) && aspect === doc.aspect) return;
+  write(ctx, { type: 'crop.set', id: opId(), rect, ...(aspect === doc.aspect ? {} : { aspect }) });
 }
 
 export const cropTool: UiTool = {
@@ -203,7 +367,8 @@ export const cropTool: UiTool = {
     const state = toolState(ctx, createCropState);
     state.drag.live = null;
     state.drawn = null;
-    state.gesture = false;
+    state.gesture = null;
+    state.turning = null;
     // The image becomes the crop now, so ask for it to be seen happening — but
     // only if this visit changed it. Crop is often the tool an editor opens on,
     // and leaving one the user never touched should move nothing.
@@ -218,6 +383,11 @@ export const cropTool: UiTool = {
     // ±90° buttons, so the dial's whole width is one quarter of a turn.
     const { quarters, fine } = splitDegrees((doc.rotation * 180) / Math.PI, state.shownFine);
     state.shownFine = fine;
+    // A turn by a drag on the stage moves the slider with it.
+    const shownFine =
+      state.gesture === 'rotate' && state.turning
+        ? splitDegrees((state.turning.angle * 180) / Math.PI, fine).fine
+        : fine;
     const set = (patch: Record<string, unknown>) => {
       if ('rotation' in patch) state.drawn = { rect: doc.rect, geometry: ctx.stage.geometry };
       write(ctx, { type: 'crop.set', id: opId(), ...patch });
@@ -269,30 +439,20 @@ export const cropTool: UiTool = {
           ? html`<sealpixel-slider
         data-param="rotation"
         .label=${ctx.t('crop.rotation')}
-        .value=${Number(fine.toFixed(2))}
+        .value=${Number(shownFine.toFixed(2))}
         .min=${-45}
         .max=${45}
         .step=${options.rotationStep}
         .format=${(v: number) => `${v.toFixed(1)}°`}
         @slide=${(e: CustomEvent<number>) => {
-          ctx.hint({ rotate: ((e.detail - fine) * Math.PI) / 180 });
+          // The image turns about the centre of the frame, and the frame
+          // keeps its size. See crop-rotation.ts for why the rect has to move.
+          turnTo(ctx, ((quarters * 90 + e.detail) * Math.PI) / 180);
         }}
         @commit=${(e: CustomEvent<number>) => {
           state.shownFine = e.detail;
-          const rotation = ((quarters * 90 + e.detail) * Math.PI) / 180;
-          // The frame stays where it is and keeps its size; the image turns
-          // behind it. See crop-rotation.ts for why the rect has to move.
-          set({
-            rotation,
-            rect: src
-              ? straighten(doc.rect, doc.rotation, rotation, src, options.outside === 'forbid')
-              : doc.rect,
-          });
-          // The hint stays until the render with this rotation lands and the
-          // stage drops it; clearing it here shows the old picture for the
-          // frames in between. A refused commit renders nothing, so it clears.
-          const now = (ctx.session.getDocument() as unknown as { crop: CropDoc }).crop.rotation;
-          if (Math.abs(now - rotation) > 1e-9) ctx.hint(null);
+          turnTo(ctx, ((quarters * 90 + e.detail) * Math.PI) / 180);
+          endTurn(ctx);
         }}
       ></sealpixel-slider>`
           : nothing
@@ -332,7 +492,7 @@ export const cropTool: UiTool = {
     if (!W || !H) return svg``;
     /** One screen pixel in the units of the overlay. */
     const u = 1 / zoom;
-    const r = drag.live ?? state.drawn?.rect ?? doc.rect;
+    const r = state.turning?.frame ?? drag.live ?? state.drawn?.rect ?? doc.rect;
     const x = r.x * W;
     const y = r.y * H;
     const w = r.width * W;
@@ -362,9 +522,166 @@ export const cropTool: UiTool = {
       options.outside === 'forbid' && doc.rotation !== 0 && src
         ? constrainDrag(apply, dx, dy, doc.rotation, src)
         : apply(dx, dy);
+    const circleShape = options.shape === 'circle' || doc.mask === 'circle';
+    const canRotate = options.rotation && !!src;
+    const mayTurn =
+      doc.aspect !== null && offersTurned(doc.aspect, options, src ? src.width / src.height : 1);
+    /** True for a point on the picture: with `forbid`, the turned image and not its box. */
+    const onImage = (p: { x: number; y: number }) =>
+      p.x >= 0 &&
+      p.x <= 1 &&
+      p.y >= 0 &&
+      p.y <= 1 &&
+      (options.outside !== 'forbid' ||
+        !src ||
+        isStraight(doc.rotation) ||
+        insideImage({ x: p.x, y: p.y, width: 0, height: 0 }, doc.rotation, src, 0));
+    const slop = (e: PointerEvent) => (e.pointerType === 'touch' ? TAP_SLOP : CLICK_SLOP);
+    /**
+     * Takes a press for a gesture that starts outside the frame. A finger
+     * stays visible to the stage: when a second one follows, the gesture
+     * stops and the two zoom and move the view. The stage does not move the
+     * view with a press that has its default prevented.
+     */
+    const claim = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') e.stopPropagation();
+      e.preventDefault();
+    };
+
+    /**
+     * A drag turns the image about the centre of the frame. `outside`: a
+     * click with no drag gives the largest frame.
+     */
+    const startRotate = (e: PointerEvent, outside: boolean) => {
+      const angleAt = (clientX: number, clientY: number) => {
+        const p = ctx.stage.toImage(clientX, clientY);
+        return Math.atan2(p.y - cy, p.x - cx);
+      };
+      let last = angleAt(e.clientX, e.clientY);
+      let delta = 0;
+      let moved = false;
+      state.drawn = null;
+      track(e, {
+        yieldToSecondTouch: true,
+        move: (px, py) => {
+          if (!moved && Math.hypot(px - e.clientX, py - e.clientY) < slop(e)) return;
+          moved = true;
+          state.gesture = 'rotate';
+          const now = angleAt(px, py);
+          // The short way round, so a drag past half a turn keeps its count.
+          delta += Math.atan2(Math.sin(now - last), Math.cos(now - last));
+          last = now;
+          turnTo(ctx, doc.rotation + delta);
+        },
+        end: (cancelled) => {
+          state.gesture = null;
+          if (moved) endTurn(ctx, cancelled);
+          else if (outside && !cancelled && onImage(point(e))) maximise(ctx);
+          ctx.refresh();
+        },
+      });
+    };
+
+    /**
+     * A drag draws a new frame from the point of the press. `outside`: a
+     * click with no drag gives the largest frame.
+     */
+    const startNew = (e: PointerEvent, outside: boolean) => {
+      const p = point(e);
+      // With `forbid`, a frame cannot start off the turned image. A press
+      // beside an image with no angle starts at its edge.
+      const draws = !circleShape && (isStraight(doc.rotation) || onImage(p));
+      let moved = false;
+      state.drawn = null;
+      drag.aspect = doc.aspect;
+      track(e, {
+        yieldToSecondTouch: true,
+        move: (px, py) => {
+          if (!draws) return;
+          if (!moved && Math.hypot(px - e.clientX, py - e.clientY) < slop(e)) return;
+          moved = true;
+          state.gesture = 'new';
+          const q = point({ clientX: px, clientY: py });
+          // The direction of the drag gives the orientation of the ratio.
+          const aspect =
+            doc.aspect !== null && mayTurn
+              ? pulledAspect(q.x - p.x, q.y - p.y, doc.aspect, sa)
+              : doc.aspect;
+          drag.aspect = aspect;
+          drag.keys = false;
+          drag.live = constrained(
+            (dx, dy) => newFrame(p.x, p.y, p.x + dx, p.y + dy, aspect, sa, min),
+            q.x - p.x,
+            q.y - p.y,
+          );
+          ctx.refresh();
+        },
+        end: (cancelled) => {
+          const final = drag.live;
+          const aspect = drag.aspect;
+          drag.live = null;
+          state.gesture = null;
+          if (!moved) {
+            if (outside && !cancelled && onImage(p)) maximise(ctx);
+          } else if (!cancelled && final) {
+            write(ctx, {
+              type: 'crop.set',
+              id: opId(),
+              rect: final,
+              ...(aspect === doc.aspect ? {} : { aspect }),
+            });
+          }
+          ctx.refresh();
+        },
+      });
+    };
+
+    /** Near a corner a drag turns the image. Further away it draws a frame. */
+    const zoneAt = (e: { clientX: number; clientY: number }): 'rotate' | 'new' => {
+      if (!canRotate) return 'new';
+      const p = ctx.stage.toImage(e.clientX, e.clientY);
+      const d = Math.min(
+        Math.hypot(p.x - x, p.y - y),
+        Math.hypot(p.x - X, p.y - y),
+        Math.hypot(p.x - x, p.y - Y),
+        Math.hypot(p.x - X, p.y - Y),
+      );
+      return d * zoom < ROTATE_REACH ? 'rotate' : 'new';
+    };
+    const startOutside = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      // The second finger of two belongs to the stage.
+      if (e.pointerType === 'touch' && !e.isPrimary) return;
+      claim(e);
+      const zone = modKey(e) && canRotate ? 'rotate' : zoneAt(e);
+      if (zone === 'rotate') startRotate(e, true);
+      // A round crop takes no new frame, but a click still gives the largest.
+      else startNew(e, true);
+    };
+    const hover = (e: PointerEvent) => {
+      if (state.gesture) return;
+      const zone = zoneAt(e);
+      if (zone === state.zone) return;
+      state.zone = zone;
+      ctx.refresh();
+    };
+
     const start = (handle: Handle) => (e: PointerEvent) => {
       // A press of another mouse button opens a menu, and its release can stay away.
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (modKey(e) && canRotate) {
+        e.stopPropagation();
+        e.preventDefault();
+        startRotate(e, false);
+        return;
+      }
+      // With no crop yet, a drag on the image draws the frame.
+      if (handle === 'move' && isFull(doc.rect) && !circleShape) {
+        if (e.pointerType === 'touch' && !e.isPrimary) return;
+        claim(e);
+        startNew(e, false);
+        return;
+      }
       e.stopPropagation();
       e.preventDefault();
       state.drawn = null;
@@ -376,11 +693,9 @@ export const cropTool: UiTool = {
       drag.live = doc.rect;
       drag.keys = false;
       drag.aspect = doc.aspect;
-      state.gesture = true;
+      state.gesture = handle === 'move' ? 'move' : 'resize';
       ctx.refresh();
       const startRatio = (doc.rect.width * W) / (doc.rect.height * H);
-      const mayTurn =
-        doc.aspect !== null && offersTurned(doc.aspect, options, src ? src.width / src.height : 1);
       track(e, {
         move: (px, py, mods) => {
           const q = point({ clientX: px, clientY: py });
@@ -408,7 +723,7 @@ export const cropTool: UiTool = {
           const final = drag.live;
           const aspect = drag.aspect;
           drag.live = null;
-          state.gesture = false;
+          state.gesture = null;
           if (!cancelled && final && !nearRect(final, doc.rect)) {
             write(ctx, {
               type: 'crop.set',
@@ -470,7 +785,6 @@ export const cropTool: UiTool = {
       };
     };
     const frameKeys = keysFor('move');
-    const circleShape = options.shape === 'circle' || doc.mask === 'circle';
     // Ellipse hole as two arcs so the evenodd path can carve it out.
     const hole = circleShape
       ? `M${x} ${cy}A${w / 2} ${h / 2} 0 1 0 ${X} ${cy}A${w / 2} ${h / 2} 0 1 0 ${x} ${cy}Z`
@@ -550,9 +864,9 @@ export const cropTool: UiTool = {
     // The size of the frame in source pixels: the width above it, the height
     // to its left. A label with no room outside goes inside. The whole image
     // needs none.
-    const size = cropSize(r, doc.rotation, src);
+    const size = cropSize(state.turning?.rect ?? r, state.turning?.angle ?? doc.rotation, src);
     const labels = () => {
-      if (!size || (isFull(r) && !state.gesture)) return nothing;
+      if (!size || (isFull(r) && !state.gesture && !state.turning)) return nothing;
       const boxWidth = (text: string) => Math.max(49, text.length * 6.6 + 14) * u;
       const boxHeight = 19.5 * u;
       const label = (axis: 'width' | 'height', text: string, lx: number, ly: number) => {
@@ -570,9 +884,22 @@ export const cropTool: UiTool = {
       return svg`${label('width', widthText, cx, top)}${label('height', heightText, left, cy)}`;
     };
     const thirds = `M${x + w / 3} ${y}V${Y}M${x + (2 * w) / 3} ${y}V${Y}M${x} ${y + h / 3}H${X}M${x} ${y + (2 * h) / 3}H${X}`;
+    // During a turn the image moves and this grid does not: its lines are
+    // what a horizon or a wall is put straight against.
+    const turnGrid = () => {
+      const step = TURN_GRID * u;
+      const span = 60 * step;
+      let d = '';
+      for (let i = -60; i <= 60; i++) {
+        d += `M${cx + i * step} ${cy - span}V${cy + span}M${cx - span} ${cy + i * step}H${cx + span}`;
+      }
+      return svg`<path data-crop-turn-grid d=${d} stroke-width=${u} fill="none" style="stroke:var(--sealpixel-crop-turn-grid, #5fbf55);stroke-opacity:0.7" pointer-events="none" />`;
+    };
+    const drawsFrame = isFull(doc.rect) && !circleShape;
     // The frame and the handles have no outline of their own: a transparent
     // stroke that the focus style of the stage colours.
     return svg`
+      <rect data-interactive data-crop-outside x=${-far} y=${-far} width=${W + 2 * far} height=${H + 2 * far} fill="transparent" style=${`cursor:${state.zone === 'rotate' ? ROTATE_CURSOR : circleShape ? 'default' : 'crosshair'}`} @pointerdown=${startOutside} @pointermove=${hover} />
       <path
         data-crop-scrim
         d=${`M${-far} ${-far}H${W + far}V${H + far}H${-far}Z ${hole}`}
@@ -581,8 +908,9 @@ export const cropTool: UiTool = {
         pointer-events="none"
       />
       ${circleShape ? svg`<ellipse data-crop-shape="circle" cx=${cx} cy=${cy} rx=${w / 2} ry=${h / 2} fill="none" stroke="white" stroke-width=${1.5 * u} pointer-events="none" />` : nothing}
-      <rect data-interactive data-handle="move" tabindex="0" role="button" aria-label=${ctx.t('crop.area')} @focus=${frameKeys.focus} @keydown=${frameKeys.keydown} @keyup=${frameKeys.keyup} @blur=${frameKeys.blur} x=${x} y=${y} width=${w} height=${h} fill="transparent" stroke="transparent" stroke-width=${1.5 * u} style="cursor:move" @pointerdown=${start('move')} />
-      ${state.gesture ? svg`<path data-crop-grid d=${thirds} stroke-width=${u} fill="none" style="stroke:var(--sealpixel-crop-grid, #fff);stroke-opacity:0.9" pointer-events="none" />` : nothing}
+      <rect data-interactive data-handle="move" tabindex="0" role="button" aria-label=${ctx.t('crop.area')} @focus=${frameKeys.focus} @keydown=${frameKeys.keydown} @keyup=${frameKeys.keyup} @blur=${frameKeys.blur} x=${x} y=${y} width=${w} height=${h} fill="transparent" stroke="transparent" stroke-width=${1.5 * u} style=${`cursor:${drawsFrame ? 'crosshair' : 'move'}`} @pointerdown=${start('move')} />
+      ${state.gesture === 'rotate' ? turnGrid() : nothing}
+      ${state.gesture && state.gesture !== 'rotate' ? svg`<path data-crop-grid d=${thirds} stroke-width=${u} fill="none" style="stroke:var(--sealpixel-crop-grid, #fff);stroke-opacity:0.9" pointer-events="none" />` : nothing}
       ${handles.map((hd) => {
         const k = keysFor(hd.id);
         return svg`<path data-interactive data-handle=${hd.id} tabindex="0" role="button" aria-label=${ctx.t(`handle.${hd.id}`)} @focus=${k.focus} @keydown=${k.keydown} @keyup=${k.keyup} @blur=${k.blur} d=${hd.hit} fill="transparent" stroke="transparent" stroke-width=${1.5 * u} style=${`cursor:${cursorFor(hd.id)}`} @pointerdown=${start(hd.id)} />`;

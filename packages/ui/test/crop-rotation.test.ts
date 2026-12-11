@@ -3,10 +3,11 @@ import { dragRect, moveRect } from '../src/tools/crop-drag.js';
 import {
   constrainDrag,
   insideImage,
+  largestInside,
   quarterTurn,
   rotatedBox,
   splitDegrees,
-  straighten,
+  turnAboutFrame,
 } from '../src/tools/crop-rotation.js';
 
 const image = { width: 120, height: 80 };
@@ -45,11 +46,11 @@ describe('rotatedBox', () => {
   });
 });
 
-describe('straighten', () => {
+describe('turnAboutFrame and a frame at the image centre or in a corner', () => {
   const centred = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
 
   it('keeps the frame size in pixels when it fits', () => {
-    const r = straighten(centred, 0, deg(20), image);
+    const r = turnAboutFrame(centred, 0, deg(20), image);
     const before = pixels(centred, 0);
     const after = pixels(r, deg(20));
     expect(after.width).toBeCloseTo(before.width, 9);
@@ -57,25 +58,9 @@ describe('straighten', () => {
     expect(inside(r, deg(20))).toBe(true);
   });
 
-  it('keeps the frame where it is on the stage', () => {
-    // The offset of the frame's centre from the box centre, in pixels, is the same.
-    const off = { x: 10, y: -6 };
-    const b0 = rotatedBox(image, 0);
-    const rect = {
-      x: (b0.width / 2 + off.x - 20) / b0.width,
-      y: (b0.height / 2 + off.y - 12) / b0.height,
-      width: 40 / b0.width,
-      height: 24 / b0.height,
-    };
-    const r = straighten(rect, 0, deg(15), image);
-    const b1 = rotatedBox(image, deg(15));
-    expect((r.x + r.width / 2) * b1.width - b1.width / 2).toBeCloseTo(off.x, 9);
-    expect((r.y + r.height / 2) * b1.height - b1.height / 2).toBeCloseTo(off.y, 9);
-  });
-
   it('shrinks a frame at the corner of the box until it is inside the image, aspect kept', () => {
     const corner = { x: 0, y: 0, width: 0.8, height: 0.75 };
-    const r = straighten(corner, 0, deg(30), image);
+    const r = turnAboutFrame(corner, 0, deg(30), image);
     const before = pixels(corner, 0);
     const after = pixels(r, deg(30));
     expect(after.width).toBeLessThan(before.width);
@@ -86,7 +71,7 @@ describe('straighten', () => {
   });
 
   it('returns to the original crop when no shrink was needed', () => {
-    const r = straighten(straighten(centred, 0, deg(25), image), deg(25), 0, image);
+    const r = turnAboutFrame(turnAboutFrame(centred, 0, deg(25), image), deg(25), 0, image);
     expect(r.x).toBeCloseTo(centred.x, 9);
     expect(r.y).toBeCloseTo(centred.y, 9);
     expect(r.width).toBeCloseTo(centred.width, 9);
@@ -94,17 +79,9 @@ describe('straighten', () => {
   });
 
   it('is the identity for an unchanged angle when the frame fits', () => {
-    const r = straighten(centred, deg(10), deg(10), image);
+    const r = turnAboutFrame(centred, deg(10), deg(10), image);
     expect(r.width).toBeCloseTo(centred.width, 9);
     expect(r.x).toBeCloseTo(centred.x, 9);
-  });
-
-  it('moves a frame whose centre would fall outside the image', () => {
-    // A tiny frame in the box's corner: at 45° that corner is outside the image.
-    const tiny = { x: 0, y: 0, width: 0.05, height: 0.05 };
-    const r = straighten(tiny, 0, deg(45), image);
-    expect(inside(r, deg(45))).toBe(true);
-    expect(r.width).toBeGreaterThan(0);
   });
 });
 
@@ -125,18 +102,6 @@ describe('quarterTurn', () => {
     for (let i = 0; i < 4; i++) r = quarterTurn(r, 1);
     expect(r.x).toBeCloseTo(rect.x, 12);
     expect(r.height).toBeCloseTo(rect.height, 12);
-  });
-});
-
-describe('straighten without the constraint', () => {
-  it('keeps the frame size even where it leaves the image', () => {
-    const corner = { x: 0, y: 0, width: 0.8, height: 0.75 };
-    const r = straighten(corner, 0, deg(30), image, false);
-    const before = pixels(corner, 0);
-    const after = pixels(r, deg(30));
-    expect(after.width).toBeCloseTo(before.width, 9);
-    expect(after.height).toBeCloseTo(before.height, 9);
-    expect(insideImage(r, deg(30), image)).toBe(false);
   });
 });
 
@@ -211,5 +176,143 @@ describe('splitDegrees', () => {
     expect(splitDegrees(135, -45)).toEqual({ quarters: 2, fine: -45 });
     // Away from the ends the shown value changes nothing.
     expect(splitDegrees(30, -45)).toEqual({ quarters: 0, fine: 30 });
+  });
+});
+
+describe('turnAboutFrame', () => {
+  /** The source pixel under the centre of a rect, measured from the image centre. */
+  const sourceCentre = (
+    rect: { x: number; y: number; width: number; height: number },
+    angle: number,
+  ) => {
+    const b = rotatedBox(image, angle);
+    const x = (rect.x + rect.width / 2) * b.width - b.width / 2;
+    const y = (rect.y + rect.height / 2) * b.height - b.height / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return { x: x * cos + y * sin, y: -x * sin + y * cos };
+  };
+  const small = { x: 0.55, y: 0.3, width: 0.2, height: 0.2 };
+
+  it('keeps the source pixel under the frame centre and the size in pixels', () => {
+    const turned = turnAboutFrame(small, 0, deg(15), image);
+    const before = sourceCentre(small, 0);
+    const after = sourceCentre(turned, deg(15));
+    expect(after.x).toBeCloseTo(before.x, 9);
+    expect(after.y).toBeCloseTo(before.y, 9);
+    const px = pixels(turned, deg(15));
+    expect(px.width).toBeCloseTo(24, 9);
+    expect(px.height).toBeCloseTo(16, 9);
+  });
+
+  it('shrinks a frame that no longer fits, about its centre, aspect kept', () => {
+    const whole = { x: 0, y: 0, width: 1, height: 1 };
+    const turned = turnAboutFrame(whole, 0, deg(20), image);
+    expect(inside(turned, deg(20))).toBe(true);
+    const px = pixels(turned, deg(20));
+    expect(px.width).toBeLessThan(120);
+    expect(px.width / px.height).toBeCloseTo(1.5, 6);
+    expect(turned.x + turned.width / 2).toBeCloseTo(0.5, 9);
+    expect(turned.y + turned.height / 2).toBeCloseTo(0.5, 9);
+  });
+
+  it('gives the whole image at 0°: an image with no angle needs no margin', () => {
+    const whole = { x: 0, y: 0, width: 1, height: 1 };
+    // Each turn of a run starts from the crop before the run, as the tool does.
+    const back = turnAboutFrame(whole, 0, 0, image);
+    expect(back.x).toBeCloseTo(0, 12);
+    expect(back.y).toBeCloseTo(0, 12);
+    expect(back.width).toBeCloseTo(1, 12);
+    expect(back.height).toBeCloseTo(1, 12);
+  });
+
+  it('keeps a margin of one pixel at an angle', () => {
+    const whole = { x: 0, y: 0, width: 1, height: 1 };
+    const turned = turnAboutFrame(whole, 0, deg(20), image);
+    expect(insideImage(turned, deg(20), image, 1)).toBe(true);
+    expect(insideImage(turned, deg(20), image, 1.01)).toBe(false);
+  });
+
+  it('keeps the size where the frame leaves the image, without the constraint', () => {
+    const whole = { x: 0, y: 0, width: 1, height: 1 };
+    const px = pixels(turnAboutFrame(whole, 0, deg(20), image, false), deg(20));
+    expect(px.width).toBeCloseTo(120, 9);
+    expect(px.height).toBeCloseTo(80, 9);
+  });
+
+  it('without the constraint, shrinks about its centre a frame that the box has no room for', () => {
+    const wide = { x: 0, y: 0, width: 1, height: 0.2 };
+    const turned = turnAboutFrame(wide, 0, deg(40), image, false);
+    expect(turned.x + turned.width).toBeLessThanOrEqual(1 + 1e-12);
+    const px = pixels(turned, deg(40));
+    expect(px.width).toBeLessThan(120);
+    expect(px.width / px.height).toBeCloseTo(120 / 16, 6);
+    // The centre is the source pixel that it was.
+    expect(sourceCentre(turned, deg(40)).x).toBeCloseTo(sourceCentre(wide, 0).x, 9);
+    expect(sourceCentre(turned, deg(40)).y).toBeCloseTo(sourceCentre(wide, 0).y, 9);
+  });
+
+  it('never starts below 0 or ends past 1', () => {
+    for (let d = -180; d <= 180; d += 7) {
+      for (const rect of [small, { x: 0, y: 0, width: 1, height: 1 }]) {
+        const r = turnAboutFrame(rect, 0, deg(d), image);
+        expect(r.x).toBeGreaterThanOrEqual(0);
+        expect(r.y).toBeGreaterThanOrEqual(0);
+        expect(r.x + r.width).toBeLessThanOrEqual(1 + 1e-12);
+        expect(r.y + r.height).toBeLessThanOrEqual(1 + 1e-12);
+      }
+    }
+  });
+});
+
+describe('largestInside', () => {
+  it('is the whole image when there is no ratio and no angle', () => {
+    expect(largestInside(null, 0, image)).toEqual({ x: 0, y: 0, width: 1, height: 1 });
+    expect(largestInside(null, deg(90), image)).toEqual({ x: 0, y: 0, width: 1, height: 1 });
+  });
+
+  it('is the largest centred rect of a ratio in an image with no angle', () => {
+    const square = largestInside(1, 0, image);
+    expect(pixels(square, 0).width).toBeCloseTo(80, 9);
+    expect(pixels(square, 0).height).toBeCloseTo(80, 9);
+    expect(square.x).toBeCloseTo(1 / 6, 9);
+    expect(square.y).toBeCloseTo(0, 9);
+    const wide = largestInside(3, 0, image);
+    expect(pixels(wide, 0).width).toBeCloseTo(120, 9);
+    expect(pixels(wide, 0).height).toBeCloseTo(40, 9);
+  });
+
+  it('lies inside the turned image and touches its edge', () => {
+    for (const aspect of [null, 1, 16 / 9, 2 / 3]) {
+      const r = largestInside(aspect, deg(25), image);
+      expect(insideImage(r, deg(25), image, 1)).toBe(true);
+      const grown = {
+        x: r.x - 0.01 * r.width,
+        y: r.y - 0.01 * r.height,
+        width: r.width * 1.02,
+        height: r.height * 1.02,
+      };
+      expect(insideImage(grown, deg(25), image, 1)).toBe(false);
+      const px = pixels(r, deg(25));
+      expect(px.width / px.height).toBeCloseTo(aspect ?? 1.5, 6);
+    }
+  });
+
+  it('takes the ratio of the turned image when there is no ratio past 45°', () => {
+    const px = pixels(largestInside(null, deg(70), image), deg(70));
+    expect(px.width / px.height).toBeCloseTo(80 / 120, 6);
+  });
+
+  it('is the box when the frame may leave the image', () => {
+    expect(largestInside(null, deg(25), image, false)).toEqual({
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+    });
+    const b = rotatedBox(image, deg(25));
+    const square = pixels(largestInside(1, deg(25), image, false), deg(25));
+    expect(square.width).toBeCloseTo(Math.min(b.width, b.height), 9);
+    expect(square.height).toBeCloseTo(Math.min(b.width, b.height), 9);
   });
 });

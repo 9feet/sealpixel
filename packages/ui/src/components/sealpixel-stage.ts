@@ -178,6 +178,7 @@ export class SealpixelStage extends LitElement {
     hintFilter: { attribute: false },
     hintTransform: { attribute: false },
     hintRotate: { attribute: false },
+    hintPivot: { attribute: false },
     clip: { attribute: false },
     zoom: { type: Number },
     panEnabled: { type: Boolean },
@@ -194,6 +195,12 @@ export class SealpixelStage extends LitElement {
   declare hintTransform: string;
   /** A rotation hint in radians. Zero is none. While set, the next preview keeps the zoom. */
   declare hintRotate: number;
+  /**
+   * The point a rotation hint turns about, in preview pixels, or null for the
+   * centre of the preview. When the turned preview lands, the source pixel
+   * under this point stays where it is on the stage.
+   */
+  declare hintPivot: { x: number; y: number } | null;
   /**
    * A CSS shape the preview is clipped to, or an empty string. A tool uses it
    * to take pixels away rather than paint over them: redact clips to the
@@ -266,6 +273,7 @@ export class SealpixelStage extends LitElement {
     this.hintFilter = '';
     this.hintTransform = '';
     this.hintRotate = 0;
+    this.hintPivot = null;
     this.clip = '';
     this.zoom = 1;
     this.panEnabled = true;
@@ -324,9 +332,9 @@ export class SealpixelStage extends LitElement {
   }
 
   /**
-   * The CSS for a rotation hint: the turn about the centre, at the current
-   * zoom. When the turned preview lands, `draw` keeps that zoom (see
-   * `turned`), so the render lands on top of the hint.
+   * The CSS for a rotation hint: the turn about the pivot (see `origin`), at
+   * the current zoom. When the turned preview lands, `draw` keeps that zoom
+   * and the pivot (see `turned`), so the render lands on top of the hint.
    */
   private rotateHint(): string {
     const a = this.hintRotate;
@@ -341,10 +349,17 @@ export class SealpixelStage extends LitElement {
    * screen, instead of fitting and letting the image jump. A view that was
    * fitted is fitted again only when the steady view would overflow.
    */
-  private reanchor(prev: Affine, next: Affine, keepZoom = false): void {
+  private reanchor(
+    prev: Affine,
+    next: Affine,
+    keepZoom = false,
+    pivot: { x: number; y: number } | null = null,
+  ): void {
     const r = this.getBoundingClientRect();
-    const cx = r.width / 2;
-    const cy = r.height / 2;
+    // The point on the stage that keeps its source pixel: the centre of the
+    // view, or the pivot of the turn that lands.
+    const cx = pivot ? this.pan.x + pivot.x * this.zoom : r.width / 2;
+    const cy = pivot ? this.pan.y + pivot.y * this.zoom : r.height / 2;
     const centre = apply(prev, (cx - this.pan.x) / this.zoom, (cy - this.pan.y) / this.zoom);
     const q = apply(invert(next), centre.x, centre.y);
     const zoom = Math.min(16, Math.max(0.05, (this.zoom * scaleOf(prev)) / scaleOf(next)));
@@ -359,8 +374,24 @@ export class SealpixelStage extends LitElement {
     // where the contract is that nothing happened.
     this.glide = false;
     this.zoom = zoom;
-    this.pan = this.clampPan({ x: cx - q.x * zoom, y: cy - q.y * zoom });
+    const pan = { x: cx - q.x * zoom, y: cy - q.y * zoom };
+    this.pan = pivot ? pan : this.clampPan(pan);
+    // A turn about a point off the centre can leave space on one side of the
+    // box. The render first lands where the hint showed it. Then the view
+    // glides to where the image is in view, so the next zoom or pan does not
+    // make it jump.
+    if (pivot) void this.updateComplete.then(() => requestAnimationFrame(() => this.settle()));
     this.fitted = Math.abs(zoom - this.fitZoom()) < 1e-3;
+    this.requestUpdate();
+    this.viewChanged();
+  }
+
+  /** Glides the view to the nearest place that `clampPan` permits. */
+  private settle(): void {
+    const next = this.clampPan(this.pan);
+    if (Math.abs(next.x - this.pan.x) < 0.5 && Math.abs(next.y - this.pan.y) < 0.5) return;
+    this.glide = true;
+    this.pan = next;
     this.requestUpdate();
     this.viewChanged();
   }
@@ -438,6 +469,7 @@ export class SealpixelStage extends LitElement {
     // view then keeps its zoom, so the image and the crop frame stay where the
     // hint showed them, instead of fitting the larger box and shrinking both.
     const turned = this.hintRotate !== 0;
+    const pivot = turned ? this.hintPivot : null;
     if (preview.version !== this.drawnVersion || sizeChanged) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
@@ -451,6 +483,7 @@ export class SealpixelStage extends LitElement {
       this.hintFilter = '';
       this.hintTransform = '';
       this.hintRotate = 0;
+      this.hintPivot = null;
     }
     const nextMap = previewToSource(preview.viewGeometry);
     const prevMap = this.viewMap;
@@ -461,7 +494,8 @@ export class SealpixelStage extends LitElement {
       // what makes the move read as the crop closing.
       this.glidePending = false;
       this.fit(true);
-    } else if (prevMap && !sameAffine(prevMap, nextMap)) this.reanchor(prevMap, nextMap, turned);
+    } else if (prevMap && !sameAffine(prevMap, nextMap))
+      this.reanchor(prevMap, nextMap, turned, pivot);
     else if (!prevMap || (!this.fitted && sizeChanged)) this.fit();
   }
 
@@ -485,6 +519,8 @@ export class SealpixelStage extends LitElement {
     const h = this.imageHeight;
     const transform = `translate(${this.pan.x}px, ${this.pan.y}px) scale(${this.zoom})`;
     const hint = this.hintTransform || this.rotateHint();
+    const pivot = this.hintRotate !== 0 ? this.hintPivot : null;
+    const origin = pivot ? `${pivot.x}px ${pivot.y}px` : '50% 50%';
     return html`
       <div class="viewport ${this.revealed ? 'revealed' : ''}" part="viewport">
         <div class="content ${this.glide ? 'glide' : ''}" style="transform:${transform}">
@@ -493,7 +529,7 @@ export class SealpixelStage extends LitElement {
             class=${this.hintRotate !== 0 ? 'turning' : ''}
             width=${w}
             height=${h}
-            style="filter:${this.hintFilter || 'none'};transform:${hint || 'none'};clip-path:${this.clip || 'none'}"
+            style="filter:${this.hintFilter || 'none'};transform:${hint || 'none'};transform-origin:${origin};clip-path:${this.clip || 'none'}"
             role="img"
             aria-label="preview"
           ></canvas>

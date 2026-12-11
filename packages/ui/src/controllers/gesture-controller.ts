@@ -34,6 +34,12 @@ export class GestureController implements ReactiveController {
   private pointers = new Map<number, P>();
   private last: P | null = null;
   private moved = false;
+  /**
+   * An element under the pointer took the press for a gesture of its own and
+   * let the event through: it called `preventDefault`. The pointer then gives
+   * no drag and no tap. A second pointer ends the claim, so two fingers pinch.
+   */
+  private claimed = false;
   private pinchPrev: { dist: number; angle: number; cx: number; cy: number } | null = null;
   /** The element the listeners are on, while the host is connected. */
   private element: HTMLElement | null = null;
@@ -106,8 +112,11 @@ export class GestureController implements ReactiveController {
     if (this.pointers.size === 1) {
       this.last = p;
       this.moved = false;
+      this.claimed = e.defaultPrevented;
+      if (this.claimed) return;
       this.handlers.dragStart?.({ ...p, target: e.target });
     } else if (this.pointers.size === 2) {
+      this.claimed = false;
       this.pinchPrev = this.pinchState();
     }
   };
@@ -121,6 +130,7 @@ export class GestureController implements ReactiveController {
       const dy = p.y - this.last.y;
       if (Math.abs(dx) + Math.abs(dy) > 0) this.moved = true;
       this.last = p;
+      if (this.claimed) return;
       this.handlers.drag?.({ ...p, dx, dy, pointerType: e.pointerType });
     } else if (this.pointers.size === 2 && this.pinchPrev) {
       const now = this.pinchState();
@@ -141,8 +151,11 @@ export class GestureController implements ReactiveController {
     const wasSingle = this.pointers.size === 1;
     this.pointers.delete(e.pointerId);
     if (wasSingle) {
-      if (!this.moved) this.handlers.tap?.(this.local(e));
-      this.handlers.dragEnd?.();
+      if (!this.claimed) {
+        if (!this.moved) this.handlers.tap?.(this.local(e));
+        this.handlers.dragEnd?.();
+      }
+      this.claimed = false;
       this.last = null;
     }
     if (this.pointers.size < 2) this.pinchPrev = null;
