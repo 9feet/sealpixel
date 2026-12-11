@@ -45,9 +45,9 @@ export interface UiToolContext {
   animateNextView: () => void;
   /**
    * Clips the preview on the stage to a CSS shape, or clears it with null.
-   * Crop uses it to show its result: clipping takes the removed pixels away,
-   * so the stage's own backdrop runs through the gap instead of a painted
-   * rectangle standing in for it.
+   * Redact and annotate use it to show what the crop keeps: clipping takes
+   * the removed pixels away, so the stage's own backdrop runs through the gap
+   * instead of a painted rectangle standing in for it.
    */
   clipPreview: (clip: string | null) => void;
   /**

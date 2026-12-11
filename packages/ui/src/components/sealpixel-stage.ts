@@ -196,8 +196,8 @@ export class SealpixelStage extends LitElement {
   declare hintRotate: number;
   /**
    * A CSS shape the preview is clipped to, or an empty string. A tool uses it
-   * to take pixels away rather than paint over them: crop clips to its
-   * rectangle so the stage's own backdrop shows around the result, which is
+   * to take pixels away rather than paint over them: redact clips to the
+   * crop so the stage's own backdrop shows around the picture, which is
    * the only way the checker carries through without seams. Unlike a hint it
    * survives the next preview, because the tool owns it.
    */

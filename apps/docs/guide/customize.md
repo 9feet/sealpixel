@@ -48,6 +48,13 @@ sealpixel-editor {
   --sealpixel-radius-pill: 999px;
   --sealpixel-stage-checker-a: #1a1d27;
   --sealpixel-stage-checker-b: #13161e;
+  --sealpixel-crop-mask: #000;            /* over the part that the crop removes */
+  --sealpixel-crop-mask-opacity: 0.5;
+  --sealpixel-crop-handle: rgba(255, 255, 255, 0.78); /* corner handles and edge bars */
+  --sealpixel-crop-grid: #fff;            /* rule of thirds during a drag */
+  --sealpixel-crop-label-bg: #2d2d2d;     /* size labels at the frame */
+  --sealpixel-crop-label-border: #9ea2a3;
+  --sealpixel-crop-label-fg: #e0924a;
   --sealpixel-duration-fast: 120ms;       /* hover, press */
   --sealpixel-duration: 200ms;            /* the default for a state change */
   --sealpixel-duration-slow: 320ms;       /* the stage gliding to a fit */
