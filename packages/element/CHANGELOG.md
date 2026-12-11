@@ -1,5 +1,15 @@
 # @sealpixel/element
 
+## 1.0.0-rc.26
+
+### Patch Changes
+
+- Updated dependencies
+  - @sealpixel/ui@1.0.0-rc.26
+  - @sealpixel/wasm@1.0.0-rc.26
+  - @sealpixel/core@1.0.0-rc.26
+  - @sealpixel/plugins@1.0.0-rc.26
+
 ## 1.0.0-rc.25
 
 ### Patch Changes

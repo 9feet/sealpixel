@@ -1,5 +1,67 @@
 # @sealpixel/ui
 
+## 1.0.0-rc.26
+
+### Minor Changes
+
+- The crop tool has a new list of ratios, a custom ratio, an orientation switch and number fields.
+  
+  - Breaking: the default `aspects` are Free, Original, Square, 3:2, 4:3, 5:4, 7:5, 16:9, 2:1 and 3:1. Before, they were Free, Original, Square, 16:9, 4:3 and 3:2.
+  - Breaking: a list of `aspects` with a free entry (`value: null`) permits every ratio. The tool then offers a custom ratio and both orientations of each entry, and `enforce` accepts every ratio. Before, `enforce` accepted the listed ratios only. A list without a free entry is as before.
+  - A ratio from the menu keeps the centre and the area of the frame. Before, it kept the top-left corner and the width. The frame keeps its orientation.
+  - An orientation button and Shift+X turn the frame from landscape to portrait and back. A quarter turn of the image turns the ratio with the frame.
+  - Number fields show the width and the height of the crop in source pixels and the angle. A typed value changes the frame about its centre. 0 gives the largest frame.
+  - `defaultAspect` takes -1 for the ratio of the source.
+  - Changed: a `defaultAspect` gives the largest centred frame of the ratio when an image loads. Before, the initial operation had the ratio only and the frame was the whole image.
+  - Changed: "Reset crop" gives the ratio from `defaultAspect` and the same frame. Before, it gave no ratio.
+  - The ratio menu shows the ratio of the crop after a reset and an undo, also when the user picked another entry before.
+  - A corner drag, a new frame and the largest frame take the other orientation of a ratio when the list has a free entry.
+- A drag of the crop frame follows new rules.
+  
+  - A corner or an edge pulled past the fixed side turns the frame over. Before, the frame stopped at 2 % of the image.
+  - The smallest frame is one screen pixel on a side.
+  - With a ratio set, the longer pull of a corner gives the size, and an edge grows the frame equally on both sides of its middle. Before, an edge kept the top or the left side.
+  - Shift holds the ratio of a frame that has no ratio set. Alt resizes the frame about its centre. Escape cancels the drag.
+  - A corner turns a ratio from landscape to portrait when `aspects` has the ratio in both orientations.
+  - Breaking: `applyDrag` is no longer an export of `@sealpixel/ui`.
+- The crop tool has a new frame, and the view no longer changes after a release.
+  
+  - The whole image stays on the stage while the crop tool is active. A mask darkens the part that the crop removes. Before, the preview was clipped to the crop half a second after a release, and the frame faded out.
+  - The frame has a corner handle at each corner and a bar on each edge, in place of eight round handles. An edge takes a drag along its whole length.
+  - During a drag, the handles are hidden and a rule-of-thirds grid shows. Before, the grid showed all the time.
+  - Two labels give the size of the crop in source pixels.
+  - The mask is black in every theme. Before, it had the background colour of the theme.
+  - New custom properties set the colours: `--sealpixel-crop-mask`, `--sealpixel-crop-mask-opacity`, `--sealpixel-crop-handle`, `--sealpixel-crop-grid`, `--sealpixel-crop-label-bg`, `--sealpixel-crop-label-border` and `--sealpixel-crop-label-fg`.
+- The crop tool takes a press outside the frame.
+  
+  - A drag that starts near a corner, outside the frame, turns the image about the centre of the frame. A drag with Cmd held on an Apple system, or with Ctrl held on other systems, turns it from any point. A grid of straight lines shows during the turn. `--sealpixel-crop-turn-grid` sets its colour.
+  - A drag that starts further away draws a new frame. When the crop is the whole image, a drag on the image draws one too.
+  - A click on the image outside the frame gives the largest frame that the ratio permits.
+  - The rotation slider turns the image about the centre of the frame. Before, it turned the image about the image centre.
+  - A turn back gives the frame the size from before the turns. At 0° that can be the whole image. Before, one pixel on each side stayed outside the frame.
+  - Changed: a mouse drag outside the frame no longer moves the view in the crop tool. A wheel or two fingers move it. A double tap outside the frame no longer fits the view there. The zoom badge does.
+  - `ctx.hint` takes `pivot` with `rotate`: the point in preview pixels that the preview turns about. The stage keeps that point in place when the render lands.
+  - `GestureController` gives no drag and no tap for a pointer whose `pointerdown` has its default prevented. A second pointer ends that, so two fingers still pinch.
+- ui: a tool can declare keys. `hotkey` is a key that makes the tool the active one. The editor now runs `shortcuts`, the keys that act while the tool is active. `UiToolContext.leave()` goes back to the tool that was active before. The crop tool uses them: C makes it active and Enter leaves it. The keys work while the focus is inside the editor, outside a text field.
+  
+  A click with a pointer no longer leaves the focus on a button, the buttons of the toolbar included. The focus goes to the editor, so Enter after work with the pointer reaches the tool. A press with a pointer on a crop handle, a region or a shape now moves the focus into the editor too. Enter on a focused crop handle now also leaves the tool.
+  
+  core: `ToolDef` accepts `hotkey`.
+- Redact, assist and annotate show the picture with the turn and the flip of the crop, and a change of tool no longer shows a wrong frame.
+  
+  - Fixed: after a crop with a rotation or a flip, redact, assist and annotate showed the image without them. The stage now turns the image before the crop, so the picture has the orientation of the result. The shapes stay in image space, and the edit log does not change.
+  - A new rectangle, ellipse or text box is straight on screen: on a tilted picture it gets a `rotation`. The arrow keys move a shape along the screen axes.
+  - New for a tool: `ctx.stage.axis` and `ctx.stage.vector(dx, dy)` give the turn of the stage. `ctx.stage.toImage` goes through the turn.
+  - Fixed: when the crop tool closes, the result first showed at the top left corner of the image and moved from there. It now shows on top of the crop frame and moves from there.
+  - Fixed: after a change of tool, the frame or the shapes of the new tool lay on the picture of the tool before until the render was there. The stage now keeps the overlay and the clip of the tool before for that time. That overlay takes no pointer and no key.
+  - New in the session: `getPreviewTransform()` gives the transform that `setPreviewTransform` set. The editor uses it to see that two tools show the same view.
+
+### Patch Changes
+
+- Updated dependencies
+  - @sealpixel/core@1.0.0-rc.26
+  - @sealpixel/plugins@1.0.0-rc.26
+
 ## 1.0.0-rc.25
 
 ### Patch Changes

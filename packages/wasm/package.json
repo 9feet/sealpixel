@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/wasm",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "The Sealpixel core compiled to WebAssembly, with loaders for browsers, Node, Deno and Bun. No logic lives here.",
   "keywords": [
     "webassembly",

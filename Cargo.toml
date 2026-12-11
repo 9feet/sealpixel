@@ -6,7 +6,7 @@ exclude = ["fuzz"]
 [workspace.package]
 # Follows the npm packages, which Changesets version together.
 # `pnpm version-packages` writes it; `scripts/check-crate-version.mjs` checks it.
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 edition = "2021"
 license = "BUSL-1.1"
 repository = "https://github.com/9feet/sealpixel"

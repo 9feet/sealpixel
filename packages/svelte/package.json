@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/svelte",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "Svelte 5 bindings for the Sealpixel image editor: <SealpixelEditor> with a bindable editLog and createSealpixelStore for headless use.",
   "keywords": [
     "image-editor",

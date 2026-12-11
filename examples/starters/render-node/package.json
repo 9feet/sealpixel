@@ -10,8 +10,8 @@
     "render": "node src/render-once.mjs"
   },
   "dependencies": {
-    "@sealpixel/plugins": "^1.0.0-rc.25",
-    "@sealpixel/render": "^1.0.0-rc.25"
+    "@sealpixel/plugins": "^1.0.0-rc.26",
+    "@sealpixel/render": "^1.0.0-rc.26"
   },
   "devDependencies": {}
 }

@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/astro",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "Astro integration for the Sealpixel image editor: Vite config for the wasm and worker, and a <SealpixelEditor /> component.",
   "keywords": [
     "image-editor",
