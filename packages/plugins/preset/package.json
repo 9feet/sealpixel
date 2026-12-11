@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/plugins",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "All first-party Sealpixel plugins, with `defaultPlugins` and `allPlugins`.",
   "keywords": [
     "sealpixel",

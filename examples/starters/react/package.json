@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sealpixel/core": "^1.0.0-rc.25",
-    "@sealpixel/react": "^1.0.0-rc.25",
+    "@sealpixel/core": "^1.0.0-rc.26",
+    "@sealpixel/react": "^1.0.0-rc.26",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

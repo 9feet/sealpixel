@@ -2839,7 +2839,7 @@ dependencies = [
 
 [[package]]
 name = "sealpixel-c2pa-sign"
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 dependencies = [
  "async-trait",
  "c2pa",
@@ -2853,7 +2853,7 @@ dependencies = [
 
 [[package]]
 name = "sealpixel-cli"
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 dependencies = [
  "sealpixel-core",
  "serde_json",
@@ -2861,7 +2861,7 @@ dependencies = [
 
 [[package]]
 name = "sealpixel-core"
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 dependencies = [
  "ab_glyph",
  "image-webp",
@@ -2881,7 +2881,7 @@ dependencies = [
 
 [[package]]
 name = "sealpixel-kernel"
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 dependencies = [
  "serde",
  "serde_json",
@@ -2889,7 +2889,7 @@ dependencies = [
 
 [[package]]
 name = "sealpixel-wasm"
-version = "1.0.0-rc.25"
+version = "1.0.0-rc.26"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",

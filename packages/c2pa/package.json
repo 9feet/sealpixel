@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/c2pa",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "The C2PA manifest definition of a Sealpixel render: the edit log's actions in the C2PA vocabulary, with the redacted regions in output coordinates, as JSON that c2patool and c2pa-rs sign with the host's key. Sealpixel never signs and never holds a key.",
   "keywords": [
     "c2pa",

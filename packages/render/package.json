@@ -1,6 +1,6 @@
 {
   "name": "@sealpixel/render",
-  "version": "1.0.0-rc.25",
+  "version": "1.0.0-rc.26",
   "description": "Render a Sealpixel edit log on the original with the same WASM core as the browser: original bytes and edit log in, rendered file out. For Node, Deno, Bun and AWS Lambda.",
   "keywords": [
     "image-processing",

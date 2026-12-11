@@ -10,7 +10,7 @@
     "preview": "vite preview --strictPort"
   },
   "dependencies": {
-    "@sealpixel/element": "^1.0.0-rc.25"
+    "@sealpixel/element": "^1.0.0-rc.26"
   },
   "devDependencies": {
     "typescript": "^6.0.0",
