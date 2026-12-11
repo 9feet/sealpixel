@@ -63,6 +63,7 @@ function context(
     hint: () => {},
     clipPreview: () => {},
     animateNextView: () => {},
+    leave: () => {},
     stage: { width: 100, height: 100, zoom: 1, geometry: null, ...stage },
   } as unknown as UiToolContext);
 }

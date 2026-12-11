@@ -101,6 +101,8 @@ export interface ToolDef {
   activate?: (ctx: never) => void;
   deactivate?: (ctx: never) => void;
   shortcuts?: Record<string, (ctx: never) => void>;
+  /** A key that makes this tool the active one, as the `code` of the key: `KeyC`. */
+  hotkey?: string;
   preview?: (ctx: never) => PreviewHint;
 }
 
