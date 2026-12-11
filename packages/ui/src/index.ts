@@ -13,7 +13,6 @@ export { type IconName, icons } from './icons.js';
 export { builtinLocales, resolveLocale } from './locales/index.js';
 export { base, tokens } from './theme.js';
 export type { StageInfo, ToolFactory, UiTool, UiToolContext } from './tool.js';
-export { applyDrag } from './tools/crop.js';
 export {
   builtinTools,
   createAssistTool,

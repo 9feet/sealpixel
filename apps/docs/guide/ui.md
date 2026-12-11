@@ -57,6 +57,21 @@ A number gets the control its range deserves. A value with a neutral in the midd
 
 Crop writes its rectangle to the log when a handle is released. The stage shows the whole image for as long as the crop tool is active, and a mask darkens the part that the crop removes. The view does not change after a release, so the next drag starts from the same picture. The frame has a corner handle at each corner and a bar on each edge. A corner takes a drag on the handle and on the square behind it. An edge takes a drag along its whole length. During a drag the handles are hidden and a rule-of-thirds grid shows. Two labels give the size of the crop in source pixels: the width above the frame and the height to its left. The whole image has no labels.
 
+A drag of a handle follows these rules:
+
+| Drag | What it does |
+| --- | --- |
+| A corner | The opposite corner stays. With a ratio set, the longer pull gives the size. |
+| An edge | The opposite edge stays. With a ratio set, the other axis grows equally on both sides. |
+| Past the fixed side | The frame turns over. |
+| With Shift | A frame with no ratio set keeps the ratio that it has. |
+| With Alt | The frame grows and shrinks about its centre. |
+| Escape during the drag | The drag stops, and nothing reaches the edit log. |
+
+Shift and Alt act when they change during a drag, without a pointer move. The smallest frame is one screen pixel on a side.
+
+A corner can also turn a ratio from landscape to portrait and back. The pull from the fixed corner sets the orientation: wider than tall gives landscape. This occurs only when `aspects` has the ratio in both orientations, for example `3:2` and `2:3`. The release then writes the new `aspect` together with the rectangle.
+
 Leaving the crop tool glides the result into place rather than cutting to it — the one tool switch that moves the image, and only when that visit changed the crop. A tool can ask for the same through `ctx.animateNextView()`.
 
 Redact and annotate clip the preview. Their shapes live in image space, so they render the image before crop and resize — but the user still sees the picture they are working on, because the preview is clipped to what the crop keeps. Clipping rather than painting over is what carries the checker through without a seam; a tool asks for it with `ctx.clipPreview(shape)`.

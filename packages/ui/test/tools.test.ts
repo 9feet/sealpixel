@@ -8,12 +8,10 @@ import {
 } from '@sealpixel/plugins';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../src/i18n.js';
-import { applyDrag, centredSquare } from '../src/tools/crop.js';
+import { centredSquare } from '../src/tools/crop.js';
 import { finetuneCss } from '../src/tools/finetune.js';
 import { toolsFor } from '../src/tools/index.js';
 import { newRegionFeather, newRegionMode, translateRegion } from '../src/tools/redact.js';
-
-const full = { x: 0, y: 0, width: 1, height: 1 };
 
 describe('crop gizmo math', () => {
   it('resets a circle crop to the largest centred square, as the initial op writes it', () => {
@@ -31,33 +29,6 @@ describe('crop gizmo math', () => {
       const [initial] = circle.initialOps({ id: 's', width, height });
       expect((initial as { rect?: unknown }).rect).toEqual(r);
     }
-  });
-
-  it('moves within bounds', () => {
-    const r = applyDrag({ x: 0.1, y: 0.1, width: 0.5, height: 0.5 }, 'move', 0.7, -0.5, null, 1.5);
-    expect(r).toEqual({ x: 0.5, y: 0, width: 0.5, height: 0.5 });
-  });
-
-  it('resizes from a corner and never collapses below the minimum', () => {
-    expect(applyDrag(full, 'se', -0.5, -0.25, null, 1.5)).toEqual({
-      x: 0,
-      y: 0,
-      width: 0.5,
-      height: 0.75,
-    });
-    const tiny = applyDrag(full, 'se', -2, -2, null, 1.5);
-    expect(tiny.width).toBeCloseTo(0.02);
-    expect(tiny.height).toBeCloseTo(0.02);
-  });
-
-  it('keeps the aspect ratio when locked', () => {
-    // Stage 300x200 (aspect 1.5), lock output to square: width_n / height_n = 1 / 1.5.
-    const r = applyDrag(full, 'se', -0.4, 0, 1, 1.5);
-    expect(r.width / r.height).toBeCloseTo(1 / 1.5);
-    expect(r.x + r.width).toBeLessThanOrEqual(1);
-    expect(r.y + r.height).toBeLessThanOrEqual(1);
-    const nw = applyDrag({ x: 0.2, y: 0.2, width: 0.6, height: 0.6 }, 'nw', 0.1, 0, 1, 1.5);
-    expect(nw.x + nw.width).toBeCloseTo(0.8);
   });
 });
 
