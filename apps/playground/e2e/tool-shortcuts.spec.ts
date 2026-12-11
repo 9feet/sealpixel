@@ -13,7 +13,11 @@ async function loadFixture(page: Page) {
 }
 
 async function handleCentre(page: Page) {
-  const box = await editor(page).locator('sealpixel-stage [data-handle="se"]').boundingBox();
+  // After a tool change, the stage keeps the overlay of the tool before until
+  // the new preview is there. That overlay takes no pointer.
+  const box = await editor(page)
+    .locator('sealpixel-stage svg.overlay:not(.inert) [data-handle="se"]')
+    .boundingBox();
   if (!box) throw new Error('no crop handle');
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }

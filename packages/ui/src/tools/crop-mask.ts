@@ -1,4 +1,20 @@
-import type { Rect } from '@sealpixel/core';
+import type { EditLog, Rect } from '@sealpixel/core';
+
+/**
+ * The preview transform of a tool that works in image space: the image before
+ * crop and resize. The tools share this one function, so the editor sees that
+ * a change between two of them does not change the view.
+ */
+export function beforeCrop(log: EditLog): EditLog {
+  return {
+    ...log,
+    ops: [
+      ...log.ops,
+      { type: 'crop.reset', id: '__sealpixel_preview_crop__' },
+      { type: 'resize.clear', id: '__sealpixel_preview_resize__' },
+    ],
+  };
+}
 
 export interface CropLike {
   mask?: 'none' | 'circle' | undefined;

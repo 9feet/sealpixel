@@ -1042,6 +1042,12 @@ test.describe('editor', () => {
         // colours at an intermediate step and reports contrast that never
         // exists at rest.
         await settle(page);
+        // The assist tool detects when it opens, and its button is disabled
+        // for that time. The button fades back when the detection ends, at a
+        // time that the session does not know. The wait below starts after it.
+        await expect(
+          editor(page).locator('sealpixel-button[data-action="detect"][disabled]'),
+        ).toHaveCount(0);
         await page.waitForTimeout(400);
         const results = await new AxeBuilder({ page }).analyze();
         const serious = results.violations.filter(

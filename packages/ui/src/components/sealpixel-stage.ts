@@ -1,14 +1,17 @@
 import type { Geometry, PreviewState } from '@sealpixel/core';
-import { css, html, LitElement, svg, type TemplateResult } from 'lit';
+import { css, html, LitElement, type TemplateResult } from 'lit';
 import { GestureController } from '../controllers/gesture-controller.js';
 import { base } from '../theme.js';
 import {
   type Affine,
   apply,
+  compose,
   invert,
   previewToSource,
   sameAffine,
   scaleOf,
+  type ViewTurn,
+  viewTurn,
 } from '../view-mapping.js';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -71,6 +74,11 @@ export class SealpixelStage extends LitElement {
       .content.glide {
         transition: transform var(--sealpixel-duration-slow) var(--sealpixel-ease-out);
       }
+      /* The turn that gives the preview the orientation of the output. */
+      .turned {
+        position: relative;
+        transform-origin: 0 0;
+      }
       canvas {
         display: block;
         image-rendering: auto;
@@ -98,6 +106,9 @@ export class SealpixelStage extends LitElement {
       }
       svg.overlay [data-interactive] {
         pointer-events: all;
+      }
+      svg.overlay.inert [data-interactive] {
+        pointer-events: none;
       }
       /* The outline from the base styles scales with the zoom on an SVG shape
          and frames its bounding box, not the shape. The stroke stays put and
@@ -175,6 +186,7 @@ export class SealpixelStage extends LitElement {
     preview: { attribute: false },
     pending: { type: Boolean },
     overlay: { attribute: false },
+    overlayInert: { type: Boolean },
     hintFilter: { attribute: false },
     hintTransform: { attribute: false },
     hintRotate: { attribute: false },
@@ -191,6 +203,8 @@ export class SealpixelStage extends LitElement {
   /** The first preview has been drawn; the content is shown. */
   declare revealed: boolean;
   declare overlay: TemplateResult | null;
+  /** The overlay takes no pointer: it is the overlay of a tool that the user left. */
+  declare overlayInert: boolean;
   declare hintFilter: string;
   declare hintTransform: string;
   /** A rotation hint in radians. Zero is none. While set, the next preview keeps the zoom. */
@@ -219,6 +233,7 @@ export class SealpixelStage extends LitElement {
   private fitted = false;
   /** Preview px → source px of the drawn preview; a change means the stage shows another view. */
   private viewMap: Affine | null = null;
+  private turnOf: { preview: PreviewState; turn: ViewTurn | null } | null = null;
   private lastTap: { x: number; y: number; at: number } | null = null;
   /**
    * True while the next transform should be animated. Every path that moves the
@@ -232,6 +247,8 @@ export class SealpixelStage extends LitElement {
    * that anything happened.
    */
   private glidePending = false;
+  /** The fit that follows one frame after a crop result landed on its frame. */
+  private fitNext = false;
   private resizeObserver: ResizeObserver | null = null;
   private readonly gestures = new GestureController(this, {
     drag: (e) => {
@@ -270,6 +287,7 @@ export class SealpixelStage extends LitElement {
     this.pending = false;
     this.revealed = false;
     this.overlay = null;
+    this.overlayInert = false;
     this.hintFilter = '';
     this.hintTransform = '';
     this.hintRotate = 0;
@@ -292,13 +310,40 @@ export class SealpixelStage extends LitElement {
     return this.preview?.image.height ?? 0;
   }
 
+  /**
+   * The turn that gives the preview the orientation of the output, or null.
+   * A tool that shows the image before the crop gets the turn and the flip of
+   * the crop from it, so the picture does not turn when the tool changes.
+   */
+  get turn(): ViewTurn | null {
+    const preview = this.preview;
+    if (!preview) return null;
+    if (this.turnOf?.preview !== preview) {
+      const { image, geometry, viewGeometry } = preview;
+      this.turnOf = {
+        preview,
+        turn: viewTurn(geometry, viewGeometry, image.width, image.height),
+      };
+    }
+    return this.turnOf.turn;
+  }
+
+  /** The size of what the stage shows, in preview pixels: the box around the turned preview. */
+  private get boxWidth(): number {
+    return this.turn?.width ?? this.imageWidth;
+  }
+
+  private get boxHeight(): number {
+    return this.turn?.height ?? this.imageHeight;
+  }
+
   /** Converts a client point into preview image pixels. */
   toImage(clientX: number, clientY: number): { x: number; y: number } {
     const r = this.getBoundingClientRect();
-    return {
-      x: (clientX - r.left - this.pan.x) / this.zoom,
-      y: (clientY - r.top - this.pan.y) / this.zoom,
-    };
+    const x = (clientX - r.left - this.pan.x) / this.zoom;
+    const y = (clientY - r.top - this.pan.y) / this.zoom;
+    const turn = this.turn;
+    return turn ? apply(invert(turn.toBox), x, y) : { x, y };
   }
 
   /** Asks for the next preview-driven view change to be animated, once. */
@@ -308,8 +353,8 @@ export class SealpixelStage extends LitElement {
 
   /** `glide` animates the move; a resize or a first load must not animate. */
   fit(glide = false): void {
-    const w = this.imageWidth;
-    const h = this.imageHeight;
+    const w = this.boxWidth;
+    const h = this.boxHeight;
     if (!w || !h) return;
     this.glide = glide;
     const r = this.getBoundingClientRect();
@@ -324,8 +369,8 @@ export class SealpixelStage extends LitElement {
     const r = this.getBoundingClientRect();
     const margin = 24;
     const zoom = Math.min(
-      (r.width - margin) / this.imageWidth,
-      (r.height - margin) / this.imageHeight,
+      (r.width - margin) / this.boxWidth,
+      (r.height - margin) / this.boxHeight,
       4,
     );
     return Math.max(zoom, 0.01);
@@ -358,13 +403,15 @@ export class SealpixelStage extends LitElement {
     const r = this.getBoundingClientRect();
     // The point on the stage that keeps its source pixel: the centre of the
     // view, or the pivot of the turn that lands.
+    // The pivot is in the pixels of the preview that the hint turned. That
+    // preview had no turn of its own: only the crop tool gives a pivot.
     const cx = pivot ? this.pan.x + pivot.x * this.zoom : r.width / 2;
     const cy = pivot ? this.pan.y + pivot.y * this.zoom : r.height / 2;
     const centre = apply(prev, (cx - this.pan.x) / this.zoom, (cy - this.pan.y) / this.zoom);
     const q = apply(invert(next), centre.x, centre.y);
     const zoom = Math.min(16, Math.max(0.05, (this.zoom * scaleOf(prev)) / scaleOf(next)));
-    const iw = this.imageWidth * zoom;
-    const ih = this.imageHeight * zoom;
+    const iw = this.boxWidth * zoom;
+    const ih = this.boxHeight * zoom;
     if (!keepZoom && this.fitted && (iw > r.width || ih > r.height)) {
       this.fit();
       return;
@@ -399,7 +446,7 @@ export class SealpixelStage extends LitElement {
   /** True when the zoomed image is larger than the view in at least one axis. */
   private overflows(): boolean {
     const r = this.getBoundingClientRect();
-    return this.imageWidth * this.zoom > r.width || this.imageHeight * this.zoom > r.height;
+    return this.boxWidth * this.zoom > r.width || this.boxHeight * this.zoom > r.height;
   }
 
   /**
@@ -408,8 +455,8 @@ export class SealpixelStage extends LitElement {
    */
   private clampPan(pan: { x: number; y: number }): { x: number; y: number } {
     const r = this.getBoundingClientRect();
-    const iw = this.imageWidth * this.zoom;
-    const ih = this.imageHeight * this.zoom;
+    const iw = this.boxWidth * this.zoom;
+    const ih = this.boxHeight * this.zoom;
     if (!iw || !ih) return pan;
     const axis = (v: number, size: number, view: number) =>
       size <= view ? clamp(v, 0, view - size) : clamp(v, view - size, 0);
@@ -421,6 +468,7 @@ export class SealpixelStage extends LitElement {
     if (next.x === this.pan.x && next.y === this.pan.y) return;
     this.glide = false;
     this.glidePending = false;
+    this.fitNext = false;
     this.pan = next;
     this.requestUpdate();
     this.viewChanged();
@@ -485,7 +533,10 @@ export class SealpixelStage extends LitElement {
       this.hintRotate = 0;
       this.hintPivot = null;
     }
-    const nextMap = previewToSource(preview.viewGeometry);
+    // What the stage shows, to source pixels: the turn first, then the preview.
+    const turn = this.turn;
+    const toSource = previewToSource(preview.viewGeometry);
+    const nextMap = turn ? compose(toSource, invert(turn.toBox)) : toSource;
     const prevMap = this.viewMap;
     this.viewMap = nextMap;
     if (this.glidePending) {
@@ -493,7 +544,22 @@ export class SealpixelStage extends LitElement {
       // took half the image away should end up filling the stage, which is
       // what makes the move read as the crop closing.
       this.glidePending = false;
-      this.fit(true);
+      this.fitNext = false;
+      if (prevMap && !sameAffine(prevMap, nextMap)) {
+        // The move starts where the picture is. The new preview first lands
+        // on top of the old one, and the fit starts one frame later.
+        this.fitted = false;
+        this.reanchor(prevMap, nextMap, true);
+        this.fitNext = true;
+        void this.updateComplete.then(() =>
+          requestAnimationFrame(() => {
+            // A pan or a zoom that came first has the view. The fit is then off.
+            if (!this.fitNext) return;
+            this.fitNext = false;
+            this.fit(true);
+          }),
+        );
+      } else this.fit(true);
     } else if (prevMap && !sameAffine(prevMap, nextMap))
       this.reanchor(prevMap, nextMap, turned, pivot);
     else if (!prevMap || (!this.fitted && sizeChanged)) this.fit();
@@ -504,6 +570,7 @@ export class SealpixelStage extends LitElement {
     const k = next / this.zoom;
     this.glide = false;
     this.glidePending = false;
+    this.fitNext = false;
     this.zoom = next;
     this.pan = this.clampPan({
       x: cx - (cx - this.pan.x) * k + dx,
@@ -518,12 +585,15 @@ export class SealpixelStage extends LitElement {
     const w = this.imageWidth;
     const h = this.imageHeight;
     const transform = `translate(${this.pan.x}px, ${this.pan.y}px) scale(${this.zoom})`;
+    const turn = this.turn;
+    const turned = turn ? `matrix(${turn.toBox.join(',')})` : 'none';
     const hint = this.hintTransform || this.rotateHint();
     const pivot = this.hintRotate !== 0 ? this.hintPivot : null;
     const origin = pivot ? `${pivot.x}px ${pivot.y}px` : '50% 50%';
     return html`
       <div class="viewport ${this.revealed ? 'revealed' : ''}" part="viewport">
         <div class="content ${this.glide ? 'glide' : ''}" style="transform:${transform}">
+         <div class="turned" style="transform:${turned}">
           <canvas
             part="canvas"
             class=${this.hintRotate !== 0 ? 'turning' : ''}
@@ -535,9 +605,10 @@ export class SealpixelStage extends LitElement {
           ></canvas>
           ${
             this.overlay
-              ? svg`<svg class="overlay" part="overlay" width=${w} height=${h} viewBox="0 0 ${w} ${h}">${this.overlay}</svg>`
+              ? html`<div class="held" ?inert=${this.overlayInert}><svg class="overlay ${this.overlayInert ? 'inert' : ''}" part="overlay" width=${w} height=${h} viewBox="0 0 ${w} ${h}">${this.overlay}</svg></div>`
               : null
           }
+         </div>
         </div>
       </div>
       ${this.pending ? html`<div class="pending" aria-hidden="true"></div>` : null}

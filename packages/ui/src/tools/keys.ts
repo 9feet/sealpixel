@@ -5,6 +5,8 @@ export interface KeyStage {
   width: number;
   height: number;
   zoom: number;
+  /** A vector on the screen as the vector it is in the preview; see `StageInfo`. */
+  vector?: (dx: number, dy: number) => [number, number];
 }
 
 const ARROWS: Record<string, [number, number]> = {
@@ -23,7 +25,9 @@ export function nudgeDelta(key: string, shift: boolean, stage: KeyStage): [numbe
   const dir = ARROWS[key];
   if (!dir || !stage.width || !stage.height || !stage.zoom) return null;
   const px = shift ? 10 : 1;
-  return [(dir[0] * px) / (stage.zoom * stage.width), (dir[1] * px) / (stage.zoom * stage.height)];
+  // The move follows the screen, also when the stage shows the preview turned.
+  const [x, y] = stage.vector ? stage.vector(dir[0], dir[1]) : dir;
+  return [(x * px) / (stage.zoom * stage.width), (y * px) / (stage.zoom * stage.height)];
 }
 
 export interface ElementKeyActions {
@@ -244,6 +248,105 @@ export function newShapeBox(
   return { x: (cx - side / 2) / W, y: (cy - side / 2) / H, width: side / W, height: side / H };
 }
 
+type UnitPoint = readonly [number, number];
+interface UnitRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The box that a drag from `a` to `b` gives, in unit space: its sides are
+ * along the screen axes and `a` and `b` are opposite corners. On a stage that
+ * shows the preview turned, the box has the rotation that makes it straight
+ * on screen. A box has no rotation after a quarter turn or a flip of the
+ * stage: its sides change places. `upright` is for a box with content that
+ * has a top, such as text: it keeps the full angle. `min` is a least size in
+ * unit space: the box then grows to the right and down on screen.
+ *
+ * The rect stays in the unit range, as the edit log needs it. Near an edge of
+ * the image, a turned box moves in.
+ */
+export function dragBox(
+  a: UnitPoint,
+  b: UnitPoint,
+  stage: KeyStage & { axis?: number },
+  min: { width: number; height: number } = { width: 0, height: 0 },
+  upright = false,
+): { rect: UnitRect; rotation: number } {
+  const W = stage.width;
+  const H = stage.height;
+  const e1 = stage.vector?.(1, 0) ?? [1, 0];
+  const e2 = stage.vector?.(0, 1) ?? [0, 1];
+  const straight = e1[0] === 1 && e1[1] === 0 && e2[0] === 0 && e2[1] === 1;
+  if (straight || !W || !H) {
+    return {
+      rect: {
+        x: Math.min(a[0], b[0]),
+        y: Math.min(a[1], b[1]),
+        width: Math.max(Math.abs(b[0] - a[0]), min.width),
+        height: Math.max(Math.abs(b[1] - a[1]), min.height),
+      },
+      rotation: 0,
+    };
+  }
+  // The two points along the screen axes, in preview pixels.
+  const along = (p: UnitPoint, e: readonly [number, number]) => p[0] * W * e[0] + p[1] * H * e[1];
+  const u0 = Math.min(along(a, e1), along(b, e1));
+  const v0 = Math.min(along(a, e2), along(b, e2));
+  let w = Math.max(Math.abs(along(b, e1) - along(a, e1)), min.width * W);
+  let h = Math.max(Math.abs(along(b, e2) - along(a, e2)), min.height * H);
+  const cx = (u0 + w / 2) * e1[0] + (v0 + h / 2) * e2[0];
+  const cy = (u0 + w / 2) * e1[1] + (v0 + h / 2) * e2[1];
+  // The angle of the box, between -180 and 180 degrees.
+  let rotation = Math.atan2(e1[1], e1[0]);
+  if (!upright) {
+    // A box is the same after a half turn.
+    if (rotation > Math.PI / 2) rotation -= Math.PI;
+    else if (rotation <= -Math.PI / 2) rotation += Math.PI;
+    // A quarter turn is a box with its sides the other way.
+    if (Math.abs(Math.abs(rotation) - Math.PI / 2) < 1e-9) {
+      [w, h] = [h, w];
+      rotation = 0;
+    }
+  }
+  if (Math.abs(rotation) < 1e-9) rotation = 0;
+  const width = Math.min(w / W, 1);
+  const height = Math.min(h / H, 1);
+  const inRange = (v: number, size: number) => Math.min(Math.max(v, 0), 1 - size);
+  return {
+    rect: {
+      x: inRange(cx / W - width / 2, width),
+      y: inRange(cy / H - height / 2, height),
+      width,
+      height,
+    },
+    rotation,
+  };
+}
+
+/**
+ * The two corners of `box` that are top left and bottom right on screen, for
+ * a box that is square in preview pixels. `dragBox` gives the box back, with
+ * the rotation of the stage.
+ */
+export function screenCorners(
+  box: UnitRect,
+  stage: KeyStage,
+): [[number, number], [number, number]] {
+  const e1 = stage.vector?.(1, 0) ?? [1, 0];
+  const e2 = stage.vector?.(0, 1) ?? [0, 1];
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const dx = ((e1[0] + e2[0]) * box.width) / 2;
+  const dy = ((e1[1] + e2[1]) * box.height) / 2;
+  return [
+    [cx - dx, cy - dy],
+    [cx + dx, cy + dy],
+  ];
+}
+
 /**
  * The part of the preview that is on screen, in preview pixels: the box of
  * the stage element that holds `el`, mapped through `toImage`.
@@ -256,13 +359,27 @@ export function viewOf(
   if (!(root instanceof ShadowRoot)) return null;
   const r = root.host.getBoundingClientRect();
   if (!r.width || !r.height) return null;
-  const a = toImage(r.left, r.top);
-  const b = toImage(r.right, r.bottom);
+  // The middle of the stage with half of its shorter side to each side. On
+  // a stage that shows the preview turned, the box of the stage in preview
+  // pixels is not the part in view, but this square is inside it at any angle.
+  const half = Math.min(r.width, r.height) / 2;
+  const cx = (r.left + r.right) / 2;
+  const cy = (r.top + r.bottom) / 2;
+  const a = toImage(cx - half, cy - half);
+  const b = toImage(cx + half, cy + half);
+  const c = toImage(cx, cy);
+  // The square in preview pixels has the side `diagonal / √2`. The straight
+  // square inside it at any angle has that side divided by √2.
+  const side = Math.hypot(b.x - a.x, b.y - a.y) / 4;
+  const turned = Math.abs(Math.abs(b.x - a.x) - Math.abs(b.y - a.y)) > 1e-6;
+  if (turned) return { x0: c.x - side, y0: c.y - side, x1: c.x + side, y1: c.y + side };
+  const p = toImage(r.left, r.top);
+  const q = toImage(r.right, r.bottom);
   return {
-    x0: Math.min(a.x, b.x),
-    y0: Math.min(a.y, b.y),
-    x1: Math.max(a.x, b.x),
-    y1: Math.max(a.y, b.y),
+    x0: Math.min(p.x, q.x),
+    y0: Math.min(p.y, q.y),
+    x1: Math.max(p.x, q.x),
+    y1: Math.max(p.y, q.y),
   };
 }
 

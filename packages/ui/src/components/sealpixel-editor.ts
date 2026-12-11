@@ -16,7 +16,7 @@ import {
   type SourceDescriptor,
 } from '@sealpixel/core';
 import { defaultPlugins } from '@sealpixel/plugins';
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { HistoryShortcutsController } from '../controllers/history-shortcuts-controller.js';
 import { SessionController } from '../controllers/session-controller.js';
 import { ToolShortcutsController } from '../controllers/tool-shortcuts-controller.js';
@@ -26,6 +26,7 @@ import { base, tokens } from '../theme.js';
 import type { UiTool, UiToolContext } from '../tool.js';
 import { toolsFor } from '../tools/index.js';
 import { bindToolContext } from '../tools/instance-state.js';
+import { screenVector } from '../view-mapping.js';
 import { renderEmpty } from './editor/empty-state.js';
 import { jsonAttribute } from './editor/json-attribute.js';
 import { syncPanelFill } from './editor/panel-fit.js';
@@ -140,6 +141,18 @@ export class SealpixelEditor extends LitElement {
   private lastAppliedControlled = '';
   private hint: Parameters<UiToolContext['hint']>[0] = null;
   private previousTool: UiTool | null = null;
+  /**
+   * Set from a tool switch that changes what the stage shows, until the new
+   * preview lands. The stage keeps the overlay and the clip of the tool that
+   * the user left, so the frame or the shapes of the new tool never lie on a
+   * picture they do not fit.
+   */
+  private heldView: {
+    preview: SessionState['preview'];
+    overlay: TemplateResult | null;
+    clip?: string;
+  } | null = null;
+  private lastOverlay: TemplateResult | null = null;
   /** The id of the tool that was active before the current one. */
   private lastToolId: string | null = null;
   /** The source the tools last heard about; `load` replaces the object, so identity is the guard. */
@@ -416,6 +429,22 @@ export class SealpixelEditor extends LitElement {
       void this.loadSource(this.src);
     }
     if (changed.has('editLog') && this.editLog != null) this.applyControlled();
+    // Before the render, so the render already knows whether the view is held.
+    // The first activation needs the stage and comes after the first render.
+    if (this.stage) this.syncActiveTool();
+    this.releaseHeldView();
+  }
+
+  /** Ends the hold when the new preview is there, or when none comes. */
+  private releaseHeldView(now = false): void {
+    const held = this.heldView;
+    const state = this.ctl.state;
+    if (!held) return;
+    if (!now && state?.status === 'ready' && state.previewPending && state.preview === held.preview)
+      return;
+    this.heldView = null;
+    const stage = this.stage;
+    if (stage && held.clip !== undefined) stage.clip = held.clip;
   }
 
   override updated(): void {
@@ -577,6 +606,11 @@ export class SealpixelEditor extends LitElement {
         zoom: stage?.zoom ?? 1,
         geometry: state.preview?.geometry ?? null,
         toImage: (x, y) => stage?.toImage(x, y) ?? { x: 0, y: 0 },
+        // Read on use: the stage gets a new preview after this context is built.
+        get axis() {
+          return stage?.turn?.axis ?? 0;
+        },
+        vector: (dx, dy) => screenVector(stage?.turn ?? null, dx, dy),
       },
       hint: (hint) => {
         this.hint = hint;
@@ -591,6 +625,11 @@ export class SealpixelEditor extends LitElement {
       refresh: () => this.requestUpdate(),
       animateNextView: () => this.stage?.glideNextView(),
       clipPreview: (clip) => {
+        // A held view keeps its clip. The new one comes with the new preview.
+        if (this.heldView) {
+          this.heldView.clip = clip ?? '';
+          return;
+        }
         const s = this.stage;
         if (s) s.clip = clip ?? '';
       },
@@ -611,9 +650,27 @@ export class SealpixelEditor extends LitElement {
     const tool = this.currentTools().find((t) => t.id === this.activeTool) ?? null;
     if (tool === this.previousTool) return;
     const ctx = this.toolContext(state);
+    const switched = this.previousTool !== null;
+    const session = this.getSession();
+    const shown = session.getPreviewTransform();
+    // From here on, the clip that a tool sets waits for the new preview.
+    if (switched) this.heldView = { preview: state.preview, overlay: this.lastOverlay };
     this.previousTool?.deactivate?.(ctx);
     tool?.activate?.(ctx);
     this.previousTool = tool;
+    if (!switched) return;
+    // The hold ends at once when the view stays: the two tools set the same
+    // preview transform, or no new preview comes.
+    const now = session.getState();
+    const comes = now.version !== state.version && now.previewPending;
+    if (!comes || session.getPreviewTransform() === shown) {
+      this.releaseHeldView(true);
+      return;
+    }
+    // A held overlay takes no pointer and no key: the focus leaves a handle
+    // of the tool that the user left.
+    const focused = this.stage?.shadowRoot?.activeElement;
+    if (focused?.closest('svg.overlay')) this.focus({ preventScroll: true });
   }
 
   private async onExport(): Promise<void> {
@@ -695,6 +752,12 @@ export class SealpixelEditor extends LitElement {
       }
     }
     const wide = this._wide;
+    const overlay = this.heldView
+      ? this.heldView.overlay
+      : ctx && tool?.overlay
+        ? tool.overlay(ctx)
+        : null;
+    if (!this.heldView) this.lastOverlay = overlay;
     return html`
       <div class="root" part="root">
         <sealpixel-nav
@@ -722,7 +785,8 @@ export class SealpixelEditor extends LitElement {
               .preview=${state?.preview ?? null}
               .t=${this.i18n.t}
               .pending=${state?.previewPending ?? false}
-              .overlay=${ctx && tool?.overlay ? tool.overlay(ctx) : null}
+              .overlay=${overlay}
+              .overlayInert=${this.heldView !== null}
               @stage-view=${() => this.requestUpdate()}
             ></sealpixel-stage>`
             : renderEmpty({

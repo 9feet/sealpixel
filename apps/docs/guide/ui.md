@@ -100,7 +100,19 @@ Three number fields show the width and the height of the crop in source pixels a
 
 Leaving the crop tool glides the result into place rather than cutting to it — the one tool switch that moves the image, and only when that visit changed the crop. A tool can ask for the same through `ctx.animateNextView()`.
 
+The move starts where the crop frame is: the result first shows on top of the frame, and then it moves to fill the stage.
+
+A change of tool can change what the stage shows, for example from the result to the image before the crop. The new picture needs a render. Until it is there, the stage keeps the overlay and the clip of the tool before, and that overlay takes no pointer and no key. The frame or the shapes of the new tool thus never lie on a picture that they do not fit. Two tools that set the same preview transform show the same view: the stage does not wait for them.
+
 Redact and annotate clip the preview. Their shapes live in image space, so they render the image before crop and resize — but the user still sees the picture they are working on, because the preview is clipped to what the crop keeps. Clipping rather than painting over is what carries the checker through without a seam; a tool asks for it with `ctx.clipPreview(shape)`.
+
+A crop can turn or flip the image. Redact, assist and annotate then show the image before the crop with the same turn and flip, so the picture has the orientation of the result in every tool. The shapes stay in image space, and the edit log does not change. Three rules keep the work on a turned picture natural:
+
+- A new rectangle, ellipse or text box is straight on screen. On a tilted picture it gets the `rotation` that makes it so. After a quarter turn, the sides of a rectangle or an ellipse change places and it has no rotation. Where the annotate options permit no turned shape, a new box is along the image axes.
+- The arrow keys move a shape along the screen axes.
+- `ctx.stage.toImage` gives preview pixels as before, through the turn.
+
+A tool of your own that shows the image before the crop gets the turn too. `ctx.stage.axis` is the angle that the x axis of the screen has in the preview, and `ctx.stage.vector(dx, dy)` gives a vector on the screen as the vector it is in the preview. Both are neutral when the stage does not turn the preview.
 
 ## Accessibility
 
