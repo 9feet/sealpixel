@@ -6,6 +6,9 @@ import {
   newFrame,
   orientedAspect,
   pulledAspect,
+  refitAspect,
+  resizeCentred,
+  swapOrientation,
 } from '../src/tools/crop-drag.js';
 
 const full = { x: 0, y: 0, width: 1, height: 1 };
@@ -250,5 +253,56 @@ describe('pulledAspect', () => {
   it('gives landscape for a pull that is wider than tall in pixels, and portrait otherwise', () => {
     expect(pulledAspect(0.3, 0.3, 2 / 3, SA)).toBeCloseTo(3 / 2, 9);
     expect(pulledAspect(-0.1, 0.3, 3 / 2, SA)).toBeCloseTo(2 / 3, 9);
+  });
+});
+
+describe('resizeCentred', () => {
+  it('keeps the centre', () => {
+    close(resizeCentred(mid, 0.2, 0.4), { x: 0.4, y: 0.3, width: 0.2, height: 0.4 });
+  });
+
+  it('cuts each axis to the stage on its own', () => {
+    close(resizeCentred(mid, 1.5, 0.4), { x: 0, y: 0.3, width: 1, height: 0.4 });
+  });
+
+  it('with the ratio kept, cuts both axes by the same factor', () => {
+    close(resizeCentred(mid, 2, 1, true), { x: 0, y: 0.25, width: 1, height: 0.5 });
+  });
+
+  it('moves a frame in that would leave the stage', () => {
+    const corner = { x: 0.8, y: 0.8, width: 0.2, height: 0.2 };
+    close(resizeCentred(corner, 0.4, 0.4), { x: 0.6, y: 0.6, width: 0.4, height: 0.4 });
+  });
+});
+
+describe('refitAspect', () => {
+  it('keeps the centre and the area', () => {
+    // 0.3 by 0.3 of a 300 by 200 stage is 90 by 60 pixels.
+    const start = { x: 0.2, y: 0.3, width: 0.3, height: 0.3 };
+    const square = refitAspect(start, 1, SA);
+    expect(square.width * 300).toBeCloseTo(square.height * 200, 9);
+    expect(square.width * square.height).toBeCloseTo(0.09, 9);
+    expect(square.x + square.width / 2).toBeCloseTo(0.35, 9);
+    expect(square.y + square.height / 2).toBeCloseTo(0.45, 9);
+  });
+
+  it('is smaller, with the ratio, when the area has no room', () => {
+    const r = refitAspect(full, 1, SA);
+    close(r, { x: 1 / 6, y: 0, width: 2 / 3, height: 1 });
+  });
+});
+
+describe('swapOrientation', () => {
+  it('lets width and height in pixels change places, about the centre', () => {
+    // 60 by 120 pixels becomes 120 by 60.
+    const tall = { x: 0.4, y: 0.2, width: 0.2, height: 0.6 };
+    close(swapOrientation(tall, SA), { x: 0.3, y: 0.35, width: 0.4, height: 0.3 });
+  });
+
+  it('is smaller, with the ratio, when the stage has no room', () => {
+    // 300 by 200 turned is 200 by 300, which is cut to 133.3 by 200.
+    const r = swapOrientation(full, SA);
+    expect((r.width * 300) / (r.height * 200)).toBeCloseTo(2 / 3, 9);
+    expect(r.height).toBeCloseTo(1, 9);
   });
 });

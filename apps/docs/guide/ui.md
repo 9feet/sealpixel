@@ -70,7 +70,7 @@ A drag of a handle follows these rules:
 
 Shift and Alt act when they change during a drag, without a pointer move. The smallest frame is one screen pixel on a side.
 
-A corner can also turn a ratio from landscape to portrait and back. The pull from the fixed corner sets the orientation: wider than tall gives landscape. This occurs only when `aspects` has the ratio in both orientations, for example `3:2` and `2:3`. The release then writes the new `aspect` together with the rectangle.
+A corner can also turn a ratio from landscape to portrait and back. The pull from the fixed corner sets the orientation: wider than tall gives landscape. This occurs when the editor permits both orientations of the ratio: `aspects` has a free entry, as the default list has, or it has the ratio in both orientations, for example `3:2` and `2:3`. The release then writes the new `aspect` together with the rectangle.
 
 A press outside the frame starts one of three actions:
 
@@ -84,9 +84,19 @@ A drag with Cmd held on an Apple system, or with Ctrl held on other systems, tur
 
 A turn keeps the source pixel under the frame centre where it is, and the frame keeps its size. With `outside: 'forbid'`, a frame that no longer fits in the image shrinks about its centre. With `outside: 'allow'`, it shrinks only when the box of the turned image has no room for it. When a turn leaves the image partly out of the view, the view glides back after the turn lands. A turn back gives the size from before the turns, and the whole image at 0°. The rotation slider turns the image in the same way. During a turn by a drag, a grid of straight lines shows and stays still, so a horizon can be put level against it. Escape stops the turn, and nothing reaches the edit log. A tool of your own gets the same pivot from `ctx.hint({ rotate, pivot })`: the stage turns the preview about `pivot`, a point in preview pixels, and keeps that point in place when the render lands.
 
-A new frame follows the ratio that is set. When `aspects` has the ratio in both orientations, the direction of the drag gives the orientation, and so does the largest frame from a click: it takes the orientation that gives more area.
+A new frame follows the ratio that is set. When the editor permits both orientations of the ratio, the direction of the drag gives the orientation, and so does the largest frame from a click: it takes the orientation that gives more area.
 
 On a touch screen, one finger outside the frame does the same as the mouse. A second finger stops that action, and the two fingers zoom and move the view.
+
+The panel of the crop tool has a menu of ratios. A ratio from the menu keeps the centre and the area of the frame, and a frame that then has no room is smaller. The default list has each ratio once. The frame keeps its orientation: `3:2` on a portrait frame gives 2:3, and the menu still shows `3:2`. "Original" is always the ratio of the source, and a ratio that the list has in both orientations is taken as it is written. A button beside the menu, and Shift+X, turn the frame from landscape to portrait and back about its centre. A square has no such button. A quarter turn of the image turns the ratio with the frame.
+
+The last entry of the menu is "Custom". It takes the ratio that the frame has, and two fields then set the ratio as width to height of the frame. A ratio in the edit log that no entry has shows as the custom ratio. The custom ratio is not stored: a new page starts without it.
+
+The custom entry, the orientation button and the two orientations of an entry need a free entry (`value: null`) in `aspects`. A list without a free entry gives its ratios only, each as it is written, and the tool then has no custom entry. With `enforce`, the edit log follows the same rule.
+
+Three number fields show the width and the height of the crop in source pixels and the angle in degrees. They follow a drag and a turn. A typed width or height changes the frame about its centre. With a ratio set, the other side follows. A size larger than the image is cut to the image, and 0 gives the largest frame. An empty field changes nothing. A typed angle turns the image about the centre of the frame, within ±45°. A round crop has no ratio menu and no size fields.
+
+"Reset crop" gives the state of a new image: no rotation, no flip, the ratio from `defaultAspect` and the largest centred frame of that ratio. With no default ratio, that is the whole image. `defaultAspect: -1` is the ratio of the source.
 
 Leaving the crop tool glides the result into place rather than cutting to it — the one tool switch that moves the image, and only when that visit changed the crop. A tool can ask for the same through `ctx.animateNextView()`.
 
@@ -130,6 +140,7 @@ A tool can have a key that makes it the active tool, and keys that act while it 
 | Key | Effect |
 | --- | --- |
 | C | Makes crop the active tool. The editor reads the position of the key, not the letter: on a keyboard layout that is not QWERTY, it is the key at the position of C on a US keyboard. |
+| Shift+X | In the crop tool: turns the frame from landscape to portrait and back, where the editor permits both orientations. |
 | Enter | In the crop tool: goes back to the tool that was active before. When no tool was active before, the first other tool becomes active. |
 
 These keys work while the focus is inside the editor. The editor does not listen on the page, so a key that the user presses elsewhere on your page does nothing in the editor. A press with a pointer anywhere in the editor moves the focus into it.

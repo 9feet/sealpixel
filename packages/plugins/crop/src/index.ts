@@ -109,9 +109,17 @@ export interface CropAspectOption {
 }
 
 export interface CropOptions {
-  /** Aspect presets in menu order. */
+  /**
+   * Aspect presets in menu order. A list with a free entry (`value: null`)
+   * permits every ratio: the tool then offers a custom ratio and both
+   * orientations of each preset. A list without one permits its own ratios
+   * only, each in the orientation that it gives.
+   */
   aspects: CropAspectOption[];
-  /** Aspect applied on load, or null for free. Must be one of `aspects`. */
+  /**
+   * Aspect applied on load and by "Reset crop": a ratio, -1 for the ratio of
+   * the source, or null for free. Must be one of `aspects`.
+   */
   defaultAspect: number | null;
   /** Enforce rotation, flip, aspect and minSize constraints in logs (client and server). Off, options only shape the UI. */
   enforce: boolean;
@@ -147,7 +155,7 @@ const aspectValue = z.union([ratio, z.literal(-1)]).nullable();
 export const CropOptionsSchema = z
   .object({
     aspects: z.array(z.object({ label: z.string().min(1), value: aspectValue }).strict()).min(1),
-    defaultAspect: ratio.nullable(),
+    defaultAspect: aspectValue,
     enforce: z.boolean(),
     rotation: z.boolean(),
     flip: z.boolean(),
@@ -171,9 +179,13 @@ export const CROP_DEFAULT_OPTIONS: CropOptions = {
     { label: 'crop.aspect.free', value: null },
     { label: 'crop.aspect.original', value: -1 },
     { label: 'crop.aspect.square', value: 1 },
-    { label: '16:9', value: 16 / 9 },
-    { label: '4:3', value: 4 / 3 },
     { label: '3:2', value: 3 / 2 },
+    { label: '4:3', value: 4 / 3 },
+    { label: '5:4', value: 5 / 4 },
+    { label: '7:5', value: 7 / 5 },
+    { label: '16:9', value: 16 / 9 },
+    { label: '2:1', value: 2 },
+    { label: '3:1', value: 3 },
   ],
   defaultAspect: null,
   enforce: false,
@@ -216,8 +228,10 @@ export const cropPlugin = definePlugin({
     schema: CropOptionsSchema,
     defaults: CROP_DEFAULT_OPTIONS,
     describe: {
-      aspects: 'Aspect presets in menu order; value null = free, -1 = the source ratio.',
-      defaultAspect: 'Aspect applied on load, or null.',
+      aspects:
+        'Aspect presets in menu order; value null = free, -1 = the source ratio. With a free entry, every ratio is permitted: the tool offers a custom ratio and both orientations of each preset.',
+      defaultAspect:
+        'Aspect applied on load and by Reset crop: a ratio, -1 for the source ratio, or null.',
       enforce: 'Enforce rotation, flip, aspect and minSize constraints in logs.',
       rotation:
         'Allow rotation: a slider that straightens within ±45°, and buttons that turn by quarters.',
@@ -241,9 +255,15 @@ export const cropPlugin = definePlugin({
         } as Omit<CropSetOp, 'id'>,
       ];
     }
-    return options.defaultAspect === null
-      ? []
-      : [{ type: 'crop.set', aspect: options.defaultAspect } as Omit<CropSetOp, 'id'>];
+    if (options.defaultAspect === null) return [];
+    const aspect =
+      options.defaultAspect === ORIGINAL_ASPECT
+        ? source.width / source.height
+        : options.defaultAspect;
+    // The largest centred frame of the ratio, so the frame has the ratio from the start.
+    const rect = centredRect(source, aspect);
+    const whole = rect.width > 1 - 1e-9 && rect.height > 1 - 1e-9;
+    return [{ type: 'crop.set', aspect, ...(whole ? {} : { rect }) } as Omit<CropSetOp, 'id'>];
   },
   validate: (op, { options, slice, source }) => {
     if (!options.enforce) return null;
@@ -265,8 +285,11 @@ export const cropPlugin = definePlugin({
     if (o.aspect !== undefined && o.aspect !== null) {
       const aspect = o.aspect;
       const original = source.width / source.height;
-      const ok = options.aspects.some((a) =>
-        a.value === ORIGINAL_ASPECT ? sameRatio(original, aspect) : sameRatio(a.value, aspect),
+      // A free entry permits every rect, so a ratio adds no freedom.
+      const ok = options.aspects.some(
+        (a) =>
+          a.value === null ||
+          (a.value === ORIGINAL_ASPECT ? sameRatio(original, aspect) : sameRatio(a.value, aspect)),
       );
       if (!ok) return 'aspect ratio is not offered by this editor';
     }
@@ -306,9 +329,15 @@ export const cropPlugin = definePlugin({
  * ellipse on a non-square source.
  */
 function centredSquare(source: { width: number; height: number }): Rect {
-  const side = Math.min(source.width, source.height);
-  const width = side / source.width;
-  const height = side / source.height;
+  return centredRect(source, 1);
+}
+
+/** The largest centred rect with `aspect` (width / height in pixels), normalised to the source. */
+function centredRect(source: { width: number; height: number }, aspect: number): Rect {
+  const w = Math.min(source.width, source.height * aspect);
+  // A division can leave a rounding error above 1, which the edit log does not take.
+  const width = Math.min(1, w / source.width);
+  const height = Math.min(1, w / aspect / source.height);
   return { x: (1 - width) / 2, y: (1 - height) / 2, width, height };
 }
 

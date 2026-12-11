@@ -493,8 +493,8 @@ Generated from the option schemas of the first-party plugins. Every plugin expos
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `aspects` | array of object { label, value } | `[{"label":"crop.aspect.free","value":null},{"label":"crop…` | Aspect presets in menu order; value null = free, -1 = the source ratio. |
-| `defaultAspect` | number \| null | `null` | Aspect applied on load, or null. |
+| `aspects` | array of object { label, value } | `[{"label":"crop.aspect.free","value":null},{"label":"crop…` | Aspect presets in menu order; value null = free, -1 = the source ratio. With a free entry, every ratio is permitted: the tool offers a custom ratio and both orientations of each preset. |
+| `defaultAspect` | number \| number \| null | `null` | Aspect applied on load and by Reset crop: a ratio, -1 for the source ratio, or null. |
 | `enforce` | boolean | `false` | Enforce rotation, flip, aspect and minSize constraints in logs. |
 | `rotation` | boolean | `true` | Allow rotation: a slider that straightens within ±45°, and buttons that turn by quarters. |
 | `flip` | boolean | `true` | Allow flips. |
@@ -550,8 +550,16 @@ Generated from the option schemas of the first-party plugins. Every plugin expos
     "defaultAspect": {
       "anyOf": [
         {
-          "type": "number",
-          "exclusiveMinimum": 0
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "const": -1
+            }
+          ]
         },
         {
           "type": "null"

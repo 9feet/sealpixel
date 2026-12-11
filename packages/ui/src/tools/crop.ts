@@ -11,6 +11,9 @@ import {
   orientedAspect,
   pulledAspect,
   type ResizeHandle,
+  refitAspect,
+  resizeCentred,
+  swapOrientation,
 } from './crop-drag.js';
 import {
   constrainDrag,
@@ -119,6 +122,13 @@ interface CropState {
   turnBase: { rect: Rect; rotation: number; after: Rect; afterRotation: number } | null;
   /** What a drag from the point under the pointer, outside the frame, does. */
   zone: 'rotate' | 'new';
+  /**
+   * The ratio that the user typed, for this visit of the page. `open` is true
+   * after the user picked the custom entry of the menu.
+   */
+  custom: { open: boolean; w: number; h: number };
+  /** The entry of the ratio menu that the user picked. Two entries can have the same ratio. */
+  picked: number | null;
   /** Whether this visit to the tool changed the crop. */
   touched: boolean;
   /**
@@ -145,6 +155,8 @@ const createCropState = (): CropState => ({
   turning: null,
   turnBase: null,
   zone: 'new',
+  custom: { open: false, w: 3, h: 2 },
+  picked: null,
   touched: false,
   drawn: null,
 });
@@ -248,13 +260,83 @@ function track(
   window.addEventListener('contextmenu', blur);
 }
 
-/** True when the menu of this editor has the ratio in the other orientation too. */
+const stageAspect = (ctx: UiToolContext): number =>
+  ctx.stage.width && ctx.stage.height ? ctx.stage.width / ctx.stage.height : 1;
+
+function sameRatio(a: number | null, b: number | null): boolean {
+  if (a === null || b === null) return a === b;
+  return Math.abs(a - b) < 1e-6;
+}
+
+/**
+ * True when the menu has a free entry. Such an editor permits every ratio:
+ * a custom ratio, and each preset in both orientations.
+ */
+function anyRatio(options: CropOptions): boolean {
+  return options.shape !== 'circle' && options.aspects.some((a) => a.value === null);
+}
+
+/** True when this editor permits the ratio in the other orientation too. */
 function offersTurned(aspect: number, options: CropOptions, original: number): boolean {
   if (options.shape === 'circle') return false;
   return options.aspects.some((a) => {
     const value = a.value === ORIGINAL_ASPECT ? original : a.value;
-    return value !== null && Math.abs(value - 1 / aspect) < 1e-6;
+    return value === null || Math.abs(value - 1 / aspect) < 1e-6;
   });
+}
+
+/** With `forbid`, a rect at an angle shrinks about its centre until it is on the image. */
+function onPicture(ctx: UiToolContext, rect: Rect, rotation: number): Rect {
+  const src = ctx.state.source;
+  return cropOptions(ctx).outside === 'forbid' && src && !isStraight(rotation)
+    ? turnAboutFrame(rect, rotation, rotation, src)
+    : rect;
+}
+
+/** Writes a crop.set. A change of angle keeps the frame drawn until its preview lands. */
+function setCrop(ctx: UiToolContext, patch: Record<string, unknown>): void {
+  const state = toolState(ctx, createCropState);
+  const doc = cropDoc(ctx);
+  // Only a new angle gives a new preview, which then takes this frame away.
+  if (typeof patch['rotation'] === 'number' && Math.abs(patch['rotation'] - doc.rotation) > 1e-9)
+    state.drawn = { rect: doc.rect, geometry: ctx.stage.geometry };
+  write(ctx, { type: 'crop.set', id: opId(), ...patch });
+}
+
+/** A quarter turn: the frame turns with the image, and so does its ratio where that is permitted. */
+function turnQuarter(ctx: UiToolContext, dir: 1 | -1): void {
+  const doc = cropDoc(ctx);
+  const options = cropOptions(ctx);
+  const src = ctx.state.source;
+  if (!options.rotation) return;
+  const turns =
+    doc.aspect !== null && offersTurned(doc.aspect, options, src ? src.width / src.height : 1);
+  setCrop(ctx, {
+    rotation: doc.rotation + (dir * Math.PI) / 2,
+    rect: quarterTurn(doc.rect, dir),
+    ...(turns && doc.aspect !== null ? { aspect: 1 / doc.aspect } : {}),
+  });
+}
+
+/** True when the frame can go from landscape to portrait and back. */
+function canSwitchOrientation(ctx: UiToolContext): boolean {
+  const doc = cropDoc(ctx);
+  const options = cropOptions(ctx);
+  const src = ctx.state.source;
+  if (options.shape === 'circle' || doc.mask === 'circle') return false;
+  if (doc.aspect === null) return anyRatio(options);
+  // A square is its own other orientation.
+  if (sameRatio(doc.aspect, 1)) return false;
+  return offersTurned(doc.aspect, options, src ? src.width / src.height : 1);
+}
+
+/** Portrait to landscape and back, about the centre of the frame. */
+function switchOrientation(ctx: UiToolContext): void {
+  if (!canSwitchOrientation(ctx)) return;
+  const doc = cropDoc(ctx);
+  const rect = onPicture(ctx, swapOrientation(doc.rect, stageAspect(ctx)), doc.rotation);
+  if (nearRect(rect, doc.rect)) return;
+  setCrop(ctx, { rect, ...(doc.aspect === null ? {} : { aspect: 1 / doc.aspect }) });
 }
 
 /** The crop that a turn starts from: see `turnBase`. */
@@ -355,7 +437,7 @@ export const cropTool: UiTool = {
   icon: icons.crop,
   label: 'tool.crop',
   hotkey: 'KeyC',
-  shortcuts: { Enter: (ctx) => ctx.leave() },
+  shortcuts: { Enter: (ctx) => ctx.leave(), 'Shift+KeyX': switchOrientation },
   // The whole image stays on the stage for as long as the tool is active, with
   // the mask over what the crop removes. Leaving the tool shows the result.
   activate: (ctx) => {
@@ -388,51 +470,213 @@ export const cropTool: UiTool = {
       state.gesture === 'rotate' && state.turning
         ? splitDegrees((state.turning.angle * 180) / Math.PI, fine).fine
         : fine;
-    const set = (patch: Record<string, unknown>) => {
-      if ('rotation' in patch) state.drawn = { rect: doc.rect, geometry: ctx.stage.geometry };
-      write(ctx, { type: 'crop.set', id: opId(), ...patch });
-    };
+    // The angle field follows every turn. The slider follows a turn that is not its own.
+    const shownAngle = state.turning
+      ? splitDegrees((state.turning.angle * 180) / Math.PI, fine).fine
+      : fine;
+    const set = (patch: Record<string, unknown>) => setCrop(ctx, patch);
     const src = ctx.state.source;
     const original = src ? src.width / src.height : 1;
-    const options = ctx.options<CropOptions>('crop') ?? CROP_DEFAULT_OPTIONS;
+    const options = cropOptions(ctx);
     const circle = options.shape === 'circle';
-    // In circle mode a reset restores a full round crop instead of dropping the mask.
-    const reset = () =>
-      write(
-        ctx,
-        circle
-          ? {
-              type: 'crop.set',
-              id: opId(),
-              rotation: 0,
-              flipX: false,
-              flipY: false,
-              rect: src ? centredSquare(src) : { x: 0, y: 0, width: 1, height: 1 },
-              aspect: 1,
-              mask: 'circle',
-            }
-          : { type: 'crop.reset', id: opId() },
-      );
-    const aspects: { key: string; value: number | null }[] = options.aspects.map((a) => ({
+    const sa = stageAspect(ctx);
+    const reset = () => {
+      state.custom.open = false;
+      const identity = { rotation: 0, flipX: false, flipY: false };
+      if (circle) {
+        // A reset restores a full round crop instead of dropping the mask.
+        set({
+          ...identity,
+          rect: src ? centredSquare(src) : { x: 0, y: 0, width: 1, height: 1 },
+          aspect: 1,
+          mask: 'circle',
+        });
+      } else if (options.defaultAspect === null) write(ctx, { type: 'crop.reset', id: opId() });
+      else {
+        // The state that the load gives: the largest frame of the default ratio.
+        const aspect = options.defaultAspect === ORIGINAL_ASPECT ? original : options.defaultAspect;
+        set({
+          ...identity,
+          rect: src ? largestInside(aspect, 0, src) : { x: 0, y: 0, width: 1, height: 1 },
+          aspect,
+          mask: 'none',
+        });
+      }
+    };
+    const aspects = options.aspects.map((a) => ({
       key: a.label,
       value: a.value === ORIGINAL_ASPECT ? original : a.value,
+      original: a.value === ORIGINAL_ASPECT,
     }));
+    const turns = (value: number) => offersTurned(value, options, original);
+    // The entry of the ratio: as it is given, or in the other orientation.
+    // The ratio of the source in the other orientation is not the original.
+    const shows = (a: (typeof aspects)[number] | undefined): boolean => {
+      if (!a) return false;
+      if (sameRatio(a.value, doc.aspect)) return true;
+      if (a.value === null || doc.aspect === null || a.original) return false;
+      return sameRatio(a.value, 1 / doc.aspect) && turns(1 / doc.aspect);
+    };
+    let selected = state.picked !== null && shows(aspects[state.picked]) ? state.picked : -1;
+    if (selected === -1) selected = aspects.findIndex((a) => sameRatio(a.value, doc.aspect));
+    if (selected === -1) selected = aspects.findIndex(shows);
+    const offersCustom = anyRatio(options);
+    const typedRatio = state.custom.w / state.custom.h;
+    const typedAsIs = sameRatio(typedRatio, doc.aspect);
+    const typedTurned = doc.aspect !== null && sameRatio(1 / typedRatio, doc.aspect);
+    const custom =
+      offersCustom &&
+      doc.aspect !== null &&
+      ((state.custom.open && (typedAsIs || typedTurned)) || selected === -1);
+    // The two fields give width to height of the frame, also after the frame
+    // turned. A ratio that no entry and no typed value gives shows as a ratio to 1.
+    const customShown =
+      typedAsIs || doc.aspect === null
+        ? { w: state.custom.w, h: state.custom.h }
+        : typedTurned
+          ? { w: state.custom.h, h: state.custom.w }
+          : { w: Number(doc.aspect.toFixed(4)), h: 1 };
+    // What the gizmo shows now: the fields follow a drag and a turn.
+    const shownRect = state.turning?.rect ?? state.drag.live ?? doc.rect;
+    const size = cropSize(shownRect, state.turning?.angle ?? doc.rotation, src);
+    const portrait = doc.rect.width * sa < doc.rect.height * (1 - 1e-9);
+    const applyAspect = (aspect: number) => {
+      const rect = onPicture(ctx, refitAspect(doc.rect, aspect, sa), doc.rotation);
+      if (sameRatio(aspect, doc.aspect) && nearRect(rect, doc.rect)) return;
+      set({ aspect, rect });
+    };
     const aspectSelect = html`<select
       data-field="aspect"
       aria-label=${ctx.t('crop.aspect')}
       @change=${(e: Event) => {
         const v = (e.target as HTMLSelectElement).value;
-        const aspect = v === '' ? null : Number(v);
-        set({ aspect, ...(aspect === null ? {} : { rect: fitAspect(doc.rect, aspect, ctx) }) });
+        if (v === 'custom') {
+          // The custom ratio starts as the ratio that the frame has.
+          const now = cropSize(doc.rect, doc.rotation, src);
+          if (now) Object.assign(state.custom, { open: true, w: now.width, h: now.height });
+          if (now) applyAspect(now.width / now.height);
+          ctx.refresh();
+          return;
+        }
+        state.custom.open = false;
+        const index = (e.target as HTMLSelectElement).selectedIndex;
+        state.picked = index;
+        const value = v === '' ? null : Number(v);
+        // The frame keeps its orientation where a free entry permits both.
+        // The ratio of the source, and a ratio that the list has in both
+        // orientations, are taken as they are written.
+        const asWritten =
+          value === null ||
+          !offersCustom ||
+          aspects[index]?.original === true ||
+          aspects.some(
+            (a) => a.value !== null && !sameRatio(a.value, 1) && sameRatio(a.value, 1 / value),
+          );
+        if (value === null) set({ aspect: null });
+        else if (asWritten) applyAspect(value);
+        else applyAspect(portrait ? Math.min(value, 1 / value) : Math.max(value, 1 / value));
+        // A ratio that the frame has already writes nothing.
+        ctx.refresh();
       }}
     >
       ${aspects.map(
-        (a) =>
-          html`<option value=${a.value === null ? '' : String(a.value)} ?selected=${a.value === doc.aspect || (a.value !== null && doc.aspect !== null && Math.abs(a.value - doc.aspect) < 1e-6)}>
+        (a, i) =>
+          html`<option value=${a.value === null ? '' : String(a.value)} .selected=${!custom && i === selected}>
             ${a.key.startsWith('crop.') ? ctx.t(a.key) : a.key}
           </option>`,
       )}
+      ${
+        offersCustom
+          ? html`<option value="custom" .selected=${custom}>${ctx.t('crop.aspect.custom')}</option>`
+          : nothing
+      }
     </select>`;
+    /** NaN for an empty field and for text that is no number. */
+    const number = (e: Event) => (e.target as HTMLInputElement).valueAsNumber;
+    /**
+     * Runs the change of a number field. The field then shows the value that
+     * the frame has, also when the typed value changed nothing. The template
+     * does not write the value on each render, because a render that lands
+     * during typing would take the typed digits away.
+     */
+    const typed = (e: Event, change: () => void) => {
+      const input = e.target as HTMLInputElement;
+      change();
+      ctx.refresh();
+      requestAnimationFrame(() => {
+        const shown = input.getAttribute('data-shown');
+        if (input.isConnected && shown !== null) input.value = shown;
+      });
+    };
+    const setCustom = (patch: { w?: number; h?: number }) => {
+      const next = { ...customShown, ...patch };
+      if (next.w > 0 && next.h > 0) {
+        Object.assign(state.custom, { open: true, w: next.w, h: next.h });
+        applyAspect(next.w / next.h);
+      }
+      // A value that changed nothing goes back to what the frame has.
+      ctx.refresh();
+    };
+    /** A typed size, about the centre. With a ratio the other side follows. Zero gives the largest frame. */
+    const setSize = (axis: 'width' | 'height', value: number) => {
+      if (!src) return;
+      if (Number.isNaN(value)) return;
+      if (!(value > 0)) maximise(ctx);
+      else {
+        const box = rotatedBox(src, doc.rotation);
+        let w = axis === 'width' ? value / box.width : doc.rect.width;
+        let h = axis === 'height' ? value / box.height : doc.rect.height;
+        if (doc.aspect !== null) {
+          const ratio = doc.aspect / sa;
+          if (axis === 'width') h = w / ratio;
+          else w = h * ratio;
+        }
+        const rect = onPicture(
+          ctx,
+          resizeCentred(doc.rect, w, h, doc.aspect !== null),
+          doc.rotation,
+        );
+        if (!nearRect(rect, doc.rect)) set({ rect });
+      }
+      ctx.refresh();
+    };
+    const setAngle = (degrees: number) => {
+      if (Number.isFinite(degrees)) {
+        const fineNow = Math.max(-45, Math.min(45, degrees));
+        state.shownFine = fineNow;
+        turnTo(ctx, ((quarters * 90 + fineNow) * Math.PI) / 180);
+        endTurn(ctx);
+      }
+      ctx.refresh();
+    };
+    const customFields = html`
+      ${
+        custom
+          ? html`<div class="dims" data-crop-custom>
+              <input data-field="ratio-width" type="number" min="0" step="any" aria-label=${ctx.t('crop.aspect.customWidth')} .value=${String(customShown.w)} data-shown=${String(customShown.w)} @change=${(e: Event) => typed(e, () => setCustom({ w: number(e) }))} />
+              <span>:</span>
+              <input data-field="ratio-height" type="number" min="0" step="any" aria-label=${ctx.t('crop.aspect.customHeight')} .value=${String(customShown.h)} data-shown=${String(customShown.h)} @change=${(e: Event) => typed(e, () => setCustom({ h: number(e) }))} />
+            </div>`
+          : nothing
+      }
+    `;
+    // The size and the angle as numbers: settings, so they are above the choice row.
+    const fields = html`<div class="row compact" data-crop-fields>
+      <div class="dims">
+        <input data-field="crop-width" type="number" min="0" inputmode="numeric" aria-label=${ctx.t('crop.width')} .value=${String(size?.width ?? '')} data-shown=${String(size?.width ?? '')} @change=${(e: Event) => typed(e, () => setSize('width', number(e)))} />
+        <span>×</span>
+        <input data-field="crop-height" type="number" min="0" inputmode="numeric" aria-label=${ctx.t('crop.height')} .value=${String(size?.height ?? '')} data-shown=${String(size?.height ?? '')} @change=${(e: Event) => typed(e, () => setSize('height', number(e)))} />
+        <span>px</span>
+      </div>
+      ${
+        options.rotation
+          ? html`<div class="dims">
+              <input data-field="angle" type="number" step="0.01" min="-45" max="45" aria-label=${ctx.t('crop.rotation')} .value=${shownAngle.toFixed(2)} data-shown=${shownAngle.toFixed(2)} @change=${(e: Event) => typed(e, () => setAngle(number(e)))} />
+              <span>°</span>
+            </div>`
+          : nothing
+      }
+    </div>`;
     return html`
       ${
         options.rotation
@@ -457,12 +701,13 @@ export const cropTool: UiTool = {
       ></sealpixel-slider>`
           : nothing
       }
+      ${circle ? nothing : fields}
       <div class="row compact choice">
         <div class="group">
           ${
             options.rotation
-              ? html`<sealpixel-button data-action="rotate-left" .label=${'-90°'} @click=${() => set({ rotation: doc.rotation - Math.PI / 2, rect: quarterTurn(doc.rect, -1) })}>⟲ 90°</sealpixel-button>
-          <sealpixel-button data-action="rotate-right" .label=${'+90°'} @click=${() => set({ rotation: doc.rotation + Math.PI / 2, rect: quarterTurn(doc.rect, 1) })}>⟳ 90°</sealpixel-button>`
+              ? html`<sealpixel-button data-action="rotate-left" .label=${'-90°'} @click=${() => turnQuarter(ctx, -1)}>⟲ 90°</sealpixel-button>
+          <sealpixel-button data-action="rotate-right" .label=${'+90°'} @click=${() => turnQuarter(ctx, 1)}>⟳ 90°</sealpixel-button>`
               : nothing
           }
           ${
@@ -473,6 +718,12 @@ export const cropTool: UiTool = {
           }
         </div>
         ${circle ? nothing : aspectSelect}
+        ${
+          canSwitchOrientation(ctx)
+            ? html`<sealpixel-button data-action="orientation" .label=${ctx.t('crop.orientation')} @click=${() => switchOrientation(ctx)}>${portrait ? '▯' : '▭'}</sealpixel-button>`
+            : nothing
+        }
+        ${circle ? nothing : customFields}
         ${
           options.reset
             ? html`<sealpixel-button variant="ghost" data-action="reset" @click=${reset}>
@@ -967,22 +1218,6 @@ function nearRect(a: Rect, b: Rect): boolean {
 }
 
 /**
- * The frame for a ratio picked in the menu: the top-left corner and the width
- * stay, and a frame that no longer fits moves in or shrinks.
- */
-function fitAspect(rect: Rect, aspect: number, ctx: UiToolContext): Rect {
-  const { width: W, height: H } = ctx.stage;
-  const ratio = aspect / (W && H ? W / H : 1);
-  let w = Math.min(rect.width, 1);
-  let h = w / ratio;
-  if (h > 1) {
-    h = 1;
-    w = h * ratio;
-  }
-  return { x: clamp(rect.x, 0, 1 - w), y: clamp(rect.y, 0, 1 - h), width: w, height: h };
-}
-
-/**
  * The largest centred square in source pixels. The circle reset sets the
  * rotation to 0, so the rect is normalised to the source itself. The crop
  * plugin's initial op writes the same rect.
@@ -992,8 +1227,4 @@ export function centredSquare(source: { width: number; height: number }): Rect {
   const width = side / source.width;
   const height = side / source.height;
   return { x: (1 - width) / 2, y: (1 - height) / 2, width, height };
-}
-
-function clamp(v: number, lo: number, hi: number): number {
-  return v < lo ? lo : v > hi ? hi : v;
 }

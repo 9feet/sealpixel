@@ -99,6 +99,8 @@ import { cropPlugin } from '@sealpixel/plugins';
 cropPlugin.configure({ shape: 'circle', reset: false, enforce: true });
 ```
 
+`aspects` is the menu of ratios, in order. An entry with `value: null` is the free rectangle, and `-1` is the ratio of the source. A list with a free entry permits every ratio: the tool also offers a custom ratio and both orientations of each entry, so the default list has `3:2` and not `2:3`. A list without a free entry permits its own ratios only, each in the orientation that it gives, and `enforce` rejects every other ratio. `defaultAspect` is the ratio of a new image and of "Reset crop". It must be one of `aspects`, and `-1` is the ratio of the source. The initial operation writes the ratio and, when the source has another ratio, the largest centred frame of the ratio.
+
 `shape: 'circle'` fixes the aspect to 1, shows a round mask in the crop gizmo and writes `mask: 'circle'` into the crop operation. The core keeps only the inscribed circle with an anti-aliased edge and makes the outside transparent, identically in the browser and on the server; PNG and WebP exports keep the transparency, JPEG flattens onto the background colour. Because the mask lives in the edit log, a saved log renders the same everywhere without knowing the option. `reset: false` removes the "Reset crop" button (and, with `enforce`, rejects `crop.reset`), so a signup flow cannot lose its round shape; with reset allowed, resetting a circle crop restores a full round crop instead of dropping the mask.
 
 The initial operation and the reset of the crop tool write the largest centred square of the source. On a 1200 × 800 source, this is the 800 × 800 square in the middle. An untouched circle crop is thus a circle on every source.
