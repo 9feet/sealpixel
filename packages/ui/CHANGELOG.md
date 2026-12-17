@@ -1,5 +1,13 @@
 # @sealpixel/ui
 
+## 1.0.0-rc.27
+
+### Patch Changes
+
+- Updated dependencies
+  - @sealpixel/core@1.0.0-rc.27
+  - @sealpixel/plugins@1.0.0-rc.26
+
 ## 1.0.0-rc.26
 
 ### Minor Changes

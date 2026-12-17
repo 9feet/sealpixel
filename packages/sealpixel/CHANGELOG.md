@@ -1,5 +1,12 @@
 # sealpixel
 
+## 1.0.0-rc.27
+
+### Patch Changes
+
+- Updated dependencies
+  - @sealpixel/element@1.0.0-rc.27
+
 ## 1.0.0-rc.26
 
 ### Patch Changes
