@@ -225,8 +225,7 @@ function errorCode(issues: readonly ParseIssue[]): SealpixelErrorCode {
 }
 
 type OperationResult =
-  | { ok: true; op: Operation; entry: RegisteredOperation }
-  | { ok: false; issue: ParseIssue };
+  { ok: true; op: Operation; entry: RegisteredOperation } | { ok: false; issue: ParseIssue };
 
 /**
  * Checks the shape of one op the way a log parse checks it: a known type, the

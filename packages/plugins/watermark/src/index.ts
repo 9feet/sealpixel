@@ -13,8 +13,7 @@ import { z } from 'zod';
 
 export type Anchor = 'tl' | 'tc' | 'tr' | 'cl' | 'c' | 'cr' | 'bl' | 'bc' | 'br';
 export type WatermarkSource =
-  | { kind: 'asset'; asset: string }
-  | { kind: 'text'; text: string; font: string; color: Color };
+  { kind: 'asset'; asset: string } | { kind: 'text'; text: string; font: string; color: Color };
 export interface Tile {
   gapX: SourcePx;
   gapY: SourcePx;
