@@ -3,8 +3,7 @@ import { type ColorMatrix, ColorMatrixSchema, FILTER_PRESETS } from './presets.j
 
 /** A preset the tool offers. Built-in names refer to `FILTER_PRESETS`; custom ones carry their matrix. */
 export type FilterPresetOption =
-  | string
-  | { name: string; label?: string | undefined; matrix: ColorMatrix };
+  string | { name: string; label?: string | undefined; matrix: ColorMatrix };
 
 export interface FilterOptions {
   /**

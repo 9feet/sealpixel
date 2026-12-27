@@ -7,8 +7,7 @@ import { opId } from './finetune.js';
 
 type Anchor = 'tl' | 'tc' | 'tr' | 'cl' | 'c' | 'cr' | 'bl' | 'bc' | 'br';
 type Source =
-  | { kind: 'asset'; asset: string }
-  | { kind: 'text'; text: string; font: string; color: Color };
+  { kind: 'asset'; asset: string } | { kind: 'text'; text: string; font: string; color: Color };
 interface WatermarkDoc {
   watermark: {
     source: Source;
